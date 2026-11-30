@@ -1,6 +1,6 @@
 ATLAS - vídeo, design e sites com a ajuda do seu assistente de IA
 ==================================================================
-Versão completa, com exemplos e links: README.pt-BR.md (ou github.com/ricardoguedessurf-create/atlas)
+Versão completa, com exemplos e links: README.pt-BR.md (ou github.com/ricaguedes/atlas)
 
 O QUE VEM (22 skills)
 ---------------------
@@ -44,12 +44,12 @@ PRECISA TER
 COMO INSTALAR (escolha UM jeito; misturar duplica as skills)
 -----------------------------------------------------------
  1) Plugin do Claude Code (dentro do Claude Code):
-        /plugin marketplace add ricardoguedessurf-create/atlas
+        /plugin marketplace add ricaguedes/atlas
         /plugin install atlas@atlas-skills
  2) Qualquer agente (Terminal / PowerShell):
-        npx skills add ricardoguedessurf-create/atlas
+        npx skills add ricaguedes/atlas
  3) Pelo zip: baixe o atlas-vX.Y.Z.zip em Releases
-    (github.com/ricardoguedessurf-create/atlas/releases), descompacte, entre na pasta e rode
+    (github.com/ricaguedes/atlas/releases), descompacte, entre na pasta e rode
         Mac:     bash instalar.sh
         Windows: powershell -ExecutionPolicy Bypass -File .\instalar.ps1
  Depois abra uma conversa NOVA no Claude Code ou no Codex.
@@ -132,7 +132,7 @@ LICENÇA DO REMOTION
 
 ENCONTROU UM PROBLEMA OU TEM UMA IDEIA?
 ---------------------------------------
- Abra uma issue em github.com/ricardoguedessurf-create/atlas/issues
+ Abra uma issue em github.com/ricaguedes/atlas/issues
  O assistente ajuda: ele anota a melhoria em ~/.config/estudio/propostas.md (Windows:
  %USERPROFILE%\.config\estudio\propostas.md), sem enviar nada; você cola o texto na issue.
 

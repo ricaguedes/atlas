@@ -1,27 +1,27 @@
 # Caminho A: Claude Design
 
-Leia quando o agente é Claude e o usuário tem conta Claude. Estado conferido em 2026-11-30 (support.claude.com, "Get started with Claude Design" e "Set up your design system in Claude Design"):
+Estado conferido em 2026-11-30 (support.claude.com):
 
-- O site separado `claude.ai/design` **fecha em 14/12/2026**. O Claude Design passa a morar no próprio Claude: na conversa, na aba **Artifacts**, nos apps de celular e no Claude Code pelo comando `/design`. Projetos antigos migram aos poucos.
-- Design system nasce de três jeitos: **no chat** (anexando logo, fontes, manual, prints, arquivos de design), **do código** (extraia cores, fontes e componentes do código existente e anexe como material; o `/design-sync` aponta para o site que fecha — não use em trabalho novo) ou pelo onboarding da organização. Publicado ("Published"), vira padrão dos projetos novos.
-- Iteração: chat (mudança ampla), comentário no canvas (ajuste pontual), edição direta (arrastar, alinhar), "salve o que temos e tente uma abordagem totalmente diferente" (variação).
-- Exportar: **Export** → .zip, PDF, PPTX, HTML standalone, integrações, e **Send to local coding agent** / **Send to Claude Code Web** (hand off).
-- Consome o mesmo limite de uso do Claude. Confira o plano do usuário; sem acesso, vá para o caminho B.
+- O site `claude.ai/design` **fecha em 14/12/2026**; o Claude Design passa a morar no Claude (conversa, aba **Artifacts**, apps de celular, `/design` no Claude Code).
+- Design system nasce **no chat** (anexando logo, fontes, manual, prints), **do código** (extraia cores, fontes e componentes e anexe; `/design-sync` aponta para o site que fecha — não use) ou pelo onboarding da organização. Publicado ("Published"), vira padrão dos projetos novos.
+- Iteração: chat (ampla), comentário no canvas (pontual), edição direta, "salve o que temos e tente uma abordagem totalmente diferente" (variação).
+- **Export** → .zip, PDF, PPTX, HTML standalone, e **Send to local coding agent** / **Send to Claude Code Web** (hand off).
+- Consome o limite de uso do Claude; sem acesso, caminho B.
 
 ## Se o próprio agente tem a ferramenta
 
-Se o ambiente oferece criar um Artifact do tipo Design System (ou `/design` no Claude Code), use-a direto: o conteúdo é o prompt abaixo preenchido, com os anexos que o usuário deu. O usuário vê e comenta lá; você lê o resultado pela mesma ferramenta. Não peça para ele copiar e colar.
+Artifact do tipo Design System (ou `/design`) disponível: use-o direto com o prompt abaixo preenchido e os anexos do usuário; leia o resultado pela mesma ferramenta. Não peça para copiar e colar.
 
 ## Senão: passos para o usuário
 
-1. Abra o Claude (aba Artifacts; o site separado só enquanto não fechar, ver acima) e peça um **Design System** novo.
-2. Anexe logo (SVG ou PNG transparente), fontes, fotos reais do produto, prints das referências e o manual, se houver. Código já existe: anexe os tokens/CSS extraídos dele.
-3. Cole o prompt. Itere por comentários até gostar. Peça "outra direção" ao menos uma vez se a primeira parecer genérica.
-4. Devolva UM destes: **Send to local coding agent** (ou o comando de hand off), o **.zip**/**HTML standalone** exportado (diga o caminho) ou o link do artifact.
+1. No Claude (aba Artifacts), peça um **Design System** novo.
+2. Anexe logo, fontes, fotos reais do produto, prints das referências, manual; código existente: os tokens/CSS extraídos.
+3. Cole o prompt e itere por comentários; peça "outra direção" se a primeira parecer genérica.
+4. Devolva UM: **Send to local coding agent** (hand off), o **.zip**/**HTML standalone** (com o caminho) ou o link do artifact. O hand off é referência: só os tokens entram no código, nunca o HTML colado nas telas.
 
 ## Prompt (modelo)
 
-Preencha todo `{{...}}` com o resumo da direção e a marca do estúdio. Onde o usuário disse "não sei", escreva a sua decisão. Apague linhas que não se aplicam; nenhum placeholder pode sobrar. Salve em `design/prompt-claude-design.md` e entregue num bloco de código.
+Preencha todo `{{...}}` com o resumo da direção e a marca (onde o usuário disse "não sei", a sua decisão); apague o que não se aplica; nenhum placeholder pode sobrar. Salve em `design/prompt-claude-design.md` e entregue num bloco de código.
 
 ```
 Crie o DESIGN SYSTEM de {{nome}} e as telas-chave que o provam. Ele vai servir para
@@ -75,9 +75,9 @@ de cookies. Alvo de toque ≥ 44 px. {{componentes específicos: card de produto
 
 ## Ao receber
 
-1. Copie o recebido para `design/claude-design/` sem editar (é referência, não código de tela).
-2. Passe os valores para `design/tokens.json`, partindo de `assets/tokens.modelo.json` (cada grupo explica a si mesmo em `$description`): variáveis de `:root` → `cor.claro`, de `.dark` → `cor.escuro`, fontes, escala, raio, sombras, movimento, destaque e modo do vídeo. Cor em `oklch()` pode ser colada como está; o script converte.
-3. Rode `tokens.py` e abra a amostra ao lado do canvas: as cores e fontes têm de bater. Par reprovado no contraste: corrija o tom, avise o usuário de qual par mudou e por quê.
-4. Escreva o `DESIGN.md` a partir de `assets/DESIGN.modelo.md`, com o "porquê" de cada escolha tirado do canvas.
-5. `design/README.md`: origem Claude Design, link, data, versão (v1), o que ficou para iterar.
-6. Mudança visual grande depois: volte ao Claude Design, novo hand off, suba a versão (v2) e gere de novo; as telas não mudam porque só usam tokens.
+1. Copie o recebido para `design/claude-design/` sem editar.
+2. Valores para `design/tokens.json` a partir de `assets/tokens.modelo.json` (`$description` em cada grupo): `:root` → `cor.claro`, `.dark` → `cor.escuro`, fontes, escala, raio, sombras, movimento, destaque e modo do vídeo. `oklch()` pode ser colado; o script converte.
+3. `tokens.py` e a amostra ao lado do canvas: cores e fontes têm de bater. Par reprovado: corrija o tom e avise qual par mudou e por quê.
+4. `DESIGN.md` a partir de `assets/DESIGN.modelo.md`, com o porquê de cada escolha.
+5. `design/README.md`: origem Claude Design, link, data, versão, o que ficou para iterar.
+6. Mudança grande depois: novo hand off, versão v2, gere de novo (as telas só usam tokens).

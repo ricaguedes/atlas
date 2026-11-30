@@ -6,11 +6,11 @@ Toda fonte vai em `licencas.md` na raiz do projeto, uma linha por arquivo (o `el
 
 | fonte | formato | licença | serve para |
 |---|---|---|---|
-| `robot-expressive` | GLB 0,45 MB | CC0 | testar o pipeline: 14 clipes (Idle, Wave, Walking, Dance, Yes, No, ThumbsUp…), morphs Angry/Surprised/Sad. **Sem boca**: fala por pulso na cabeça (`boca: mandibula`/`nenhuma`) |
-| `vrm-twist` | VRM1 10 MB | VRM Public License 1.0 (pixiv), uso comercial permitido, sem crédito | humanoide com visemas aa/ih/ou/ee/oh, piscar, expressões. Melhor para provar lip sync |
-| `seed-san` | VRM1 10 MB | VRM Public License 1.0 (VirtualCast), uso comercial permitido, **crédito obrigatório** | humanoide com acessório grande (braço mecânico) |
+| `robot-expressive` | GLB 0,45 MB | CC0 | testar o pipeline: 14 clipes (Idle, Wave, Walking, Dance, Yes, No, ThumbsUp…), morphs Angry/Surprised/Sad. **Sem boca** (`boca: mandibula`/`nenhuma`) |
+| `vrm-twist` | VRM1 10 MB | VRM Public License 1.0 (pixiv), uso comercial permitido, sem crédito | visemas aa/ih/ou/ee/oh, piscar, expressões; melhor para provar lip sync |
+| `seed-san` | VRM1 10 MB | VRM Public License 1.0 (VirtualCast), uso comercial permitido, **crédito obrigatório** | acessório grande (braço mecânico) |
 
-URLs são `raw.githubusercontent.com` e `threejs.org/examples`, estáveis. VRM não traz clipes (a cena usa pose procedural).
+VRM não traz clipes (a cena usa pose procedural).
 
 ## Banco de modelos: só pelo `acervo`
 
@@ -18,11 +18,11 @@ Sketchfab (token do usuário; CC0 ou CC BY, com crédito) e Poly Haven (CC0): `p
 
 ## Não baixa sozinho (passo humano único, depois fica em cache no projeto)
 
-- **Quaternius** (CC0; personagens, animais, monstros, kits): página `quaternius.com/packs/<pack>.html`; o botão leva a uma pasta do Google Drive ou ao itch.io, que pedem clique. Os rigs são humanoides com clipes em glTF, boca só em textura (use `boca: mandibula`/`nenhuma`). "Universal Animation Library 1/2" (120+ clipes) está no itch.io, versão grátis ou paga.
-- **Kenney** (CC0): `opengameart.org/sites/default/files/kenney_animated-characters-1.zip` baixa direto, mas vem em **FBX** (modelo + idle/run/jump separados) e blocado. Converta para GLB antes (importar e exportar no Blender; FBX2glTF não foi testado aqui).
-- **Mixamo** (gratuito com login Adobe; uso comercial liberado, proibido redistribuir os arquivos nem treinar IA): o usuário baixa FBX/GLB manualmente. Rig `mixamorig`. O `elenco.mjs registrar` aceita o arquivo depois.
+- **Quaternius** (CC0): `quaternius.com/packs/<pack>.html`; o botão leva ao Google Drive ou itch.io, que pedem clique. Rigs humanoides com clipes em glTF, boca só em textura (`boca: mandibula`/`nenhuma`). "Universal Animation Library 1/2" (120+ clipes) está no itch.io.
+- **Kenney** (CC0): `opengameart.org/sites/default/files/kenney_animated-characters-1.zip` vem em **FBX** (clipes separados) e blocado: converta para GLB no Blender antes (FBX2glTF não testado).
+- **Mixamo** (grátis com login Adobe; uso comercial liberado, proibido redistribuir os arquivos nem treinar IA): o usuário baixa FBX/GLB. Rig `mixamorig`; depois `elenco.mjs registrar`.
 - **Poly Pizza** (CC0; cenário e props): baixe no navegador e `registrar`.
-- **VRoid Studio / VRoid Hub**: criar personagem anime; confira `commercialUsage` no VRM (`elenco.mjs inspecionar` mostra).
+- **VRoid Studio / VRoid Hub**: confira `commercialUsage` no VRM (`elenco.mjs inspecionar` mostra).
 
 ## Escolha
 
@@ -30,14 +30,14 @@ Sketchfab (token do usuário; CC0 ou CC BY, com crédito) e Poly Haven (CC0): `p
 |---|---|
 | boca mexendo de verdade, estilo anime | VRM (vogais) |
 | clipes de corpo variados | GLB com clipes (Quaternius, Mixamo) + `boca: mandibula` |
-| estilo cartoon 3D com boca morph | GLB com morphs `viseme_*` ou ARKit `jawOpen` (Avaturn, VRoid exportado, MPFB) |
+| cartoon 3D com boca morph | GLB com morphs `viseme_*` ou ARKit `jawOpen` (Avaturn, VRoid exportado, MPFB) |
 | pessoa realista | rota `ia` (video-ia), não 3D de código |
 
-Visemas por `viseme_aa`/`viseme_PP` (conjunto Oculus) usam o `peso` direto. Modelo só com `jawOpen` usa a abertura. Com 5 vogais VRM usa o mapa de `visemas.ts`. Boca com nome fora do padrão: `elenco.mjs registrar ... --boca-alvo <morph|osso>` grava `boca_alvo`, que vale antes da busca automática.
+`viseme_aa`/`viseme_PP` (Oculus) usam o `peso` direto; só `jawOpen` usa a abertura; 5 vogais VRM usam o mapa de `visemas.ts`. Nome fora do padrão: `elenco.mjs registrar ... --boca-alvo <morph|osso>` grava `boca_alvo`, que vale antes da busca automática.
 
 ## Conferir antes de gastar render
 
-1. `elenco.mjs inspecionar` mostra `boca sugerida` e o mapa de ações. Ação do shotlist sem clipe cai em `parado`: avise o usuário.
-2. Modelo acima de ~15 MB ou com mais de 100 mil triângulos: reduza (`npx @gltf-transform/cli optimize` , não testado aqui) ou escolha outro. Cada aba de render carrega o arquivo.
-3. Licença com "crédito obrigatório": ponha o crédito em `texto_tela`/legenda final; a entrega copia o `licencas.md` para o `entrega.md`.
-4. O inspetor lê o JSON do GLB direto (sem dependência). Para validar conformidade glTF use `npx gltf-validator`.
+1. `elenco.mjs inspecionar` mostra `boca sugerida` e o mapa de ações. Ação sem clipe cai em `parado`: avise o usuário.
+2. Modelo acima de ~15 MB ou 100 mil triângulos: reduza (`npx @gltf-transform/cli optimize`, não testado) ou escolha outro; cada aba de render carrega o arquivo.
+3. Licença com "crédito obrigatório": crédito em `texto_tela`/legenda final; a entrega copia o `licencas.md` para o `entrega.md`.
+4. O inspetor lê o JSON do GLB sem dependência; para validar glTF: `npx gltf-validator`.

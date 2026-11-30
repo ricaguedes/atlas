@@ -1,6 +1,6 @@
 # Licenças: como o script decide e o que fica registrado
 
-Dono único da tabela de normalização (código em `scripts/_licenca.py`). Não é aconselhamento jurídico: em dúvida sobre uso em publicidade grande, pergunte ao cliente.
+Dono único da tabela de normalização (código: `scripts/_licenca.py`). Não é aconselhamento jurídico: publicidade grande em dúvida, pergunte ao cliente.
 
 ## Famílias
 
@@ -21,17 +21,17 @@ Modo `--licenca cc0`: só CC0 e domínio público.
 
 ## O que o script grava
 
-- `<projeto>/licencas.md`, uma linha por arquivo ou pasta: `- <caminho>: <licença> [atribuição obrigatória] — <url da página> (<autor>)`. Mesma linha não duplica; outra licença para o mesmo caminho substitui. A `video-revisao` copia para o `entrega.md`.
-- `<projeto>/acervo/_fontes.json`: referência (`fonte:id`), título, autor, data e flags. Serve para não baixar duas vezes e para o `creditos`. Não edite à mão.
+- `<projeto>/licencas.md`, uma linha por arquivo ou pasta: `- <caminho>: <licença> [atribuição obrigatória] — <url da página> (<autor>)`. Não duplica; outra licença no mesmo caminho substitui. A `video-revisao` copia para o `entrega.md`.
+- `<projeto>/acervo/_fontes.json`: `fonte:id`, título, autor, data e flags (evita baixar duas vezes; alimenta `creditos`). Não edite à mão.
 
 ## Crédito (CC BY e Unsplash)
 
-Formato de `creditos`: `"<título>" por <autor> — <licença> — <url>`. Coloque no `entrega.md` e, quando o vídeo for postado, na descrição ou no comentário fixado. Em site, no rodapé ou numa página de créditos. Sem crédito possível no veículo (outdoor, story sem legenda): troque por CC0, Pexels ou Pixabay.
+Formato: `"<título>" por <autor> — <licença> — <url>`. Vai no `entrega.md`, na descrição ou comentário fixado do post, ou no rodapé/página de créditos do site. Veículo sem lugar para crédito (outdoor, story sem legenda): troque por CC0, Pexels ou Pixabay.
 
 ## Casos de borda
 
-- **Pessoa identificável:** a licença do banco não vale como autorização de imagem. Evite rosto em peça de venda ou saúde; nunca sugira apoio nem associe a tema ofensivo.
-- **Marca ou logotipo visível:** apague, cubra ou troque a foto. Ícone de marca (conjunto de logotipos) só para citar a própria marca do cliente.
-- **Wikimedia:** restrição declarada vira bloqueio no script; imagem de obra de arte ou monumento recente pode ter direito de autor de terceiro mesmo com a foto livre: prefira outra.
-- **Música com Content ID:** algumas faixas CC BY são reivindicadas por terceiros em plataformas. Se o post for sinalizado, a página da faixa e o `licencas.md` são a defesa.
-- **Atualização de termos:** o registro guarda a data do download; os termos valem como estavam nesse dia.
+- **Pessoa identificável:** licença de banco não é autorização de imagem. Evite rosto em peça de venda ou saúde.
+- **Logotipo visível na foto:** apague, cubra ou troque.
+- **Wikimedia:** obra de arte ou monumento recente pode ter direito de autor de terceiro mesmo com a foto livre: prefira outra.
+- **Content ID:** faixa CC BY pode ser reivindicada por terceiros; a página da faixa e o `licencas.md` são a defesa.
+- **Termos mudam:** valem como estavam na data do download (o registro guarda).

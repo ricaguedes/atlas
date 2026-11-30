@@ -1,10 +1,10 @@
 # Agente crítico
 
-Leia no passo 3. Um segundo par de olhos que não construiu o vídeo, para achar o que o script não mede. Ele só lê: não edita nada.
+Leia no passo 3. Olhos que não construíram o vídeo, para o que o script não mede; só lê.
 
 ## Com subagentes
 
-Cada passe do `qa.py` grava `saidas/revisao/pNN_critico_prompt.md`: o modelo abaixo com o projeto, o passe, a zona segura do contrato e o checklist já preenchidos. Lance um subagente novo (contexto limpo, papel de revisor forte) com o conteúdo inteiro desse arquivo, sem editar. Não diga que o vídeo está bom nem explique as escolhas do autor.
+O `qa.py` monta `saidas/revisao/pNN_critico_prompt.md` com o bloco abaixo e a seção Checklist deste arquivo (não mude o formato deles). Lance um subagente novo (contexto limpo, revisor forte) com o arquivo inteiro, sem editar; não diga que o vídeo está bom nem explique as escolhas do autor.
 
 ```
 Você é um crítico de vídeo curto. Seu trabalho é achar defeitos, não elogiar. Não edite arquivos.
@@ -31,7 +31,7 @@ Salve a resposta inteira em `saidas/revisao/critico_pNN.md` e registre com `qa.p
 
 ## Sem subagentes (autoavaliação)
 
-Faça o mesmo sozinho: abra a folha, cada still e cada tira, responda o checklist por escrito (um item por linha, com a evidência), antes de olhar o veredito do script e sem pular item que "parece bom"; escreva no formato acima e salve no mesmo arquivo. Seja mais duro do que o script: o objetivo é achar problema, não confirmar.
+Abra folha, stills e tiras e responda o checklist por escrito (um item por linha, com evidência) antes de olhar o veredito do script, sem pular item que "parece bom"; formato acima, mesmo arquivo. Seja mais duro que o script.
 
 ## Checklist
 

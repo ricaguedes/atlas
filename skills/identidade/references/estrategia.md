@@ -1,15 +1,15 @@
 # Estratégia curta e direções
 
-Leia nos passos 1 e 2. Estratégia aqui é leve: o bastante para o logo e a paleta terem motivo. Nada de plataforma de marca de 40 páginas.
+Estratégia leve: o bastante para o logo e a paleta terem motivo.
 
 ## Perguntas que só a identidade faz
 
-Some à rodada 1 da entrevista da `design` (objetivo, público, 3 adjetivos, "não quer parecer"), na mesma rodada:
+Na mesma rodada 1 da entrevista da `design`:
 
-1. **Nome**: como se escreve, como se fala, se tem significado ou história. Nome longo (3+ palavras) pede símbolo ou sigla para os usos pequenos.
-2. **Diferença em 1 frase**: "Para <público>, <nome> é <categoria> que <diferença>, porque <prova>." Recomendada: a que o pedido já sugere. Sem diferença clara, a identidade carrega o clima, não a promessa: diga isso.
-3. **Concorrentes a evitar**: 2 ou 3 nomes ou perfis. Anote cor dominante, tipo de logo e clima de cada um: a direção nova não repete os três juntos.
-4. **Onde a marca vive**: fachada, embalagem, Instagram (avatar redondo), app, uniforme ou bordado, carimbo, impressão barata. Bordado, carimbo e gravação pedem formas cheias, sem linha fina.
+1. **Nome**: escrita, pronúncia, significado. Nome longo (3+ palavras) pede símbolo ou sigla para os usos pequenos.
+2. **Diferença em 1 frase**: "Para <público>, <nome> é <categoria> que <diferença>, porque <prova>." Recomendada: a que o pedido sugere. Sem diferença clara, a identidade carrega o clima, não a promessa: diga isso.
+3. **Concorrentes a evitar** (2 ou 3): cor dominante, tipo de logo e clima de cada um; a direção nova não repete os três juntos.
+4. **Onde a marca vive** (fachada, embalagem, avatar, app, bordado, carimbo). Bordado, carimbo e gravação pedem formas cheias, sem linha fina.
 
 ## Brief de marca (`identidade/brief.md`)
 
@@ -24,7 +24,7 @@ Restrições: <cor ou elemento que fica, prazo, orçamento de IA>.
 
 ## Arquétipos (personalidade em atalho)
 
-Use como vocabulário com o usuário, não como fórmula. Um principal; um segundo só como tempero.
+Vocabulário, não fórmula. Um principal; um segundo só como tempero.
 
 | arquétipo | promessa | sinais visuais de partida |
 |---|---|---|
@@ -43,17 +43,7 @@ Use como vocabulário com o usuário, não como fórmula. Um principal; um segun
 
 ## Moodboard em texto
 
-Cinco itens concretos do mundo do negócio, cada um com o que ele dá à marca:
-
-```
-- saco de juta carimbado → textura e carimbo em uma cor (logo funciona como carimbo)
-- xícara esmaltada lascada → azul de esmalte, borda grossa
-- luz de manhã na bancada de madeira → fundo quente, sombra suave
-- letreiro pintado à mão de mercado → letras de peso irregular
-- grão torrado partido → marrom profundo e o dourado do interior
-```
-
-Nada de "minimalista e moderno": isso não é imagem. Nada de marca de terceiros como referência visual.
+Cinco itens concretos do mundo do negócio (material, objeto, luz, textura, gesto), cada um com o que dá à marca: `saco de juta carimbado → textura e carimbo em uma cor`. "Minimalista e moderno" não é imagem; marca de terceiros nunca é referência.
 
 ## Formato de cada direção (mostre assim)
 
@@ -69,17 +59,15 @@ Estilo provável na design: <base> (+ <acento>).
 Por que serve: <ligação com a diferença e o público>. Risco: <o que pode dar errado>.
 ```
 
-Regra das três direções: uma segura (o esperado do setor bem feito), uma com um desvio claro, uma ousada. A recomendada é a que melhor responde ao brief, não a mais bonita.
+Três direções: uma segura (o esperado do setor bem feito), uma com desvio claro, uma ousada. Recomendada = a que melhor responde ao brief, não a mais bonita.
 
 ## Do brief às decisões
 
-- Público que compra pelo celular ou Instagram: o símbolo tem de funcionar como avatar redondo a 110 px.
-- Negócio local de bairro: nome legível de longe (fachada) vale mais que símbolo abstrato.
-- Preço alto: menos elementos, mais espaço, uma cor só no logo.
-- Preço popular: contraste alto, nome grande, cor que se acha na prateleira.
-- Público infantil decide junto: cor saturada e forma redonda, mas o logo continua simples (pais compram).
-- Concorrentes todos na mesma cor (ex.: todos verdes): fuja dela ou use-a de um jeito claramente diferente (tom, proporção).
+- Vende pelo celular/Instagram: o símbolo funciona como avatar redondo a 110 px.
+- Negócio de bairro: nome legível de longe vale mais que símbolo abstrato.
+- Preço alto: menos elementos, mais espaço, uma cor só no logo. Preço popular: contraste alto, nome grande.
+- Concorrentes todos na mesma cor: fuja dela ou use-a num tom e proporção que nenhum usa.
 
 ## Rebranding
 
-Liste o que os clientes reconhecem (cor, forma, nome, som do nome) e mantenha pelo menos um. Mostre antes e depois lado a lado. Troca total só se o usuário pedir ou se a marca antiga tem problema legal ou de cópia.
+Liste o que os clientes reconhecem (cor, forma, nome, som do nome) e mantenha pelo menos um. Mostre antes e depois lado a lado. Troca total só a pedido ou se a marca antiga tem problema legal ou de cópia.

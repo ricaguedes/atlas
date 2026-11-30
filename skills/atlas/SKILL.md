@@ -5,25 +5,21 @@ description: 'Portal do Atlas: use em todo pedido de CRIAR ou MELHORAR algo para
 
 # Atlas — portal
 
-Você encaminha. Vale para todo pedido de criação, mesmo quando a skill específica também disparou: não faça o trabalho aqui, leia o `SKILL.md` da skill certa e siga-o. `<skills>` = pasta-mãe da pasta desta skill.
+Você encaminha: não faça o trabalho aqui; leia o `SKILL.md` da skill certa e siga-o, mesmo que ela também tenha disparado. `<skills>` = pasta-mãe da pasta desta skill.
 
 ## 1. Contexto primeiro
 
-```bash
-python3 <skills>/estudio/scripts/estudio.py mostrar
-```
-
-Cliente ativo, marca, temporada e preferências valem para tudo o que vier; a skill de destino não roda de novo nesta conversa. Pedido cita outro cliente: troque antes (skill `estudio`).
+`python3 <skills>/estudio/scripts/estudio.py mostrar`: cliente, marca, temporada e preferências valem para tudo o que vier (a skill de destino não roda de novo). Pedido cita outro cliente: troque antes (skill `estudio`).
 
 ## 2. Para onde vai
 
 | pedido | skill |
 |---|---|
-| vídeo de qualquer tipo (reels, anúncio, animação 2D/3D, editar gravação, efeito visual) | `video` |
+| vídeo de qualquer tipo (reels, anúncio, animação, editar gravação, efeito) | `video` |
 | site, landing page (inclusive de campanha), loja, sistema, app web | `planejamento-projeto-web` → `web-escalar` quando for escalar |
 | app de celular (Google Play, App Store), atualização OTA, app desktop | `app` |
 | identidade visual, logo, cores e fontes da marca, manual de marca | `identidade` (antes do `design`) |
-| design system, estilo visual (glass, cartoon, minimalista…), tokens, tema de campanha | `design` |
+| design system, estilo visual, tokens, tema de campanha | `design` |
 | posts, carrossel, legenda de post, calendário, ideias de conteúdo | `conteudo` |
 | foto de produto, tirar o fundo da foto, mockup, catálogo | `fotos-produto` |
 | proposta, orçamento, contrato simples, apresentação/slides | `documentos` |
@@ -32,10 +28,10 @@ Cliente ativo, marca, temporada e preferências valem para tudo o que vier; a sk
 | aprender ou entender um assunto, explicar o que foi feito | `professor` |
 | cliente novo, marca do cliente, datas de temporada/campanha, "esquece isso" | `estudio` |
 
-Pedido com mais de uma parte (ex.: "lança o produto: site + reels + posts"): faça um plano curto com a ordem (identidade e design primeiro, se faltarem), mostre ao usuário e siga uma skill por vez. Skill ausente: diga o que falta e faça o melhor possível sem ela.
+Pedido com várias partes (site + reels + posts): plano curto com a ordem (identidade e design primeiro, se faltarem), mostre e siga uma skill por vez. Skill ausente: diga o que falta e faça o melhor sem ela.
 
 ## 3. Sempre
 
-- Como perguntar, dividir em agentes (modelo por papel) e provar que terminou: `<skills>/estudio/references/metodo.md`.
-- Ao entregar, aprender pela skill `estudio` (o que o usuário disse, escolheu ou corrigiu).
-- "O que você faz?": responda com a tabela acima em linguagem simples, com 1 exemplo de pedido por linha.
+- Perguntar, dividir em agentes e provar que terminou: `<skills>/estudio/references/metodo.md`.
+- Ao entregar, aprender pela skill `estudio`.
+- "O que você faz?": a tabela acima em linguagem simples, com 1 exemplo de pedido por linha.

@@ -26,7 +26,7 @@ ESPERADAS = ["atlas", "professor", "conteudo", "documentos", "fotos-produto", "e
 MAX_DESC, MAX_LINHAS_PRINCIPAL, MAX_LINHAS_SUB = 500, 120, 150
 MAX_REF_LINHAS, MAX_REFS, MAX_ARMADILHAS = 200, 5, 10
 IGNORAR_DIRS = {"__pycache__", "node_modules", ".git", ".venv"}
-REPO_HANDLE = "ricardoguedessurf-create"
+REPO_HANDLE = "ricaguedes"
 NOME_PLUGIN = "atlas"
 PERMITIDOS = (REPO_HANDLE,)  # trechos públicos que contêm termo da lista (o usuário do GitHub): saem da linha antes de casar
 # O que vai para o repositório público: (origem na pasta de trabalho, destino no repositório). Fonte única.

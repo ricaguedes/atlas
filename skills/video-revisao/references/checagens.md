@@ -1,6 +1,6 @@
 # Checagens do qa.py e quem corrige
 
-Leia ao interpretar o relatório ou ao decidir a correção (passo 4).
+Leia ao interpretar o relatório e no passo 4.
 
 ## Limites medidos
 
@@ -20,13 +20,13 @@ Leia ao interpretar o relatório ou ao decidir a correção (passo 4).
 | palavra perdida (só no render final, ou com `--retranscrever`) | palavra de `palavras.json` ausente na transcrição do arquivo, a ±0,3 s de uma emenda do `edl.json` | ausente longe de emenda (nomes, marcas e palavras de até 2 letras não contam) | whisper da video-audio já instalado (`large-v3-turbo`, senão `small`; nunca instala); procura palavra parecida a até 1 s |
 | mídia simulada | `entrega.py` recusa (nem `--forcar` libera) | `qa.py` avisa | `<arquivo>.json` (ou `<nome>.json`) com `"simulado": true` ao lado do `midia` de cada plano e de qualquer arquivo em `remotion/public/**` (segue os links) |
 
-Todos os limites têm opção na linha de comando (`--lufs`, `--pico`, `--silencio-max`, `--congelado-max`…). Mude só com pedido do usuário ou do brief (ex.: −16 LUFS para YouTube), e anote no relatório.
+Todo limite tem opção (`--lufs`, `--pico`, `--silencio-max`, `--congelado-max`…); mude só com pedido do usuário ou do brief (ex.: −16 LUFS para YouTube) e anote no relatório.
 
 ## Pontos olhados (stills e tiras)
 
-Stills: máximo de 40, 540 px de largura (960 em horizontal), nome `pNN_still_<segundos>_<motivo>.jpg`: o meio de cada problema achado, gancho (0; 0,5; 1,0; 1,5 s), 1 s antes do fim e último quadro, meio do último plano (CTA), cada emenda `checar`/`inseguro` do `edl.json` (0,1 s depois do corte; até 20, as `inseguro` primeiro) e logo após cada troca de plano. A folha tem até 24 quadros do vídeo todo.
+Stills (até 40, 540 px de largura, 960 em horizontal), `pNN_still_<segundos>_<motivo>.jpg`: meio de cada problema, gancho (0; 0,5; 1,0; 1,5 s), 1 s antes do fim e último quadro, meio do último plano (CTA), cada emenda `checar`/`inseguro` (0,1 s depois do corte; até 20, `inseguro` primeiro) e logo após cada troca de plano. Folha: até 24 quadros do vídeo todo.
 
-Tiras de movimento, `pNN_tira_<segundos>_<motivo>.jpg`: 8 quadros seguidos em uma imagem (4 por linha), uma no 1º 1,5 s (`gancho`) e uma em cada transição `whip`/`fade`/`zoom` do shotlist (0,1 s antes até 0,5 s depois da emenda; até 12; sem shotlist, todas as trocas de cena detectadas). Mostram o que o still não mostra: curva, ordem e direção do movimento.
+Tiras `pNN_tira_<segundos>_<motivo>.jpg`: 8 quadros seguidos (4 por linha), uma no 1º 1,5 s (`gancho`) e uma em cada transição `whip`/`fade`/`zoom` (0,1 s antes a 0,5 s depois; até 12; sem shotlist, trocas de cena detectadas). Mostram curva, ordem e direção do movimento.
 
 ## Quem corrige
 
@@ -44,4 +44,4 @@ Tiras de movimento, `pNN_tira_<segundos>_<motivo>.jpg`: 8 quadros seguidos em um
 | movimento linear, travado ou dois elementos brigando (tira) | animação sem curva, entradas simultâneas | curva e sequência de entrada na composição (video-motion) |
 | mídia simulada | clipe, imagem ou efeito de `--simular` | gerar de verdade e escolher de novo (video-ia / video-vfx) |
 
-Se a causa é o roteiro (fala longa demais para o plano), volte à `video-roteiro`, ajuste, valide e peça novo OK ao usuário: mudança de roteiro não é correção automática.
+Causa no roteiro (fala longa demais para o plano): volte à `video-roteiro`, valide e peça novo OK; mudança de roteiro não é correção automática.

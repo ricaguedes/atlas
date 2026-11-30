@@ -1,12 +1,12 @@
 # Método de trabalho do pacote
 
-Sem gatilho próprio: as skills apontam para a seção (`<skills>/estudio/references/metodo.md` §Verificar). Regra de ouro de uma skill vale mais que esta página.
+As skills apontam para a seção (ex.: `metodo.md` §Verificar). Regra de ouro de uma skill vale mais que esta página.
 
 ## Perguntar
 
-- Fato se descobre (arquivo, código, estúdio, logs). Decisão se pergunta.
-- Até 4 perguntas por rodada, cada uma com opções e a recomendada marcada, redigida para "sim" aceitar a recomendada. Claude Code: opções clicáveis; Codex: numeradas.
-- A rodada leva só o que já dá para responder; a pergunta que depende de outra fica para a próxima.
+- Fato se descobre (arquivo, código, estúdio, logs); decisão se pergunta.
+- Até 4 perguntas por rodada, com opções e a recomendada marcada ("sim" aceita a recomendada). Claude Code: opções clicáveis; Codex: numeradas.
+- Pergunta que depende de outra fica para a rodada seguinte.
 - "Tanto faz" ou "não sei": siga a recomendada e avise em 1 linha.
 
 ## Decidir
@@ -19,23 +19,22 @@ Pare e pergunte **só** em:
 5. duas leituras do pedido que levam a resultados opostos;
 6. plano tão quebrado que todo caminho seria chute.
 
-No resto, decida e registre no arquivo de estado do trabalho (`projeto.md`, `docs/PLANO.md`, runbook): `Decisão: o quê — por quê — custo se errado`.
+No resto, decida e registre no arquivo de estado (`projeto.md`, `docs/PLANO.md`, runbook): `Decisão: o quê — por quê — custo se errado`.
 
 ## Etapas
 
-Trabalho que não cabe numa sessão vira etapas verticais: cada uma entrega algo de ponta a ponta e testável e diz de qual depende. Preparação (acesso, ambiente, dados) primeiro. O estado de cada etapa fica no arquivo de estado, não na conversa.
+Trabalho maior que uma sessão: etapas verticais (cada uma de ponta a ponta, testável, com sua dependência); preparação (acesso, ambiente, dados) primeiro; estado no arquivo de estado, não na conversa.
 
 ## Frentes
 
-Partes independentes com subagentes disponíveis: uma frente por agente, em paralelo. **Não divida** quando as partes tocam o mesmo arquivo de estado (`edl.json`, `shotlist.json`, migration), quando a causa de um erro ainda é desconhecida ou quando a ordem importa.
+Partes independentes e subagentes disponíveis: uma frente por agente, em paralelo (sem subagentes: em sequência). **Não divida** se tocam o mesmo arquivo de estado (`edl.json`, `shotlist.json`, migration), se a causa de um erro é desconhecida ou se a ordem importa.
 - Cada frente com arquivos próprios (lista de permitidos; em repositório, branch/worktree própria ou arquivos disjuntos).
-- Prompt autossuficiente (o agente não vê a conversa): objetivo, arquivos permitidos, contexto necessário (trecho, nunca o histórico), skill a seguir, como validar, o que devolver.
+- Prompt autossuficiente: objetivo, arquivos permitidos, contexto (trecho, nunca o histórico), skill a seguir, como validar, o que devolver.
 - Ao juntar: confira cada entrega (§Verificar), procure conflito, rode a validação inteira uma vez e olhe uma amostra à mão.
-- Sem subagentes: a mesma divisão, em sequência.
 
 ## Papéis
 
-Delegue por papel, não por nome de modelo. Os nomes da tabela são o mapeamento de hoje; troque-os quando os modelos mudarem.
+Delegue por papel; os nomes de modelo são o mapeamento de hoje.
 
 | papel | força e esforço | hoje no Claude | hoje no Codex |
 |---|---|---|---|
@@ -43,13 +42,11 @@ Delegue por papel, não por nome de modelo. Os nomes da tabela são o mapeamento
 | implementar com plano claro | intermediário, raciocínio médio | Sonnet | modelo menor, raciocínio médio |
 | busca, leitura, tarefa mecânica | leve | Haiku | modelo menor, raciocínio baixo |
 
-- Implementação feita pelo intermediário passa sempre por revisor forte (§Revisor).
-- Na dúvida se é crítico, trate como crítico.
-- Sem escolha de modelo no ambiente: mesmo papel, mesmo rigor.
+Implementação do intermediário passa sempre por revisor forte (§Revisor). Na dúvida se é crítico, é crítico. Sem escolha de modelo: mesmo papel, mesmo rigor.
 
 ## Verificar
 
-Antes de afirmar, rode a prova agora e leia a saída. "Deve funcionar" e "parece certo" = não verificado: diga o que falta provar.
+Antes de afirmar, rode a prova agora e leia a saída. "Deve funcionar" = não verificado: diga o que falta provar.
 
 | afirmação | prova exigida | não basta |
 |---|---|---|
@@ -65,15 +62,14 @@ Prove o **resultado pedido**, não uma etapa intermediária. Sem como observar: 
 
 ## Revisor
 
-Depois de implementar, um revisor de contexto limpo (papel forte), só leitura. Recebe o pedido aprovado e o diff, os arquivos ou os stills; nunca o histórico. Responde em duas colunas: **pedido** (faltou, sobrou, diferente do aprovado) e **qualidade**; o mais grave primeiro, com arquivo:linha ou still; e "Limites" (o que não avaliou). Sem subagente: revise você, no mesmo formato.
-Achado do revisor é hipótese: confira no arquivo ou no still antes de corrigir. Se estiver errado, anote o motivo e não corrija.
+Depois de implementar: revisor de contexto limpo (papel forte), só leitura. Recebe o pedido aprovado e o diff, arquivos ou stills; nunca o histórico. Responde em **pedido** (faltou, sobrou, diferente do aprovado) e **qualidade**, o mais grave primeiro, com arquivo:linha ou still, e "Limites" (o que não avaliou). Sem subagente: revise você, no mesmo formato.
+Achado é hipótese: confira antes de corrigir; se estiver errado, anote o motivo e não corrija.
 
 ## Corrigir erro
 
-- Antes de mexer, tenha um sinal passa/falha que fica vermelho neste erro (comando, teste, still, consulta).
-- Ache a causa raiz e corrija na fonte (script, JSON, componente), nunca com remendo na saída.
-- Uma mudança por vez; rode o sinal de novo.
-- 3 tentativas sem sucesso: pare, repense o desenho e mostre ao usuário o que tentou.
+- Antes de mexer, um sinal passa/falha vermelho neste erro (comando, teste, still, consulta).
+- Causa raiz, corrigida na fonte (script, JSON, componente), nunca remendo na saída. Uma mudança por vez; rode o sinal de novo.
+- 3 tentativas sem sucesso: pare, repense e mostre ao usuário o que tentou.
 
 ## Resumo final
 

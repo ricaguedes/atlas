@@ -1,6 +1,6 @@
 # Contratos do projeto de vídeo
 
-Fonte única da pasta do projeto e dos arquivos que passam de uma skill para outra. Todas as skills do pacote leem e escrevem só nestes caminhos. Campo novo entra aqui primeiro.
+Fonte única da pasta do projeto e dos arquivos entre skills: todas leem e escrevem só nestes caminhos. Campo novo entra aqui primeiro.
 
 ## Pasta do projeto
 
@@ -23,26 +23,26 @@ Fonte única da pasta do projeto e dos arquivos que passam de uma skill para out
   saidas/           revisao/, styleframes/sf_vNN_*.png, preview_vNN.mp4, AAAA-MM-DD_<projeto>_<formato>_vNN.mp4 (+ _sem-legenda), capa_vNN.png, entrega.md
 ```
 
-- Crie a pasta do projeto onde o usuário indicar; sem indicação, ao lado do material bruto ou em `~/Videos/<projeto>` (Windows: `%USERPROFILE%\Videos\<projeto>`).
-- Versões nunca sobrescrevem: `v01`, `v02`… Etapa idempotente: saída existe e entrada não mudou → não refaz (não paga API de novo).
+- Pasta do projeto onde o usuário indicar; senão, ao lado do material bruto ou em `~/Videos/<projeto>` (Windows: `%USERPROFILE%\Videos\<projeto>`).
+- Versões nunca sobrescrevem (`v01`, `v02`…). Etapa idempotente: saída existe e entrada não mudou → não refaz (nem paga API de novo).
 - Quem grava um arquivo de `plano/`, `audio/` ou `elenco/` valida o formato antes.
 
 ## Projeto Remotion
 
-- Criado só por `python3 <skills>/video/scripts/criar_projeto.py <projeto> --modelo editar|motion|3d|vfx`, logo depois do `brief.json` (antes do roteiro). Ele instala os pacotes, copia os assets das skills sem sobrescrever o que já existe, grava `remotion.config.ts` (renderer `angle`, concurrency: não passe `--gl` nos comandos) e liga `remotion/public/<pasta>` → `<projeto>/<pasta>` para todas as pastas acima, menos `remotion/` e `saidas/`.
-- No código, todo arquivo entra por `staticFile("<caminho do contrato>")` (ex.: `staticFile("audio/mix.wav")`). Nunca copie mídia para `public/`.
-- Composição final: id **`Video`** (`src/Video.tsx`, prop `legenda: boolean`), montada pela video-motion. Lê os JSON do contrato com `calculateMetadata` e escolhe o componente pela `rota`:
+- Criado só por `python3 <skills>/video/scripts/criar_projeto.py <projeto> --modelo editar|motion|3d|vfx`, logo depois do `brief.json` (antes do roteiro). Instala os pacotes, copia os assets das skills sem sobrescrever, grava `remotion.config.ts` (renderer `angle`, concurrency: não passe `--gl` nos comandos) e liga `remotion/public/<pasta>` → `<projeto>/<pasta>` para todas as pastas acima, menos `remotion/` e `saidas/`.
+- Todo arquivo entra por `staticFile("<caminho do contrato>")` (ex.: `staticFile("audio/mix.wav")`); nunca copie mídia para `public/`.
+- Composição final: id **`Video`** (`src/Video.tsx`, prop `legenda: boolean`), montada pela video-motion; lê os JSON com `calculateMetadata` e escolhe o componente pela `rota`:
   | rota | componente | pasta (copiada da skill) |
   |---|---|---|
   | `material` | `<PlanoMaterial plano edl />` | `src/editar/` |
   | `codigo` | `<Plano3D plano elenco visemas />` | `src/video3d/` |
   | `ia` | vídeo de `plano.midia`, mudo | — |
   | `motion` | componentes de `src/motion/` | `src/motion/` |
-  | `vfx` (lista do plano) | nome válido = export de `src/vfx/index.ts[x]` em PascalCase (`texto-atras` → `TextoAtras`; `track:<alvo>` → `Track`, que lê o alvo do nome), props `{ plano, children }`, envolvendo o plano. O `validar_plano.py` reprova nome desconhecido | `src/vfx/` |
+  | `vfx` (lista do plano) | nome válido = export de `src/vfx/index.ts[x]` em PascalCase (`texto-atras` → `TextoAtras`; `track:<alvo>` → `Track`, que lê o alvo do nome), props `{ plano, children }`, envolvendo o plano; o `validar_plano.py` reprova nome desconhecido | `src/vfx/` |
 - Transcrição (fala gravada e alinhamento de TTS): só `node <skills>/video-audio/scripts/whisper.mjs transcrever <arquivo> --saida <json> [--modelo large-v3-turbo|small] [--glossario <txt>]`, saída `Caption[]` do `@remotion/captions`. Instalação única em `~/.cache/estudio/whisper/`.
 - Comandos rodam dentro de `remotion/` e gravam em `../saidas/`.
-- Tema da marca: um só `src/tema.ts` (modelo em `video-motion/assets`), gerado por `python3 <skills>/design/scripts/tokens.py <tokens.json> --tema-ts remotion/src/tema.ts` (tokens do projeto ou `marca/tokens.json` do cliente no estúdio). À mão, só `tipo`, `legenda` e `look`. `nome` (nome da marca) é o que a cartela final mostra quando não há logo. Legenda: um só componente, em `src/motion/`.
-- Zona segura 1080×1920: texto e elementos importantes em x 60–940, y 220–1500; legenda e CTA com a base em y ≤ 1400. O grid do perfil mostra só o recorte 4:5 (y 285–1635): texto que deve aparecer na capa fica em y ≥ 285, ou a entrega escolhe um frame em que ele esteja dentro do recorte. Outros formatos: mesma proporção.
+- Tema da marca: um só `src/tema.ts` (modelo em `video-motion/assets`), gerado por `python3 <skills>/design/scripts/tokens.py <tokens.json> --tema-ts remotion/src/tema.ts` (tokens do projeto ou `marca/tokens.json` do cliente no estúdio). À mão, só `tipo`, `legenda` e `look`. `nome` (da marca) é o que a cartela final mostra sem logo. Legenda: um só componente, em `src/motion/`.
+- Zona segura 1080×1920: texto e elementos importantes em x 60–940, y 220–1500; legenda e CTA com a base em y ≤ 1400. O grid do perfil mostra só o recorte 4:5 (y 285–1635): texto da capa em y ≥ 285, ou a entrega escolhe um frame com ele dentro do recorte. Outros formatos: mesma proporção.
 
 ## projeto.md
 
@@ -71,7 +71,7 @@ decisoes:
 }
 ```
 
-`orcamento_usd: 0` = só rota grátis. `referencia` (opcional): vídeos de referência do usuário; o `referencia.py` da video-editar grava os números deles em `plano/referencia.md`, que valem acima dos padrões das skills (abaixo do pedido).
+`orcamento_usd: 0` = só rota grátis. `referencia` (opcional): vídeos de referência; o `referencia.py` da video-editar grava os números em `plano/referencia.md`, que valem acima dos padrões das skills (abaixo do pedido).
 
 ## plano/roteiro.json
 
@@ -84,7 +84,7 @@ decisoes:
 ```
 
 - `personagem: "narrador"` = voz em off. `falas: []` só vale sem narração (`voz.provedor: "nenhuma"`) ou nos caminhos `editar` e `vfx`.
-- Nos caminhos `editar` e `vfx`, `falas` traz só narração **extra** gerada por TTS (normalmente vazia). A fala gravada vive no `edl.json`.
+- Em `editar` e `vfx`, `falas` traz só narração **extra** por TTS (normalmente vazia); a fala gravada vive no `edl.json`.
 - `voz` (de `personagens[]` e do brief): id da voz no provedor (ex.: `pm_alex` no kokoro, `Kore` no gemini), nunca descrição. Vazio no personagem = `brief.voz.voz`.
 
 ## plano/shotlist.json
@@ -114,15 +114,15 @@ decisoes:
 ```
 
 - `rota` → quem produz: `codigo` video-3d, `ia` video-ia, `material` video-editar, `motion` video-motion. `vfx` (opcional): efeitos que a video-vfx prepara antes.
-- `midia` é **o** arquivo que entra no vídeo. Quem gera variações grava aqui a escolhida; o resto fica em `gerado/` como histórico.
-- Arquivo gerado em modo simulado tem ao lado `<arquivo>.json` com `"simulado": true`. A video-revisao reprova a entrega que use algum.
+- `midia` é **o** arquivo que entra no vídeo: quem gera variações grava aqui a escolhida; o resto fica em `gerado/`.
+- Arquivo gerado em modo simulado tem ao lado `<arquivo>.json` com `"simulado": true`; a video-revisao reprova entrega que use algum.
 - **O áudio é o relógio.** `inicio_frame`/`duracao_frames` ficam `null` até o `cronometrar.py` (video-audio) preencher:
   - com fala: começa 6 frames antes da 1ª palavra da 1ª fala do plano (o 1º plano começa no 0) e termina onde o próximo começa;
   - sem fala: `round(duracao_s_estimada × fps)`, encaixado na batida mais próxima se houver `batidas.json`;
   - `midia: "plano/edl.json"`: é o 1º plano (a voz editada começa no frame 0) e dura `round(duracao_ms do edl × fps / 1000)`, travado (não escala nem vai para a batida); os planos seguintes começam depois dele.
-- **Transição de saída de T frames:** o plano dura na tela `duracao_frames + T` e o seguinte começa exatamente no seu `inicio_frame`. Assim a transição não adianta a timeline (whip/zoom T=10, fade T=12; corte T=0).
-- `sfx`: nomes canônicos `whoosh whip hit riser pop ding click sub-drop`. `nome` = início do plano, `nome@2.5` = 2,5 s depois do início, `nome@fim` = fim do plano. Nesse ponto cai o transiente medido (ataque) do som; whoosh/whip/riser terminam ali. Cada nome tem 3 tomadas que se revezam. Whoosh em `whip`/`zoom` é automático (não liste). Mais de 1 sfx a cada 2,5 s soa desenhado (o validador avisa).
-- **Som:** `audio/mix.wav` é a única fonte de som do vídeo final. Vídeos entram mudos; nenhum componente toca sfx ou trilha por conta própria.
+- **Transição de saída de T frames:** o plano dura na tela `duracao_frames + T` e o seguinte começa exatamente no seu `inicio_frame`, sem adiantar a timeline (whip/zoom T=10, fade T=12; corte T=0).
+- `sfx`: nomes canônicos `whoosh whip hit riser pop ding click sub-drop`. `nome` = início do plano, `nome@2.5` = 2,5 s depois do início, `nome@fim` = fim do plano. Ali cai o ataque medido do som; whoosh/whip/riser terminam ali. 3 tomadas por nome, em revezamento. Whoosh em `whip`/`zoom` é automático (não liste). Mais de 1 sfx a cada 2,5 s soa desenhado (o validador avisa).
+- **Som:** `audio/mix.wav` é a única fonte de som do vídeo final; vídeos entram mudos e nenhum componente toca sfx ou trilha.
 
 ## audio/palavras.json
 
@@ -134,7 +134,7 @@ decisoes:
 }
 ```
 
-- Tempos em ms relativos à `fonte`. No caminho `editar`, `fonte` é `audio/voz_editada.wav` (áudio da composição de corte, renderizado), cada fala tem o id do trecho do EDL (`t01`…) e as legendas saem daqui.
+- Tempos em ms relativos à `fonte`. No `editar`, `fonte` é `audio/voz_editada.wav` (render da composição de corte), cada fala tem o id do trecho do EDL (`t01`…) e as legendas saem daqui.
 - `audio/pronuncias.json`: `{ "Marca X": "márca xis" }`, aplicado sempre antes do TTS. Números e siglas por extenso no roteiro.
 - `audio/batidas.json`: `{ "bpm": 120, "batidas_ms": [..], "fortes_ms": [..] }`.
 
@@ -145,7 +145,7 @@ decisoes:
   "falas": [ { "id": "f01", "personagem": "ana", "quadros": [ { "frame": 4, "visema": "aa", "peso": 1.0 } ] } ] }
 ```
 
-Oculus 15: `sil PP FF TH DD kk CH SS nn RR aa E I O U`. Só grava mudança; `frame` absoluto. Quem renderiza converte para o que o modelo tem.
+Oculus 15: `sil PP FF TH DD kk CH SS nn RR aa E I O U`. Só grava mudança; `frame` absoluto; quem renderiza converte para o que o modelo tem.
 
 ## elenco/elenco.json
 
@@ -158,11 +158,11 @@ Oculus 15: `sil PP FF TH DD kk CH SS nn RR aa E I O U`. Só grava mudança; `fra
 } ] }
 ```
 
-A rota é do plano, não do personagem. Personagem que só aparece em planos `ia` pode ter só `id` e `referencia`. Licença de cada arquivo vai em `licencas.md`.
+A rota é do plano, não do personagem. Personagem só de planos `ia` pode ter só `id` e `referencia`. Licença de cada arquivo em `licencas.md`.
 
 ## gerado/vfx/manifesto.json
 
-`{ "<plano>": { "<tipo>": { "arquivo": "gerado/vfx/<plano>_<tipo>_vNN.<ext>", … } } }` — versão mais nova de cada tipo, sem simulados. Tipos: `recorte`, `profundidade`, `camera`, `reenquadro`, `track-<alvo>`, `objeto`. Gravado pelos scripts da video-vfx, lido pelos componentes de `src/vfx/`.
+`{ "<plano>": { "<tipo>": { "arquivo": "gerado/vfx/<plano>_<tipo>_vNN.<ext>", … } } }` — versão mais nova de cada tipo, sem simulados. Tipos: `recorte`, `profundidade`, `camera`, `reenquadro`, `track-<alvo>`, `objeto`. Gravado pela video-vfx, lido por `src/vfx/`.
 
 ## licencas.md
 
@@ -181,7 +181,7 @@ Timeline de corte do material gravado (`trechos[]` com `focos` opcional para ree
   "total_estimado": 1.68, "total_real": 0 }
 ```
 
-Estimativa (`real: false`) é mostrada com o roteiro e aprovada junto. Cada gasto efetivo entra como item `real: true` e soma em `total_real`. `total_real` > 1,5× `total_estimado`: pare e pergunte.
+Estimativa (`real: false`) vai com o roteiro e é aprovada junto. Cada gasto efetivo entra como item `real: true` e soma em `total_real`. `total_real` > 1,5× `total_estimado`: pare e pergunte.
 
 ## saidas/
 

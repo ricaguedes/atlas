@@ -10,14 +10,14 @@ Escolha **um** jeito (misturar duplica as skills):
 
 ```bash
 # 1. Plugin do Claude Code (dentro do Claude Code)
-/plugin marketplace add ricardoguedessurf-create/atlas
+/plugin marketplace add ricaguedes/atlas
 /plugin install atlas@atlas-skills
 
 # 2. Qualquer agente (Claude Code, Codex e outros), no terminal
-npx skills add ricardoguedessurf-create/atlas
+npx skills add ricaguedes/atlas
 
 # 3. Zip: baixe o atlas-vX.Y.Z.zip em Releases
-#    (github.com/ricardoguedessurf-create/atlas/releases), descompacte, entre na pasta e rode
+#    (github.com/ricaguedes/atlas/releases), descompacte, entre na pasta e rode
 bash instalar.sh                                                # Mac/Linux
 powershell -ExecutionPolicy Bypass -File .\instalar.ps1         # Windows
 ```
@@ -116,4 +116,4 @@ Achou um problema ou tem uma ideia? **Abra uma issue.** O assistente ajuda: `est
 
 ## Licença
 
-[MIT](LICENSE) © 2026 ricardoguedessurf-create
+[MIT](LICENSE) © 2026 ricaguedes

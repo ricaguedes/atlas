@@ -10,14 +10,14 @@ Pick **one** way (mixing them duplicates the skills):
 
 ```bash
 # 1. Claude Code plugin (inside Claude Code)
-/plugin marketplace add ricardoguedessurf-create/atlas
+/plugin marketplace add ricaguedes/atlas
 /plugin install atlas@atlas-skills
 
 # 2. Any agent (Claude Code, Codex and others), in the terminal
-npx skills add ricardoguedessurf-create/atlas
+npx skills add ricaguedes/atlas
 
 # 3. Zip: download atlas-vX.Y.Z.zip from Releases
-#    (github.com/ricardoguedessurf-create/atlas/releases), unzip, enter the folder and run
+#    (github.com/ricaguedes/atlas/releases), unzip, enter the folder and run
 bash instalar.sh                                                # Mac/Linux
 powershell -ExecutionPolicy Bypass -File .\instalar.ps1         # Windows
 ```
@@ -116,4 +116,4 @@ Found a problem or have an idea? **Open an issue.** The agent can help: `estudio
 
 ## License
 
-[MIT](LICENSE) © 2026 ricardoguedessurf-create
+[MIT](LICENSE) © 2026 ricaguedes
