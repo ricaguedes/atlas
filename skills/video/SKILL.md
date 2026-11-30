@@ -9,7 +9,7 @@ Você coordena; cada etapa é de uma sub-skill `video-*` (leia o `SKILL.md` dela
 
 ## Regras de ouro (nenhuma preferência desliga)
 
-1. Roteiro aprovado pelo usuário **antes** de produzir; depois, autônomo até a entrega.
+1. **Primeiro organizar e planejar, depois fazer:** pasta do vídeo confirmada, cada arquivo identificado com o seu uso, roteiro aprovado. Só então produzir; daí em diante, autônomo até a entrega.
 2. Editar só com Remotion. ffmpeg só para analisar, proxy, extrair, mixar e medir.
 3. Nunca apagar nem sobrescrever material bruto ou render anterior (versões `v01`, `v02`…).
 4. "Pronto" só com a `video-revisao` aprovada e o `ffprobe` do arquivo final conferido; sem validar, diga.
@@ -20,40 +20,47 @@ Você coordena; cada etapa é de uma sub-skill `video-*` (leia o `SKILL.md` dela
 
 `estudio.py mostrar` (se ainda não rodou nesta conversa): cliente ativo, marca, temporada e preferências, que são o padrão das perguntas e decisões. Pedido cita outro cliente: `estudio.py cliente usar <slug>` antes (novo: skill `estudio`). Projeto com `projeto.md`: retome da `etapa` registrada.
 
-## 1. Entender o pedido e escolher o caminho
+## 1. Pasta do vídeo e material (todo vídeo, qualquer caminho)
+
+- Todo vídeo tem **uma pasta com o nome do vídeo** e todo o material dentro (gravações, fotos, logo, áudios, roteiro, referências). Pergunte qual é; com o caminho dado, **confirme listando** ("é esta, com 6 vídeos e 3 fotos?"). Sem pasta: crie `~/Videos/<nome-do-video>` (Windows `%USERPROFILE%\Videos\…`) e peça para colocar o material lá; arquivo solto mandado no chat é **copiado** para ela.
+- Essa pasta é o projeto (`references/contratos.md`). Organize sempre, mesmo com poucos arquivos: `python3 <skills>/video-editar/scripts/organizar_midia.py <pasta>` (dry-run → OK → `--aplicar`).
+- **Identifique cada arquivo:** veja ou assista (folha de contato; fala transcrita, `video-editar` fase A) e preencha no `_organizacao/inventario.md` as colunas **o que tem** e **uso no vídeo** (plano ou função: gancho, apoio, fundo, trilha, logo, referência, descartar). Roteiro ou briefing do usuário na pasta: leia agora.
+- Vídeo sem material (tudo gerado): a pasta existe igual; o material virá do `acervo`, da IA ou do código.
+
+## 2. Entender o pedido e escolher o caminho
 
 | pedido | caminho | sub-skills, em ordem |
 |---|---|---|
-| material gravado (vídeos/fotos) para editar | `editar` | video-editar (organizar, assistir, transcrever, propor cortes) → video-roteiro → **aprovação** → video-editar (montar) → (video-vfx) → video-audio (trilha, batidas, cronometrar) → video-motion → video-audio (mix) → video-revisao |
+| material gravado (vídeos/fotos) para editar | `editar` | video-editar (transcrever, propor cortes) → video-roteiro → **aprovação** → video-editar (montar) → (video-vfx) → video-audio (trilha, batidas, cronometrar) → video-motion → video-audio (mix) → video-revisao |
 | animação gráfica, texto, produto, sem filmagem | `motion` | video-roteiro → **aprovação** → video-audio → video-motion → video-audio (mix) → video-revisao |
 | animação 3D com personagens, narração, história | `3d` | video-roteiro → **aprovação** → video-audio → video-3d e/ou video-ia → video-motion (montagem, títulos) → video-audio (mix) → video-revisao |
-| efeito visual num vídeo existente (recortar pessoa, rastrear, objeto 3D…) | `vfx` | video-editar (organizar, transcrever, propor cortes) → video-roteiro → **aprovação** → video-editar (montar, se há fala gravada) → video-vfx → video-audio (trilha, batidas, cronometrar) → video-motion → video-audio (mix) → video-revisao |
+| efeito visual num vídeo existente (recortar pessoa, rastrear, objeto 3D…) | `vfx` | video-editar (transcrever, propor cortes) → video-roteiro → **aprovação** → video-editar (montar, se há fala gravada) → video-vfx → video-audio (trilha, batidas, cronometrar) → video-motion → video-audio (mix) → video-revisao |
 
 Misturas são normais (o `shotlist.json` dá a rota de cada plano); a video-motion sempre monta a composição final `Video`. Pastas, projeto Remotion, nomes e formatos: `references/contratos.md`, à risca.
 
-## 2. Brief (uma rodada de perguntas)
+## 3. Brief (uma rodada de perguntas)
 
 Como perguntar: `<skills>/estudio/references/metodo.md` §Perguntar; pule o que o estúdio ou o pedido já respondem. Objetivo, plataforma/formato (padrão Reels 1080×1920), duração; público, CTA, tom; voz e música (se houver); orçamento para IA paga (`0` = só rota grátis); marca sem logo: nome em texto ou ícone simples?
 
 Vídeo de referência do usuário: liste em `brief.referencia` e meça antes do roteiro com `python3 <skills>/video-editar/scripts/referencia.py <vídeo>... --projeto <projeto>`.
 Grave `plano/brief.json` e `projeto.md` e crie logo o projeto Remotion: `python3 <skills>/video/scripts/criar_projeto.py <projeto> --modelo <caminho>`. O `tema.ts` sai do design system do cliente; sem um aprovado, a skill `design` o cria em paralelo ao roteiro.
 
-## 3. Roteiro → aprovação
+## 4. Roteiro → aprovação
 
-Use a `video-roteiro`. Tema sem vídeo anterior aprovado: gere depois o still do tema (styleframes da `video-motion`). Numa mensagem só: tabela do roteiro, rota de cada plano, cortes propostos (`editar` e `vfx`), still do tema (se gerou) e custo estimado (se houver gasto). **Espere o OK**; ajuste e mostre de novo até aprovar. Registre a aprovação em `projeto.md`.
+Use a `video-roteiro`. **Usuário trouxe roteiro** (arquivo na pasta ou colado): parta dele e ajuste ao formato. **Não trouxe:** faça junto com ele (proponha, pergunte, refine). Cada plano cita o arquivo do inventário que usa ou a rota que vai gerá-lo. Tema sem vídeo anterior aprovado: gere depois o still do tema (styleframes da `video-motion`). Numa mensagem só: tabela do roteiro, rota de cada plano, cortes propostos (`editar` e `vfx`), still do tema (se gerou) e custo estimado (se houver gasto). **Espere o OK**; ajuste e mostre de novo até aprovar. Registre a aprovação em `projeto.md`.
 
-## 4. Produção (autônoma)
+## 5. Produção (autônoma)
 
 Siga a ordem do caminho; atualize `etapa` em `projeto.md` ao fim de cada etapa.
 - Falta mídia (foto, vídeo de apoio, música, sfx, ícone, fonte, textura): skill `acervo`, só licença comercial, registrada em `licencas.md`.
 - Sem chave para algo pago: alternativa grátis da sub-skill; diga no final o que a chave melhoraria.
 - Quando parar e perguntar (gasto acima do estimado, leituras opostas do roteiro) e o registro em `projeto.md`: `metodo.md` §Decidir. Tarefa grande: `metodo.md` §Frentes e §Papéis.
 
-## 5. Revisão e entrega
+## 6. Revisão e entrega
 
 A `video-revisao` faz QA, correções (até 3 passes), prévia se o usuário quiser acompanhar, render final, capa e `entrega.md`.
 
-## 6. Aprender com o uso (sempre, na entrega)
+## 7. Aprender com o uso (sempre, na entrega)
 
 Antes da mensagem final, grave com chaves `video.*` (ex.: `video.transicoes`, `video.voz`):
 - pedido explícito ("sempre", "lembra", "nunca") ou correção → `estudio.py aprender <nível> <chave> <valor>` na hora;

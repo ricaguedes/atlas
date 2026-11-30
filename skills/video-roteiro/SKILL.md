@@ -20,13 +20,14 @@ Entrada: `plano/brief.json` e, em `editar` e `vfx`, a fase A da `video-editar` (
 ## Fluxo
 
 1. **Brief**: `python3 <skills>/video-roteiro/scripts/validar_plano.py --so brief`; corrija antes de seguir. Leia o estúdio (marca, tom, CTA) se ainda não leu.
-2. **Estrutura**: arquétipo de `references/arquetipos.md` pelo `caminho` e pelo `objetivo` (beats e proporção de tempo).
-3. **Roteiro** (`roteiro.json`): `logline` de uma frase, `personagens` (vazio se só narrador), uma `fala` por frase, cada uma com `emocao`. `falas: []`: regra no contrato.
-4. **Shotlist** (`shotlist.json`): um plano por ideia; `fps`, `largura`, `altura` do brief. Em cada plano: `falas`, `duracao_s_estimada`, `cenario`, `camera`, `texto_tela`, `transicao_saida`, `sfx`.
-5. **Rota por plano**: `references/rotas.md` (leia agora). IA só onde código e material não resolvem (cara e sem consistência de personagem).
-6. **Custo**: plano `ia` ou voz/efeito pago → `custo.json` conforme `rotas.md`.
-7. **Validar**: `python3 <skills>/video-roteiro/scripts/validar_plano.py` (na pasta do projeto). Erro bloqueia: corrija e rode de novo. Aviso: corrija ou aceite sabendo o motivo.
-8. **Apresentar** e esperar o OK. Mudança pedida: ajuste, valide, mostre de novo.
+2. **Ponto de partida**: roteiro do usuário (arquivo na pasta ou colado) → parta dele e ajuste ao formato; sem roteiro → construa **junto** com ele (proponha a estrutura, pergunte, refine). Leia `_organizacao/inventario.md`: o material e o **uso no vídeo** de cada arquivo guiam os planos.
+3. **Estrutura**: arquétipo de `references/arquetipos.md` pelo `caminho` e pelo `objetivo` (beats e proporção de tempo).
+4. **Roteiro** (`roteiro.json`): `logline` de uma frase, `personagens` (vazio se só narrador), uma `fala` por frase, cada uma com `emocao`. `falas: []`: regra no contrato.
+5. **Shotlist** (`shotlist.json`): um plano por ideia; `fps`, `largura`, `altura` do brief. Em cada plano: `falas`, `duracao_s_estimada`, `cenario`, `camera`, `texto_tela`, `transicao_saida`, `sfx`.
+6. **Rota por plano**: `references/rotas.md` (leia agora). IA só onde código e material não resolvem (cara e sem consistência de personagem).
+7. **Custo**: plano `ia` ou voz/efeito pago → `custo.json` conforme `rotas.md`.
+8. **Validar**: `python3 <skills>/video-roteiro/scripts/validar_plano.py` (na pasta do projeto). Erro bloqueia: corrija e rode de novo. Aviso: corrija ou aceite sabendo o motivo.
+9. **Apresentar** e esperar o OK. Mudança pedida: ajuste, valide, mostre de novo.
 
 ## Regras de escrita (fala em pt-BR)
 

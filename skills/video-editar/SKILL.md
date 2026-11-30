@@ -33,7 +33,7 @@ python3 <skills>/video-editar/scripts/propor_cortes.py <projeto>/_organizacao/tr
 ```
 
 - **A1. Organizar.** Pergunte onde está o material; arquivos soltos: **copie** para o projeto. Dry-run, mostre de/para e duplicatas, OK, aplique (`references/organizar-pasta.md`).
-- **A2. Assistir.** Folha de contato de cada vídeo; **olhe as imagens** e preencha "o que tem" no `inventario.md` (vários takes num arquivo: `cenas.py`, opcional).
+- **A2. Assistir.** Folha de contato de cada vídeo; **olhe as imagens** e preencha "o que tem" e "uso no vídeo" no `inventario.md` (vários takes num arquivo: `cenas.py`, opcional).
 - **A3. Transcrever** (só clipes com fala). Cache em `_organizacao/transcricoes/<nome>.json` (`Caption[]`); nomes, marcas e termos em `_organizacao/glossario.txt`. Música ou sala sem voz gera texto inventado: confira a `confidence` e ouça antes de propor corte.
 - **A4. Propor cortes.** Gera `plano/cortes-proposta-<arquivo>.md/.json` (candidatos `c01…`). Leia a seção "Falas" inteira e some o que a regra não pega (tropeço, trecho fraco). Material sem fala: pule A3 e A4 (o corte vem do roteiro). `references/corte-transcricao.md`.
   Vídeo de referência: `referencia.py <vídeo>... --projeto <projeto>` mede ritmo de cortes, plano médio e LUFS, gera a folha para a legenda e grava `plano/referencia.md`; anote ali a legenda (palavras por página, posição em % do quadro). Esses números vencem os padrões das skills.

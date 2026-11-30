@@ -2,6 +2,9 @@
 
 Uma linha por mudança. A versão sobe em `VERSION` a cada release.
 
+## 1.2.0 - 2026-11-30
+- 24 skills. Todo vídeo começa organizando e planejando: pasta com o nome do vídeo e todo o material (confirmada com o usuário), cada arquivo organizado e identificado no inventário com **o que tem** e **uso no vídeo**, roteiro do usuário aproveitado ou feito junto com ele, aprovação — só então a produção.
+
 ## 1.1.0 - 2026-11-30
 - 24 skills. Nova skill `programar`: o método para qualquer tarefa de código (mapear quem usa, fonte única sem remendo, menor diff, prova, revisor; plano em etapas para trabalho grande). Sites, app e web-escalar apontam para ela.
 - Nova skill `criar-skill`: cria uma skill nova ou adiciona uma existente (GitHub, zip, pasta) com revisão de segurança e validação, instala fora do pacote (atualizar o Atlas não toca) e registra no catálogo do usuário, que o `estudio.py mostrar` lista e o portal `atlas` usa; ensina skill concisa (≤80 linhas) e avisa remendo.

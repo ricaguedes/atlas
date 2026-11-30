@@ -23,7 +23,7 @@ Fonte única da pasta do projeto e dos arquivos entre skills: todas leem e escre
   saidas/           revisao/, styleframes/sf_vNN_*.png, preview_vNN.mp4, AAAA-MM-DD_<projeto>_<formato>_vNN.mp4 (+ _sem-legenda), capa_vNN.png, entrega.md
 ```
 
-- Pasta do projeto onde o usuário indicar; senão, ao lado do material bruto ou em `~/Videos/<projeto>` (Windows: `%USERPROFILE%\Videos\<projeto>`).
+- A pasta do projeto é **a pasta do vídeo** (nome do vídeo, todo o material dentro), indicada e confirmada pelo usuário; sem ela, `~/Videos/<nome-do-video>` (Windows: `%USERPROFILE%\Videos\<nome-do-video>`). `_organizacao/inventario.md` tem, por arquivo, **o que tem** e **uso no vídeo**.
 - Versões nunca sobrescrevem (`v01`, `v02`…). Etapa idempotente: saída existe e entrada não mudou → não refaz (nem paga API de novo).
 - Quem grava um arquivo de `plano/`, `audio/` ou `elenco/` valida o formato antes.
 

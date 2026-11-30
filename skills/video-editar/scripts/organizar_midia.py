@@ -504,18 +504,25 @@ def linha_plano(it):
 
 
 def descricoes_existentes(caminho_md):
-    # type: (str) -> Dict[str, str]
-    """Preserva a coluna 'o que tem' já preenchida pelo agente."""
-    res = {}  # type: Dict[str, str]
+    # type: (str) -> Dict[str, Tuple[str, str]]
+    """Preserva as colunas 'o que tem' e 'uso no vídeo' já preenchidas (aceita inventário antigo sem 'uso')."""
+    res = {}  # type: Dict[str, Tuple[str, str]]
     if not os.path.exists(caminho_md):
         return res
+    i_tem, i_uso = -1, None
     with open(caminho_md, encoding="utf-8") as f:
         for ln in f:
-            if not ln.startswith("| ") or ln.startswith("| id") or ln.startswith("|--"):
-                continue
             cols = [c.strip() for c in ln.strip().strip("|").split("|")]
-            if len(cols) >= 2 and cols[-1]:
-                res[cols[1].strip("`")] = cols[-1]
+            if ln.startswith("| id"):
+                i_tem = cols.index("o que tem") if "o que tem" in cols else -1
+                i_uso = cols.index("uso no vídeo") if "uso no vídeo" in cols else None
+                continue
+            if not ln.startswith("| ") or ln.startswith("|--") or len(cols) < 2:
+                continue
+            tem = cols[i_tem] if -len(cols) <= i_tem < len(cols) else ""
+            uso = cols[i_uso] if i_uso is not None and i_uso < len(cols) else ""
+            if tem or uso:
+                res[cols[1].strip("`")] = (tem, uso)
     return res
 
 
@@ -538,21 +545,21 @@ def escrever_saidas(raiz, itens):
     md_path = os.path.join(org, "inventario.md")
     antigas = descricoes_existentes(md_path)
     out = ["# Inventário — %s" % os.path.basename(os.path.abspath(raiz)), "",
-           "Gerado em %s. Preencha a coluna **o que tem** depois de assistir/ver cada mídia." %
+           "Gerado em %s. Depois de assistir/ver cada mídia, preencha **o que tem** e **uso no vídeo** (plano/função: gancho, apoio, fundo, trilha, logo, referência, descartar)." %
            dt.datetime.now().strftime("%d/%m/%Y %H:%M"), "",
            "Resumo: " + ", ".join("%s %d" % (k, v) for k, v in resumo.items() if v), "",
-           "| id | arquivo (novo) | tipo | orient. | duração | resolução | fps | codec | data | origem | dup. de | o que tem |",
-           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+           "| id | arquivo (novo) | tipo | orient. | duração | resolução | fps | codec | data | origem | dup. de | o que tem | uso no vídeo |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for it, ln in zip(itens, linhas):
         res = ("%sx%s" % (ln["largura"], ln["altura"])) if ln["largura"] else ""
         if ln["rotacao"]:
             res += " (rot %s)" % ln["rotacao"]
         fps = str(ln["fps"]) + (" VFR" if ln["vfr"] else "") if ln["fps"] else ""
-        desc = antigas.get(ln["destino"], "")
-        out.append("| %s | `%s` | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+        desc, uso = antigas.get(ln["destino"], ("", ""))
+        out.append("| %s | `%s` | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
             ln["id"], ln["destino"], ln["tipo"], ln["orientacao"], fmt_dur(it.get("duracao_s")), res, fps,
             ln["codec"], it["data"].strftime("%d/%m/%Y %H:%M"), ln["origem"].replace("|", "\\|"),
-            ln["duplicata_de"], desc))
+            ln["duplicata_de"], desc, uso))
     with open(md_path, "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
 
