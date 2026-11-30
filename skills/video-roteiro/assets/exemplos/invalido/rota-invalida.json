@@ -1,0 +1,1 @@
+{"base": "valido-3d", "esperado": "'voar' inválido", "mudancas": [{"arquivo": "shotlist", "caminho": "planos.1.rota", "valor": "voar"}]}

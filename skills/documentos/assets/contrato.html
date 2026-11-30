@@ -1,0 +1,30 @@
+<style>@page { @bottom-center { content: "Modelo de contrato: revise com um advogado antes de assinar."; font: 8pt var(--d-corpo); color: #5b6573; } }</style>
+{{> cabecalho}}
+<h1 class="ctr-tit">CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h1>
+<p class="small muted right">Contrato nº {{numero}} · v{{versao}}</p>
+<div class="aviso"><b>Modelo; revise com um advogado.</b> Este é um modelo de contrato simples. Não substitui assessoria jurídica: confira as cláusulas, os valores e os dados das partes antes de assinar.</div>
+<p><b>CONTRATANTE:</b> {{cliente.nome}}, inscrito(a) no CPF/CNPJ sob o nº {{cliente.documento}}, com endereço em {{cliente.endereco}}{{#cliente.responsavel}}, representado(a) por {{cliente.responsavel}}{{/cliente.responsavel}}.</p>
+<p><b>CONTRATADA:</b> {{emissor.nome}}, inscrito(a) no CPF/CNPJ sob o nº {{emissor.documento}}, com endereço em {{emissor.endereco}}{{#emissor.responsavel}}, representado(a) por {{emissor.responsavel}}{{/emissor.responsavel}}.</p>
+<p>As partes acima, em conjunto “Partes”, acordam o que segue.</p>
+<ol class="clausulas">
+<li><h3>Objeto.</h3> A CONTRATADA prestará ao CONTRATANTE o seguinte serviço: {{objeto}}
+{{?escopo}}O serviço compreende:<ol class="alineas">{{#escopo}}<li>{{.}}</li>{{/escopo}}</ol>{{/escopo}}
+{{?escopo_exclui}}Não fazem parte do serviço, e dependem de nova contratação:<ol class="alineas">{{#escopo_exclui}}<li>{{.}}</li>{{/escopo_exclui}}</ol>{{/escopo_exclui}}</li>
+<li><h3>Prazo.</h3> {{prazo}}{{#inicio}} O serviço começa em {{inicio_br}}.{{/inicio}} Alterações de escopo, ou atrasos causados pela falta de informações, materiais ou aprovações do CONTRATANTE, prorrogam o prazo na mesma medida.</li>
+<li><h3>Preço e pagamento.</h3> Pelo serviço, o CONTRATANTE pagará à CONTRATADA o valor total de <b>{{calc.total_fmt}}</b> ({{calc.total_extenso}}){{#calc.tem_desconto}}, já considerado o desconto de {{calc.desconto_fmt}}{{/calc.tem_desconto}}{{#calc.impostos}}{{#incluso}}, incluído {{nome}}{{/incluso}}{{/calc.impostos}}, da seguinte forma: {{#calc.parcelas}}{{rotulo}}, {{valor_fmt}}{{^_ultimo}}; {{/_ultimo}}{{/calc.parcelas}}.{{#pagamento.forma}} Forma de pagamento: {{pagamento.forma}}.{{/pagamento.forma}}{{#pagamento.texto}} {{pagamento.texto}}{{/pagamento.texto}}
+{{#multa_atraso_pct}}<br>O atraso no pagamento sujeita o CONTRATANTE a multa de {{multa_atraso_pct}}% sobre o valor em atraso{{#juros_mes_pct}}, mais juros de {{juros_mes_pct}}% ao mês{{/juros_mes_pct}}.{{/multa_atraso_pct}}</li>
+<li><h3>Obrigações da CONTRATADA.</h3> Executar o serviço com zelo e qualidade técnica, cumprir o prazo combinado, manter o CONTRATANTE informado do andamento e avisar de imediato qualquer fato que impeça ou atrase a execução.</li>
+<li><h3>Obrigações do CONTRATANTE.</h3> Pagar o preço nas datas combinadas, fornecer em tempo hábil as informações, os materiais e os acessos necessários e dar retorno às solicitações de aprovação{{#aprovacao_dias}} em até {{aprovacao_dias}} dias{{/aprovacao_dias}}.</li>
+<li><h3>Alterações.</h3> Qualquer mudança no serviço, no preço ou no prazo só vale se feita por escrito e aceita pelas duas Partes.</li>
+{{#pi_licenca}}<li><h3>Propriedade intelectual.</h3> A CONTRATADA mantém a titularidade do que criar e concede ao CONTRATANTE licença de uso, não exclusiva, para as finalidades deste contrato, após o pagamento integral do preço.</li>{{/pi_licenca}}
+{{^pi_licenca}}<li><h3>Propriedade intelectual.</h3> Após o pagamento integral do preço, os direitos patrimoniais sobre o que a CONTRATADA criar especificamente para este contrato passam ao CONTRATANTE. Ferramentas, métodos e materiais preexistentes da CONTRATADA continuam sendo dela.</li>{{/pi_licenca}}
+{{?confidencialidade}}<li><h3>Confidencialidade.</h3> Cada Parte manterá em sigilo as informações não públicas da outra a que tiver acesso por causa deste contrato e só as usará para cumpri-lo, durante a vigência e {{#confidencialidade_anos}}por {{confidencialidade_anos}} anos{{/confidencialidade_anos}}{{^confidencialidade_anos}}depois do término{{/confidencialidade_anos}}.</li>{{/confidencialidade}}
+{{?lgpd}}<li><h3>Proteção de dados.</h3> As Partes tratarão os dados pessoais envolvidos neste contrato conforme a Lei nº 13.709/2018 (LGPD), apenas para as finalidades do serviço, adotando medidas de segurança adequadas e avisando uma à outra sobre incidentes relevantes.</li>{{/lgpd}}
+<li><h3>Rescisão.</h3> Qualquer das Partes pode encerrar este contrato com aviso por escrito de {{rescisao_aviso_dias}} dias. Havendo descumprimento que não seja corrigido em {{prazo_cura_dias}} dias após o aviso da outra Parte, o contrato pode ser encerrado de imediato. {{#rescisao_multa_pct}}Quem der causa ao encerramento pagará à outra multa de {{rescisao_multa_pct}}% do valor total. {{/rescisao_multa_pct}}Em qualquer caso, o CONTRATANTE paga o que já foi executado até a data do encerramento.</li>
+<li><h3>Disposições gerais.</h3> Este contrato não cria vínculo de emprego, sociedade ou representação entre as Partes. É o acordo completo sobre o seu objeto e só se altera por escrito. A tolerância de uma Parte com o descumprimento da outra não significa renúncia ao direito. As Partes podem assinar este contrato por meio eletrônico.</li>
+<li><h3>Foro.</h3> Fica eleito o foro da comarca de {{foro.cidade}}/{{foro.uf}} para resolver dúvidas e conflitos deste contrato.</li>
+</ol>
+<p>E, por estarem de acordo, as Partes assinam este contrato em duas vias de igual teor.</p>
+<div class="local-data">{{local_assinatura}}, {{emissao_extenso}}.</div>
+<div class="assin"><div class="linha">{{cliente.nome}}<span>CONTRATANTE · {{cliente.documento}}</span></div><div class="linha">{{emissor.nome}}<span>CONTRATADA · {{emissor.documento}}</span></div></div>
+{{?testemunhas}}<div class="assin"><div class="linha">Testemunha 1<span>Nome e CPF</span></div><div class="linha">Testemunha 2<span>Nome e CPF</span></div></div>{{/testemunhas}}

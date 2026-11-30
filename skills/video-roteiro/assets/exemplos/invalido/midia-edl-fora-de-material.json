@@ -1,0 +1,1 @@
+{"base": "valido-motion", "esperado": "só vale em plano de rota material", "mudancas": [{"arquivo": "shotlist", "caminho": "planos.0.midia", "valor": "plano/edl.json"}]}

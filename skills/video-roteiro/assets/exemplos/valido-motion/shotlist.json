@@ -1,0 +1,73 @@
+{
+ "fps": 30,
+ "largura": 1080,
+ "altura": 1920,
+ "planos": [
+  {
+   "id": "p01",
+   "rota": "motion",
+   "falas": [
+    "f01"
+   ],
+   "duracao_s_estimada": 2.4,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [],
+   "cenario": "fundo na cor da marca",
+   "texto_tela": "ATÉ DOMINGO",
+   "midia": null,
+   "sfx": [
+    "pop"
+   ],
+   "transicao_saida": "corte"
+  },
+  {
+   "id": "p02",
+   "rota": "motion",
+   "falas": [
+    "f02"
+   ],
+   "duracao_s_estimada": 3.6,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [],
+   "cenario": "fotos dos produtos em grade",
+   "texto_tela": "Pães e bolos",
+   "midia": null,
+   "sfx": [],
+   "transicao_saida": "corte"
+  },
+  {
+   "id": "p03",
+   "rota": "material",
+   "falas": [
+    "f03"
+   ],
+   "duracao_s_estimada": 4.0,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [],
+   "cenario": "",
+   "texto_tela": null,
+   "midia": "brutos/video/forno-aberto.mp4#4.0-8.0",
+   "sfx": [],
+   "transicao_saida": "corte"
+  },
+  {
+   "id": "p04",
+   "rota": "motion",
+   "falas": [
+    "f04"
+   ],
+   "duracao_s_estimada": 3.2,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [],
+   "cenario": "fundo na cor da marca",
+   "texto_tela": "Link da bio",
+   "midia": null,
+   "sfx": [],
+   "transicao_saida": "corte"
+  }
+ ]
+}

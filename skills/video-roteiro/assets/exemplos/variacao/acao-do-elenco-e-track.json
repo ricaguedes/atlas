@@ -1,0 +1,1 @@
+{"base": "valido-3d", "esperado": null, "mudancas": [{"arquivo": "elenco", "caminho": "personagens.0.animacoes", "valor": {"parado": "Idle", "falar": "Talk", "acenar": "Wave", "dancar": "Dance"}}, {"arquivo": "shotlist", "caminho": "planos.1.personagens.0.acao", "valor": "dancar"}, {"arquivo": "shotlist", "caminho": "planos.0.vfx", "valor": ["track:rosto"]}]}

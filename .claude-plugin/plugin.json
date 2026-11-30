@@ -1,0 +1,13 @@
+{
+  "name": "atlas",
+  "version": "1.0.0",
+  "description": "Atlas: 22 skills for Claude Code and Codex. Video production (Remotion, motion, 3D, AI, VFX, audio, review), visual identity and design systems, licensed media, social content, product photos, business documents, websites, mobile and desktop apps, zero-downtime migrations. Skills em pt-BR.",
+  "author": {
+    "name": "ricardoguedessurf-create",
+    "url": "https://github.com/ricardoguedessurf-create"
+  },
+  "homepage": "https://github.com/ricardoguedessurf-create/atlas",
+  "repository": "https://github.com/ricardoguedessurf-create/atlas",
+  "license": "MIT",
+  "keywords": ["video", "remotion", "motion-design", "design-system", "web", "migration", "social-media", "product-photos", "skills", "pt-br"]
+}

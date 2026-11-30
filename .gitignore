@@ -1,0 +1,16 @@
+# artefatos locais (não publicar)
+dist/
+_testes/
+docs/
+__pycache__/
+*.pyc
+*.bak
+*.tmp
+node_modules/
+.venv/
+.DS_Store
+# lista de termos proibidos: fica fora do repositório (~/.config/estudio/proibidos.txt)
+scripts/proibidos.txt
+proibidos.txt
+.pacote-estudio
+.atlas

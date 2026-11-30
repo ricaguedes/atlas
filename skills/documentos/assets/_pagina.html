@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{numero}} v{{versao}} — {{emissor.nome}}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{{fontes_link}}}
+<style>
+/* tokens da marca (skill design) */
+{{{tokens_css}}}
+/* base dos documentos */
+{{{base_css}}}
+@page { @bottom-left { content: "{{{rodape_css}}}"; } }
+</style>
+</head>
+<body class="doc doc-{{tipo}}">
+{{#rascunho}}<div class="marca-dagua">RASCUNHO</div>{{/rascunho}}
+{{{corpo}}}
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Exemplo. Copie para ~/.config/estudio/proibidos.txt (Windows: %USERPROFILE%\.config\estudio\proibidos.txt)
+# ou aponte a variável ATLAS_PROIBIDOS para o seu arquivo. NUNCA coloque o arquivo real no repositório.
+# Um termo por linha (sem diferenciar maiúsculas); linhas com # são comentário.
+# O checar_pacote.py reprova qualquer arquivo publicado que contenha um desses termos.
+#
+# seu-nome
+# nome-da-sua-empresa
+# marca-de-cliente

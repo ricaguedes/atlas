@@ -1,0 +1,27 @@
+{{> cabecalho}}
+<h1 class="tit">{{titulo}}{{^titulo}}Proposta comercial{{/titulo}}</h1>
+<p class="sub">Para {{cliente.nome}}{{#cliente.contato}} · A/C {{cliente.contato}}{{/cliente.contato}}</p>
+<dl class="meta">
+  <div><dt>Proposta</dt><dd>{{numero}} · v{{versao}}</dd></div>
+  <div><dt>Emitida em</dt><dd>{{emissao_br}}</dd></div>
+  {{#validade_br}}<div><dt>Válida até</dt><dd>{{validade_br}}</dd></div>{{/validade_br}}
+  {{#prazo_total}}<div><dt>Prazo total</dt><dd>{{prazo_total}}</dd></div>{{/prazo_total}}
+</dl>
+{{#resumo}}<h2>Resumo</h2>{{{resumo_p}}}{{/resumo}}
+{{#contexto}}<h2>O desafio</h2>{{{contexto_p}}}{{/contexto}}
+{{#solucao}}<h2>O que propomos</h2>{{{solucao_p}}}{{/solucao}}
+{{?escopo_inclui}}<div class="secao"><h2>Escopo</h2><h3>Está incluído</h3><ul>{{#escopo_inclui}}<li>{{.}}</li>{{/escopo_inclui}}</ul>
+{{?escopo_exclui}}<h3>Não está incluído</h3><ul>{{#escopo_exclui}}<li>{{.}}</li>{{/escopo_exclui}}</ul>{{/escopo_exclui}}</div>{{/escopo_inclui}}
+{{?etapas}}<div class="secao"><h2>Entregas e prazos</h2><table><thead><tr><th>Etapa</th><th>O que você recebe</th><th class="n">Prazo</th></tr></thead><tbody>
+{{#etapas}}<tr><td><b>{{nome}}</b></td><td>{{descricao}}</td><td class="n">{{prazo}}</td></tr>{{/etapas}}</tbody></table></div>{{/etapas}}
+<div class="secao"><h2>Investimento</h2>
+{{> itens}}
+{{#validade_extenso}}<p class="small muted">Valores válidos até {{validade_extenso}}.</p>{{/validade_extenso}}
+</div>
+{{?diferenciais}}<h2>Por que conosco</h2><ul>{{#diferenciais}}<li>{{.}}</li>{{/diferenciais}}</ul>{{/diferenciais}}
+{{?provas}}{{#provas}}<div class="prova">{{texto}}<small>{{autor}}</small></div>{{/provas}}{{/provas}}
+{{?condicoes}}<h2>Condições</h2><ul>{{#condicoes}}<li>{{.}}</li>{{/condicoes}}</ul>{{/condicoes}}
+<div class="secao"><h2>Próximos passos</h2>
+{{?proximos_passos}}<ol>{{#proximos_passos}}<li>{{.}}</li>{{/proximos_passos}}</ol>{{/proximos_passos}}
+<div class="local-data">De acordo em ____ / ____ / ________</div>
+<div class="assin"><div class="linha">{{cliente.nome}}<span>Aceite do cliente</span></div><div class="linha">{{emissor.nome}}<span>{{#emissor.responsavel}}{{emissor.responsavel}}{{/emissor.responsavel}}{{^emissor.responsavel}}Emissor{{/emissor.responsavel}}</span></div></div></div>

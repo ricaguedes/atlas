@@ -1,0 +1,12 @@
+# Changelog
+
+Uma linha por mudança. A versão sobe em `VERSION` a cada release.
+
+## 1.0.0 - 2026-11-30
+- Primeira versão pública, com o nome Atlas: 22 skills em 4 famílias. Base (7): `atlas` (portal que encaminha para a skill certa), `estudio` (clientes, marcas, temporadas, aprendizado), `identidade` (logo, paleta e manual de marca), `design` (design system e tokens a partir da marca), `acervo` (mídia de banco com licença registrada), `migrar` (migrar sem parar) e `professor` (aprender um assunto). Vídeo (9): `video` (porta de entrada) e 8 sub-skills (`video-editar`, `video-roteiro`, `video-audio`, `video-motion`, `video-3d`, `video-ia`, `video-vfx`, `video-revisao`). Sites e apps (3): `planejamento-projeto-web`, `web-escalar` e `app`. Negócio (3): `conteudo`, `documentos` e `fotos-produto`.
+- Três jeitos de instalar: plugin do Claude Code (`/plugin marketplace add ricardoguedessurf-create/atlas`), `npx skills add ricardoguedessurf-create/atlas` e o zip de Releases com `instalar.sh` / `instalar.ps1`. Manifesto de plugin do Codex incluído.
+- Licença MIT. README em inglês e em pt-BR.
+- Instaladores: `instalar.sh`/`.ps1` perguntam (`--sim`/`--nao`) se podem adicionar ao `~/.claude/CLAUDE.md` e `~/.codex/AGENTS.md` um bloco de 3 linhas que aponta para a skill `atlas`; `desinstalar.sh`/`.ps1` removem as skills do Atlas e o bloco sem tocar `~/.config/estudio`. A antiga skill `video-remotion` e qualquer skill de mesmo nome que não seja do Atlas vão para `~/.config/estudio/backup-skills/` (nunca apagadas sem backup).
+- `scripts/exportar_repo.sh` monta a cópia limpa para o GitHub e o `checar_pacote.py --repo` varre tudo (caminhos pessoais, e-mails, IPs, segredos, termos proibidos lidos de fora do repositório).
+- `evals/disparo.json` com os casos de disputa entre skills (Black Friday, sair do Supabase, "reescreve esse texto", acervo, vídeo × vídeo por IA) e `evals/pressao.json` com cenários de pressão.
+- `checar_pacote.py` confere que o número de skills citado nos textos públicos e manifestos bate com `skills/` e que o README cita todas.

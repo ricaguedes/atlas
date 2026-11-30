@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR" class="{{HTML_CLASSE}}">
+<head>
+<meta charset="utf-8">
+<title>{{TITULO}}</title>
+<!-- Modelo do carrossel. {{...}} é preenchido por scripts/carrossel.py; cor, fonte e raio só vêm dos tokens da marca. -->
+<style>{{FONTES_CSS}}</style>
+<style>{{TOKENS_CSS}}</style>
+<style>{{FORMATO_CSS}}</style>
+<style>
+  :root { --larg: 1080px; --px: 96px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #888; font-family: var(--fonte-corpo); }
+  .card { width: var(--larg); height: var(--alt); padding: var(--pt) var(--px) var(--pb); display: flex; flex-direction: column;
+          position: relative; overflow: hidden; margin: 0 0 24px; background: var(--bg); color: var(--fg); }
+  .so .card { display: none; margin: 0; } .so .card.on { display: flex; } .so body { background: none; }
+  .fundo-primaria { --bg: var(--primary); --fg: var(--primary-foreground); --realce: var(--accent); }
+  .fundo-destaque { --bg: var(--accent); --fg: var(--accent-foreground); --realce: var(--primary); }
+  .fundo-claro { --bg: var(--background); --fg: var(--foreground); --realce: var(--primary); }
+  .fundo-suave { --bg: var(--secondary); --fg: var(--secondary-foreground); --realce: var(--primary); }
+  .rotulo { font: 700 40px/1.2 var(--fonte-corpo); color: var(--realce); }
+  .corpo { flex: 1; display: flex; flex-direction: column; gap: 40px; min-height: 0; padding: 40px 0 0; }
+  .bloco { margin-top: auto; display: flex; flex-direction: column; gap: 32px; }
+  .foto { flex: 1 0 var(--foto); border-radius: calc(var(--radius) * 3); background-size: cover; background-position: center; }
+  .passo { font: 800 calc(260px * var(--esc))/1 var(--fonte-titulo); color: var(--realce); letter-spacing: -0.04em; }
+  .titulo { font-family: var(--fonte-titulo); font-weight: 800; letter-spacing: -0.015em; overflow: hidden; padding-bottom: .12em; }
+  .capa .titulo { font-size: calc(148px * var(--esc)); line-height: 1.02; max-height: calc(700px * var(--esc)); }
+  .ideia .titulo { font-size: calc(104px * var(--esc)); line-height: 1.04; max-height: calc(340px * var(--esc)); }
+  .cta .titulo { font-size: calc(112px * var(--esc)); line-height: 1.04; max-height: calc(460px * var(--esc)); }
+  .com-foto .passo { font-size: calc(128px * var(--esc)); }
+  .capa.com-foto .titulo { font-size: calc(104px * var(--esc)); max-height: calc(330px * var(--esc)); }
+  .ideia.com-foto .titulo { font-size: calc(88px * var(--esc)); max-height: calc(280px * var(--esc)); }
+  .texto { font: 400 52px/1.3 var(--fonte-corpo); overflow: hidden; max-height: 420px; }
+  .texto b, .texto strong { font-weight: 700; }
+  .botao { align-self: flex-start; background: var(--accent); color: var(--accent-foreground); font: 800 56px/1.1 var(--fonte-titulo);
+           padding: 32px 56px; border-radius: 999px; }
+  .rodape { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: 56px;
+            font: 700 36px/1.2 var(--fonte-corpo); }
+  .rodape img { height: 56px; width: auto; }
+  .progresso { display: flex; gap: 8px; flex: 1; max-width: 360px; justify-content: center; }
+  .progresso i { flex: 1; height: 8px; border-radius: 4px; background: var(--fg); opacity: .35; }
+  .progresso i.on { opacity: 1; }
+  #resultado { display: none; }
+</style>
+</head>
+<body>
+{{CARDS}}
+<pre id="resultado"></pre>
+<script>
+const P = new URLSearchParams(location.search), cards = [...document.querySelectorAll('.card')];
+if (P.get('card')) { document.documentElement.classList.add('so'); cards[+P.get('card') - 1].classList.add('on'); }
+// Encolhe título e texto até caberem (piso por papel). Sem piso atingido = falha no relatório.
+const PISO = {titulo: 64, texto: 44};
+function encolher(el, piso) {
+  let t = parseFloat(getComputedStyle(el).fontSize);
+  while ((el.scrollHeight > el.clientHeight + t * .15) && t > piso) { t -= 2; el.style.fontSize = t + 'px'; }
+}
+function cor(c) { const k = document.createElement('canvas').getContext('2d'); k.fillStyle = '#000'; k.fillStyle = c; k.fillRect(0, 0, 1, 1);
+  return [...k.getImageData(0, 0, 1, 1).data].slice(0, 3); }
+function lum(r) { const l = r.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+  return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; }
+function razao(a, b) { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); }
+async function conferir() {
+  await document.fonts.ready;
+  const falhas = [], tam = [];
+  cards.forEach((c, i) => {
+    c.classList.add('medindo'); const n = i + 1, r0 = c.getBoundingClientRect();
+    c.querySelectorAll('.titulo').forEach(e => encolher(e, PISO.titulo));
+    c.querySelectorAll('.texto').forEach(e => encolher(e, PISO.texto));
+    c.querySelectorAll('.corpo').forEach(e => {
+      const f = [...e.children], gap = parseFloat(getComputedStyle(e).rowGap) || 0, soma = f.reduce((a, x) => a + (x.classList.contains('foto') ? parseFloat(getComputedStyle(x).flexBasis) : x.getBoundingClientRect().height), 0) + gap * Math.max(f.length - 1, 0);
+      if (soma > e.clientHeight + 1) falhas.push(`card ${n}: conteúdo maior que o espaço do card (${Math.round(soma)} > ${e.clientHeight}px)`);
+    });
+    c.querySelectorAll('[data-min]').forEach(e => {
+      const fs = parseFloat(getComputedStyle(e).fontSize), min = +e.dataset.min, r = e.getBoundingClientRect();
+      tam.push(fs);
+      if (getComputedStyle(e).display !== 'inline' && e.scrollHeight > e.clientHeight + fs * .15) falhas.push(`card ${n}: texto estoura a caixa (${e.className})`);
+      if (fs < min) falhas.push(`card ${n}: fonte ${fs}px abaixo do mínimo ${min}px (${e.className})`);
+      const cs = getComputedStyle(c), m = 4;
+      if (r.left < r0.left + parseFloat(cs.paddingLeft) - m || r.right > r0.right - parseFloat(cs.paddingRight) + m ||
+          r.top < r0.top + parseFloat(cs.paddingTop) - m || r.bottom > r0.bottom - parseFloat(cs.paddingBottom) + m)
+        falhas.push(`card ${n}: ${e.className} fora da zona segura`);
+      const s = getComputedStyle(e), bg = getComputedStyle(c).backgroundColor;
+      const rz = razao(cor(s.color), cor(e.closest('.botao') ? getComputedStyle(e.closest('.botao')).backgroundColor : bg));
+      const grande = fs >= 56 || (fs >= 40 && +s.fontWeight >= 700);
+      if (rz < (grande ? 3 : 4.5)) falhas.push(`card ${n}: contraste ${rz.toFixed(2)} em ${e.className}`);
+    });
+  });
+  ['--fonte-titulo', '--fonte-corpo'].forEach(v => {
+    const fam = getComputedStyle(document.documentElement).getPropertyValue(v).split(',')[0].trim();
+    const nome = fam.replace(/["']/g, ''); if (!/sans-serif|serif|system-ui/.test(nome) && ![...document.fonts].some(f => f.family.replace(/["']/g, '') === nome && f.status === 'loaded')) falhas.push(`fonte não carregou: ${fam} (usando reserva)`);
+  });
+  document.getElementById('resultado').textContent = 'RESULTADO ' + JSON.stringify({falhas, menor: Math.min(...tam)}) + ' FIM';
+}
+conferir();
+</script>
+</body>
+</html>

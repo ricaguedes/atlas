@@ -1,0 +1,119 @@
+{
+ "conferido_em": "2026-11-30",
+ "nota": "Lido por _vfx.checar_licenca. padrao = trecho em minúsculas do nome do modelo/endpoint. nc = bloqueado por padrão (só com --pesquisa, uso pessoal, pedido explícito do usuário).",
+ "nc": [
+  {
+   "padrao": "matanyone",
+   "licenca": "S-Lab non-commercial",
+   "alternativa": "RVM (padrão) ou Bria VRMBG 3.0"
+  },
+  {
+   "padrao": "rmbg-2",
+   "licenca": "CC BY-NC (Bria só com contrato)",
+   "alternativa": "BiRefNet (MIT) ou Bria VRMBG 3.0 via fal"
+  },
+  {
+   "padrao": "rmbg2",
+   "licenca": "CC BY-NC",
+   "alternativa": "BiRefNet (MIT)"
+  },
+  {
+   "padrao": "cotracker",
+   "licenca": "CC BY-NC 4.0",
+   "alternativa": "CSRT do OpenCV, SAM 2 ou TAPNet (Apache)"
+  },
+  {
+   "padrao": "dust3r",
+   "licenca": "CC BY-NC-SA 4.0",
+   "alternativa": "COLMAP (BSD) ou Depth Anything 3 Small/Base"
+  },
+  {
+   "padrao": "mast3r",
+   "licenca": "CC BY-NC-SA 4.0",
+   "alternativa": "COLMAP (BSD)"
+  },
+  {
+   "padrao": "vggt",
+   "licenca": "CC BY-NC (VGGT-1B original)",
+   "alternativa": "COLMAP ou VGGT-1B-Commercial",
+   "exceto": "commercial"
+  },
+  {
+   "padrao": "depth-pro",
+   "licenca": "Apple AMLR (pesquisa)",
+   "alternativa": "Depth Anything V2 Small"
+  },
+  {
+   "padrao": "depth-anything-v2-base",
+   "licenca": "CC BY-NC 4.0",
+   "alternativa": "Depth Anything V2 Small (Apache)"
+  },
+  {
+   "padrao": "depth-anything-v2-large",
+   "licenca": "CC BY-NC 4.0",
+   "alternativa": "Depth Anything V2 Small (Apache)"
+  },
+  {
+   "padrao": "depth-anything-3-large",
+   "licenca": "CC BY-NC 4.0",
+   "alternativa": "Depth Anything 3 Small/Base"
+  },
+  {
+   "padrao": "depth-anything-3-giant",
+   "licenca": "CC BY-NC 4.0",
+   "alternativa": "Depth Anything 3 Small/Base"
+  },
+  {
+   "padrao": "video-depth-anything-large",
+   "licenca": "CC BY-NC 4.0",
+   "alternativa": "Video-Depth-Anything Small"
+  },
+  {
+   "padrao": "propainter",
+   "licenca": "S-Lab non-commercial",
+   "alternativa": "Bria Video Eraser ou VOID via fal"
+  },
+  {
+   "padrao": "minimax-remover",
+   "licenca": "CC BY-NC 4.0",
+   "alternativa": "Bria Video Eraser ou VOID via fal"
+  },
+  {
+   "padrao": "codeformer",
+   "licenca": "S-Lab non-commercial",
+   "alternativa": "GFPGAN (Apache), com parcimônia"
+  }
+ ],
+ "condicional": [
+  {
+   "padrao": "hunyuan3d",
+   "licenca": "Tencent Community",
+   "nota": "não vale na UE, Reino Unido e Coreia do Sul; teto de usuários. Brasil ok."
+  },
+  {
+   "padrao": "stable-fast-3d",
+   "licenca": "Stability Community",
+   "nota": "grátis até US$ 1 mi/ano de receita."
+  },
+  {
+   "padrao": "sam-3",
+   "licenca": "SAM License (Meta)",
+   "nota": "comercial ok; exige crédito em publicação e proíbe engenharia reversa."
+  },
+  {
+   "padrao": "sam3",
+   "licenca": "SAM License (Meta)",
+   "nota": "comercial ok; exige crédito em publicação."
+  },
+  {
+   "padrao": "iclight",
+   "licenca": "pesos sem licença clara",
+   "nota": "cautela em uso comercial."
+  },
+  {
+   "padrao": "depth-anything-video",
+   "licenca": "endpoint fal",
+   "nota": "confira se o endpoint usa o modelo Small (Apache); Large é não comercial."
+  }
+ ]
+}

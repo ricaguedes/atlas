@@ -1,0 +1,181 @@
+{
+ "fps": 30,
+ "largura": 1080,
+ "altura": 1920,
+ "planos": [
+  {
+   "id": "p01",
+   "rota": "codigo",
+   "falas": [
+    "f01"
+   ],
+   "duracao_s_estimada": 3.6,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [
+    {
+     "id": "ana",
+     "acao": "falar",
+     "expressao": "triste",
+     "posicao": "centro"
+    }
+   ],
+   "cenario": "cozinha da padaria bagunçada, caderno aberto",
+   "camera": {
+    "enquadramento": "close",
+    "movimento": "dolly-in"
+   },
+   "texto_tela": "SEM TEMPO?",
+   "midia": null,
+   "sfx": [
+    "pop"
+   ],
+   "transicao_saida": "corte"
+  },
+  {
+   "id": "p02",
+   "rota": "codigo",
+   "falas": [
+    "f02"
+   ],
+   "duracao_s_estimada": 4.0,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [
+    {
+     "id": "ana",
+     "acao": "parado",
+     "expressao": "neutro",
+     "posicao": "esquerda"
+    }
+   ],
+   "cenario": "balcão com cestas de pães e caderno",
+   "camera": {
+    "enquadramento": "medio",
+    "movimento": "parada"
+   },
+   "texto_tela": null,
+   "midia": null,
+   "sfx": [],
+   "transicao_saida": "corte"
+  },
+  {
+   "id": "p03",
+   "rota": "codigo",
+   "falas": [
+    "f03"
+   ],
+   "duracao_s_estimada": 3.0,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [
+    {
+     "id": "ana",
+     "acao": "negar",
+     "expressao": "triste",
+     "posicao": "centro"
+    }
+   ],
+   "cenario": "balcão vazio, folhas voando",
+   "camera": {
+    "enquadramento": "medio",
+    "movimento": "dolly-in"
+   },
+   "texto_tela": null,
+   "midia": null,
+   "sfx": [
+    "riser@fim"
+   ],
+   "transicao_saida": "whip"
+  },
+  {
+   "id": "p04",
+   "rota": "ia",
+   "falas": [
+    "f04"
+   ],
+   "duracao_s_estimada": 3.6,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [],
+   "cenario": "amiga mostra o celular para Ana na sala",
+   "camera": {
+    "enquadramento": "aberto",
+    "movimento": "pan"
+   },
+   "texto_tela": null,
+   "midia": null,
+   "sfx": [],
+   "transicao_saida": "corte"
+  },
+  {
+   "id": "p05",
+   "rota": "codigo",
+   "falas": [
+    "f05"
+   ],
+   "duracao_s_estimada": 4.4,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [
+    {
+     "id": "ana",
+     "acao": "acenar",
+     "expressao": "feliz",
+     "posicao": "direita"
+    }
+   ],
+   "cenario": "padaria arrumada, celular na mão",
+   "camera": {
+    "enquadramento": "medio",
+    "movimento": "orbita"
+   },
+   "texto_tela": null,
+   "midia": null,
+   "sfx": [],
+   "transicao_saida": "corte"
+  },
+  {
+   "id": "p06",
+   "rota": "motion",
+   "falas": [
+    "f06"
+   ],
+   "duracao_s_estimada": 3.2,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [],
+   "cenario": "fundo liso na cor da marca",
+   "camera": {
+    "enquadramento": "aberto",
+    "movimento": "parada"
+   },
+   "texto_tela": "VENDAS x2",
+   "midia": null,
+   "sfx": [
+    "ding"
+   ],
+   "transicao_saida": "fade"
+  },
+  {
+   "id": "p07",
+   "rota": "motion",
+   "falas": [
+    "f07"
+   ],
+   "duracao_s_estimada": 3.0,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [],
+   "cenario": "fundo liso na cor da marca",
+   "camera": {
+    "enquadramento": "aberto",
+    "movimento": "parada"
+   },
+   "texto_tela": "Chame no WhatsApp",
+   "midia": null,
+   "sfx": [],
+   "transicao_saida": "corte"
+  }
+ ]
+}

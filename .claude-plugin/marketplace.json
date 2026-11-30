@@ -1,0 +1,18 @@
+{
+  "name": "atlas-skills",
+  "description": "Atlas: video, identity and design, media library, social content, documents, web, apps and zero-downtime migration skills.",
+  "owner": {
+    "name": "ricardoguedessurf-create",
+    "url": "https://github.com/ricardoguedessurf-create"
+  },
+  "plugins": [
+    {
+      "name": "atlas",
+      "source": "./",
+      "description": "22 skills in 4 families: base (7), video (9), sites and apps (3), business (3). The skills live in skills/.",
+      "homepage": "https://github.com/ricardoguedessurf-create/atlas",
+      "license": "MIT",
+      "keywords": ["video", "remotion", "design-system", "web", "migration"]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"base": "valido-editar", "esperado": "tem que ser o 1º", "mudancas": [{"arquivo": "shotlist", "caminho": "planos.0.midia", "valor": "brutos/video/vitrine.mp4#0.0-14.0"}, {"arquivo": "shotlist", "caminho": "planos.1.midia", "valor": "plano/edl.json"}]}

@@ -1,0 +1,7 @@
+{{> cabecalho}}
+<h1 class="tit">{{titulo}}</h1>
+{{#subtitulo}}<p class="op-lead">{{subtitulo}}</p>{{/subtitulo}}
+{{?numeros}}<div class="op-nums">{{#numeros}}<div><b>{{valor}}</b><span>{{rotulo}}</span></div>{{/numeros}}</div>{{/numeros}}
+<div class="op-grid" style="--cols:{{colunas}}">{{#beneficios}}<div><h3>{{titulo}}</h3><p>{{texto}}</p></div>{{/beneficios}}</div>
+{{?provas}}{{#provas}}<div class="prova">{{texto}}<small>{{autor}}</small></div>{{/provas}}{{/provas}}
+{{#cta}}<div class="op-cta"><b>{{cta.titulo}}</b>{{cta.texto}}{{#cta.contato}}<br>{{cta.contato}}{{/cta.contato}}</div>{{/cta}}

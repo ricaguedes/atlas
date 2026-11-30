@@ -1,0 +1,29 @@
+<style>
+@page { size: 1280px 720px; margin: 0; }
+body.doc-apresentacao { font-size: 26px; line-height: 1.4; }
+.slide { width: 1280px; height: 720px; padding: 72px 96px; position: relative; overflow: hidden; break-after: page; background: var(--d-paper); display: flex; flex-direction: column; justify-content: center; }
+.slide:last-child { break-after: auto; }
+.slide h1 { font-size: 64px; line-height: 1.08; max-width: 980px; } .slide h2 { font-size: 46px; margin: 0 0 36px; color: var(--d-ink); max-width: 1000px; line-height: 1.12; }
+.slide .sub { font-size: 28px; margin-top: 22px; color: var(--d-mute); }
+.slide ul { list-style: none; padding: 0; margin: 0; } .slide li { padding: 16px 0 16px 38px; position: relative; font-size: 34px; border-top: 1px solid var(--d-line); max-width: 960px; }
+.slide li::before { content: ""; position: absolute; left: 0; top: 34px; width: 14px; height: 14px; background: var(--d-brand); }
+.slide .rod { position: absolute; left: 96px; right: 96px; bottom: 34px; display: flex; justify-content: space-between; font-size: 16px; color: var(--d-mute); }
+.capa, .fim { background: var(--d-brand); color: var(--d-on-brand); } .capa h1, .fim h1 { color: var(--d-on-brand); } .capa .sub, .fim .sub, .capa .rod, .fim .rod { color: var(--d-on-brand); opacity: .85; }
+.capa img, .fim img { position: absolute; top: 64px; left: 96px; max-height: 64px; max-width: 220px; }
+.num b { font: 700 190px/1 var(--d-titulo); color: var(--d-brand); display: block; } .num > span { font-size: 34px; color: var(--d-mute); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; } .cols h3 { font-size: 30px; margin: 0 0 8px; color: var(--d-brand); } .cols li { font-size: 26px; }
+.cit blockquote { margin: 0; font: 600 52px/1.2 var(--d-titulo); max-width: 1000px; border-left: 8px solid var(--d-brand); padding-left: 36px; } .cit cite { display: block; margin-top: 26px; font-size: 24px; font-style: normal; color: var(--d-mute); padding-left: 44px; }
+.img { flex-direction: row; align-items: center; gap: 64px; } .img > div { flex: 1; } .img img.foto { flex: 1; max-width: 520px; max-height: 520px; object-fit: contain; }
+</style>
+{{#slides}}
+<section class="slide{{#t_capa}} capa{{/t_capa}}{{#t_encerramento}} fim{{/t_encerramento}}{{#t_numero}} num{{/t_numero}}{{#t_citacao}} cit{{/t_citacao}}{{#t_imagem}} img{{/t_imagem}}">
+{{#t_capa}}{{#logo_uri}}<img src="{{{logo_uri}}}" alt="">{{/logo_uri}}<h1>{{titulo}}</h1>{{#subtitulo}}<p class="sub">{{subtitulo}}</p>{{/subtitulo}}<div class="rod"><span>{{emissor.nome}}</span><span>{{emissao_br}}</span></div>{{/t_capa}}
+{{#t_pontos}}<h2>{{titulo}}</h2><ul>{{#pontos}}<li>{{.}}</li>{{/pontos}}</ul>{{/t_pontos}}
+{{#t_numero}}<h2>{{titulo}}</h2><b>{{valor}}</b><span>{{rotulo}}</span>{{/t_numero}}
+{{#t_duas_colunas}}<h2>{{titulo}}</h2><div class="cols"><div><h3>{{esquerda.titulo}}</h3><ul>{{#esquerda.pontos}}<li>{{.}}</li>{{/esquerda.pontos}}</ul></div><div><h3>{{direita.titulo}}</h3><ul>{{#direita.pontos}}<li>{{.}}</li>{{/direita.pontos}}</ul></div></div>{{/t_duas_colunas}}
+{{#t_citacao}}<blockquote>{{texto}}</blockquote>{{#autor}}<cite>{{autor}}</cite>{{/autor}}{{/t_citacao}}
+{{#t_imagem}}<div><h2>{{titulo}}</h2><ul>{{#pontos}}<li>{{.}}</li>{{/pontos}}</ul></div>{{#imagem_uri}}<img class="foto" src="{{{imagem_uri}}}" alt="{{titulo}}">{{/imagem_uri}}{{/t_imagem}}
+{{#t_encerramento}}<h1>{{titulo}}</h1>{{#texto}}<p class="sub">{{texto}}</p>{{/texto}}{{#contato}}<p class="sub">{{contato}}</p>{{/contato}}<div class="rod"><span>{{emissor.nome}}</span><span></span></div>{{/t_encerramento}}
+{{^t_capa}}{{^t_encerramento}}<div class="rod"><span>{{emissor.nome}}</span><span>{{n}}</span></div>{{/t_encerramento}}{{/t_capa}}
+</section>
+{{/slides}}

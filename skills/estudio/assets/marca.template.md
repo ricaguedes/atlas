@@ -1,0 +1,23 @@
+# Marca — {nome}
+<!-- Preencha com: estudio.py cliente marca <slug> <campo> <valor>. Ex.: cores "primária #c0392b, fundo #ffffff, texto #1a1a1a, destaque #f1c40f"; fontes "título Poppins, texto Inter"; raio "12px"; design_system "marca/tokens.json + marca/DESIGN.md (v1, aprovado AAAA-MM-DD)"; logo "marca/logo.png" ou "sem logo: nome em texto". -->
+- nome: {nome}
+- segmento:
+- publico:
+- cores:
+- fontes:
+- raio:
+- identidade: (caminho do manual/pasta da identidade aprovada)
+- estilo: (base + acento, do catálogo da skill design)
+- design_system:
+- logo:
+- tom_de_voz:
+- cta:
+- evitar:
+- links: (redes sociais)
+- documento: (CPF/CNPJ do emissor, para orçamento/contrato/recibo)
+- endereco:
+- email:
+- telefone:
+- site:
+- pix:
+- responsavel: (quem assina pelo emissor)

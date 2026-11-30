@@ -1,0 +1,16 @@
+{
+  "caminho": "editar",
+  "objetivo": "mostrar a fornada da manhã",
+  "plataforma": "reels",
+  "largura": 1080, "altura": 1920, "fps": 30,
+  "duracao_alvo_s": 20,
+  "publico": "moradores do bairro",
+  "cta": "venha provar",
+  "tom": "leve",
+  "estilo_visual": "luz natural, câmera na mão",
+  "idioma": "pt-BR",
+  "voz": { "provedor": "nenhuma" },
+  "musica": "trilha livre animada",
+  "legenda": true,
+  "orcamento_usd": 0
+}

@@ -1,0 +1,51 @@
+/* Base dos documentos. Cores, fontes e raio vêm só dos tokens (var(--...)); o 2º valor é o neutro de reserva. */
+:root { --d-ink: var(--foreground, #1c2330); --d-mute: var(--muted-foreground, #5b6573); --d-line: var(--border, #d9dde3);
+  --d-brand: var(--primary, #26394f); --d-on-brand: var(--primary-foreground, #fff); --d-soft: var(--muted, #eff1f4);
+  --d-paper: #fff; --d-titulo: var(--fonte-titulo, var(--fonte-corpo, Georgia, serif)); --d-corpo: var(--fonte-corpo, system-ui, sans-serif); }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: var(--d-paper); color: var(--d-ink); font: 10pt/1.45 var(--d-corpo); font-variant-numeric: tabular-nums; }
+h1, h2, h3, .titulo { font-family: var(--d-titulo); line-height: 1.2; margin: 0; color: var(--d-ink); text-wrap: balance; }
+h1 { font-size: 24pt; letter-spacing: -0.01em; } h2 { font-size: 13pt; margin: 18pt 0 6pt; color: var(--d-brand); }
+h3 { font-size: 11pt; margin: 12pt 0 4pt; } p { margin: 0 0 7pt; } ul { margin: 0 0 6pt; padding-left: 16pt; } li { margin-bottom: 2pt; }
+.muted { color: var(--d-mute); } .small { font-size: 9pt; } .right { text-align: right; } .nowrap { white-space: nowrap; }
+@page { size: A4; margin: 16mm 17mm 20mm; @bottom-left { font: 8pt var(--d-corpo); color: #5b6573; }
+  @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt var(--d-corpo); color: #5b6573; } }
+/* cabeçalho do documento */
+.cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 24pt; padding-bottom: 12pt; border-bottom: 2pt solid var(--d-brand); }
+.cab .marca { display: flex; align-items: center; gap: 10pt; min-height: 34pt; }
+.cab img { max-height: 44pt; max-width: 150pt; display: block; }
+.cab .nome { font: 700 15pt var(--d-titulo); color: var(--d-brand); }
+.cab .emissor { text-align: right; font-size: 8.5pt; color: var(--d-mute); line-height: 1.45; }
+.tit { margin: 16pt 0 4pt; } .sub { color: var(--d-mute); font-size: 11.5pt; margin: 0 0 12pt; }
+.meta { display: grid; grid-template-columns: repeat(4, auto); gap: 4pt 24pt; justify-content: start; margin: 10pt 0 14pt; font-size: 9pt; }
+.meta dt { color: var(--d-mute); text-transform: uppercase; letter-spacing: .06em; font-size: 7.5pt; } .meta dd { margin: 0 0 4pt; font-weight: 600; }
+.partes { display: grid; grid-template-columns: 1fr 1fr; gap: 24pt; margin: 8pt 0 6pt; } .partes h3 { margin-top: 0; }
+.partes .rot { color: var(--d-mute); text-transform: uppercase; letter-spacing: .06em; font-size: 7.5pt; margin-bottom: 2pt; }
+/* tabelas */
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 8pt; } thead { display: table-header-group; }
+th { text-align: left; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .06em; color: var(--d-mute); padding: 5pt 6pt; border-bottom: 1.2pt solid var(--d-ink); }
+td { padding: 5.5pt 6pt; border-bottom: .5pt solid var(--d-line); vertical-align: top; } tr { break-inside: avoid; }
+th.n, td.n { text-align: right; white-space: nowrap; } td .det { color: var(--d-mute); font-size: 9pt; margin-top: 1pt; }
+.totais { width: 58%; margin-left: auto; break-inside: avoid; } .totais td { border: 0; padding: 3pt 6pt; }
+.totais tr.total td { border-top: 1.5pt solid var(--d-brand); padding-top: 7pt; font: 700 13pt var(--d-titulo); color: var(--d-brand); }
+.pg { background: var(--d-soft); padding: 8pt 10pt; margin: 8pt 0; break-inside: avoid; font-size: 9.5pt; } .pg b { font-weight: 600; }
+.aviso { border-left: 3pt solid var(--d-brand); background: var(--d-soft); padding: 7pt 10pt; font-size: 9pt; margin: 14pt 0; break-inside: avoid; }
+.secao { break-inside: avoid-page; } .quebra { break-before: page; }
+/* assinatura */
+.assin { display: grid; grid-template-columns: 1fr 1fr; gap: 36pt; margin-top: 44pt; break-inside: avoid; }
+.assin .linha { border-top: .8pt solid var(--d-ink); padding-top: 4pt; font-size: 9pt; } .assin .linha span { color: var(--d-mute); display: block; }
+.assin.aceite { margin-top: 18pt; grid-template-columns: 2fr 1fr; }
+.local-data { margin-top: 22pt; font-size: 10pt; break-after: avoid; }
+.marca-dagua { position: fixed; top: 42%; left: 0; right: 0; text-align: center; font: 800 90pt var(--d-titulo); color: rgba(0,0,0,.06); transform: rotate(-24deg); z-index: -1; }
+/* contrato */
+ol.clausulas { list-style: none; counter-reset: cl; padding: 0; } ol.clausulas > li { counter-increment: cl; margin-bottom: 9pt; text-align: left; }
+ol.clausulas > li > h3 { display: inline; font-size: 10.5pt; margin: 0; } ol.clausulas > li > h3::before { content: "CLÁUSULA " counter(cl) "ª — "; }
+ol.alineas { margin: 4pt 0 6pt; padding-left: 18pt; list-style: lower-alpha; text-align: left; } .ctr-tit { text-align: center; margin: 18pt 0 12pt; font-size: 15pt; }
+/* recibo e one-pager */
+.recibo-valor { font: 700 26pt var(--d-titulo); color: var(--d-brand); margin: 18pt 0 2pt; } .recibo-corpo { font-size: 12pt; line-height: 1.7; }
+.op-lead { font: 400 14pt/1.4 var(--d-corpo); max-width: 150mm; margin: 4pt 0 18pt; } .op-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 18pt; margin: 14pt 0; }
+.op-grid h3 { margin-top: 0; border-top: 2pt solid var(--d-brand); padding-top: 6pt; } .op-nums { display: flex; gap: 30pt; margin: 18pt 0; }
+.op-nums b { display: block; font: 700 26pt var(--d-titulo); color: var(--d-brand); } .op-nums span { font-size: 9pt; color: var(--d-mute); }
+.op-cta { margin-top: 22pt; padding: 14pt 16pt; background: var(--d-brand); color: var(--d-on-brand); break-inside: avoid; } .op-cta b { font: 700 15pt var(--d-titulo); display: block; }
+.prova { border-left: 2pt solid var(--d-line); padding-left: 10pt; margin: 8pt 0; font-style: italic; } .prova small { display: block; font-style: normal; color: var(--d-mute); }

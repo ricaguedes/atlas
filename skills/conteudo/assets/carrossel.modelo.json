@@ -1,0 +1,13 @@
+{
+  "tema": "Título curto do carrossel",
+  "marca": { "nome": "Nome da marca", "logo": null },
+  "modo": "claro",
+  "cards": [
+    { "tipo": "capa", "rotulo": "Linha de contexto (opcional)", "titulo": "Gancho: promessa ou pergunta concreta", "texto": "Apoio de uma linha (opcional)" },
+    { "tipo": "ideia", "passo": 1, "titulo": "Uma ideia por card", "texto": "Duas frases curtas, no máximo. Use **negrito** para o dado-chave." },
+    { "tipo": "ideia", "passo": 2, "titulo": "Segunda ideia", "texto": "Explique com algo que o leitor consiga visualizar.", "fundo": "suave" },
+    { "tipo": "ideia", "titulo": "Card com foto", "texto": "Foto em cima, texto sempre em bloco sólido.", "imagem": "acervo/imagem/foto.jpg", "alt": "Descreva a foto em uma frase" },
+    { "tipo": "cta", "titulo": "Verbo + o que a pessoa ganha", "botao": "Chame no WhatsApp", "texto": "@perfil" }
+  ],
+  "_campos": "tipo: capa | ideia | cta (1º capa, último cta, até 20 cards; post único = 1 card capa). fundo: primaria | destaque | claro | suave. passo: só em sequência real. imagem: caminho relativo à raiz do projeto (--projeto); precisa de linha em licencas.md ou de \"propria\": true."
+}

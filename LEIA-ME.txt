@@ -1,0 +1,141 @@
+ATLAS - vídeo, design e sites com a ajuda do seu assistente de IA
+==================================================================
+Versão completa, com exemplos e links: README.pt-BR.md (ou github.com/ricardoguedessurf-create/atlas)
+
+O QUE VEM (22 skills)
+---------------------
+ Base (7)
+ Atlas      A porta de entrada: em qualquer pedido de criar ou melhorar algo para um negócio,
+            encaminha para a skill certa. Comece por ela.
+ Estúdio    Guarda seus clientes, a marca de cada um (cores, fontes, logo, jeito de falar),
+            as campanhas do ano (Natal, Black Friday, Dia das Mães, lançamento) e o que o
+            assistente aprende com você. Todas as skills usam.
+ Identidade Cria logo, paleta de cores, fontes e mini manual da marca.
+ Design     Design system e tokens a partir da marca, para site, app e vídeo.
+ Acervo     Acha fotos, vídeos, músicas, efeitos sonoros, ícones, fontes e modelos 3D de banco,
+            com a licença registrada.
+ Migrar     Método para trocar uma parte do sistema (banco, serviço, tela, cálculo) sem parar nada
+            e com volta atrás.
+ Professor  Ensina um assunto passo a passo (por exemplo, Remotion, motion design, design system).
+ Vídeo (9)  Reels, stories, shorts, anúncios. Edita seus vídeos e fotos, faz animação gráfica,
+            roteiro, narração e trilha, personagens 3D, vídeo e imagem por IA, efeitos visuais
+            e a revisão final antes de entregar. (A porta de entrada se chama "video".)
+ Sites e apps (3)
+ Sites      Planeja lojas, landing pages e sistemas com entrevista, design system, Termos de
+            Uso e Política de Privacidade. Depois, leva o sistema do Supabase/Vercel para um
+            servidor próprio sem parar (web-escalar).
+ App        App de celular (Expo, Google Play, App Store, atualização OTA) e app desktop (Electron).
+ Negócio (3)
+ Conteúdo   Posts, legendas de post, carrosséis e calendário para as redes sociais do cliente.
+ Documentos Propostas, orçamentos, contratos, recibos e apresentações com a marca do cliente.
+ Fotos de produto  Tira o fundo, padroniza enquadramento e luz, monta o catálogo.
+
+PRECISA TER
+-----------
+ - Claude Code ou Codex instalado.
+ - Python 3.9 ou mais novo (python.org). No Windows o comando é `python` (ou `py`).
+   Pillow (fotos de produto) só quando usar: a skill mostra o comando de instalação.
+ - Node 22 ou mais novo (nodejs.org): vídeo, sites e apps.
+ - ffmpeg: vídeo.
+ - Chrome, Edge ou Chromium: PDFs, carrosséis, prévias de logo e prints.
+ - Voz e transcrição grátis no Mac: brew install cmake espeak-ng
+ Cada skill confere o que falta e mostra como instalar no Mac e no Windows.
+
+COMO INSTALAR (escolha UM jeito; misturar duplica as skills)
+-----------------------------------------------------------
+ 1) Plugin do Claude Code (dentro do Claude Code):
+        /plugin marketplace add ricardoguedessurf-create/atlas
+        /plugin install atlas@atlas-skills
+ 2) Qualquer agente (Terminal / PowerShell):
+        npx skills add ricardoguedessurf-create/atlas
+ 3) Pelo zip: baixe o atlas-vX.Y.Z.zip em Releases
+    (github.com/ricardoguedessurf-create/atlas/releases), descompacte, entre na pasta e rode
+        Mac:     bash instalar.sh
+        Windows: powershell -ExecutionPolicy Bypass -File .\instalar.ps1
+ Depois abra uma conversa NOVA no Claude Code ou no Codex.
+
+ O instalador (jeito 3) também PERGUNTA se pode adicionar um bloco de 3 linhas aos arquivos
+ ~/.claude/CLAUDE.md e ~/.codex/AGENTS.md, para o assistente usar a skill "atlas". Responda s ou N.
+ Para aceitar sem perguntar: bash instalar.sh --sim. Para pular: --nao. (Windows: -Sim e -Nao.)
+
+ O instalador copia as skills para ~/.claude/skills (Claude Code) e ~/.agents/skills (Codex) e
+ NÃO mexe nos seus clientes e preferências. Se você já tinha uma skill de mesmo nome que não veio
+ do Atlas (inclusive uma antiga "video-remotion"), ela é MOVIDA para ~/.config/estudio/backup-skills/
+ antes de ser substituída: nada é apagado.
+
+COMO USAR (é só conversar)
+--------------------------
+ Cliente e campanha:
+   "Cria o cliente Padaria X"
+   "Temporada de Natal da Padaria X, de 15/11 a 26/12"
+   "Troca para o cliente Padaria X"
+   "Mostra o que você aprendeu sobre mim"
+   "Esquece a preferência de transição"
+ Vídeo:
+   "Faz um reels de 30 segundos para o lançamento do bolo de Natal da Padaria X"
+   "Tenho uma pasta com vídeos da obra, monta um vídeo para stories com legenda"
+   "Anima o logo da Padaria X com o texto 'Fornada nova todo dia'"
+   "Acha uma música livre para o reels"
+ Identidade visual, sites e apps:
+   "Cria a identidade visual da Padaria X"
+   "Quero criar uma loja virtual para a Padaria X"
+   "Faz um app de celular da Padaria X e publica na Google Play"
+ Negócio:
+   "Escreve a legenda do post e um carrossel de 7 slides sobre o bolo novo"
+   "Faz uma proposta comercial para o cliente"
+   "Deixa as fotos do produto com fundo branco"
+   "Me ensina Remotion do zero"
+   "Meu site no Supabase está caro, quero ir para um servidor próprio"
+
+ O assistente pergunta o essencial, mostra o roteiro para você aprovar, e só depois produz.
+ Antes de gastar com IA paga ele mostra o custo. Ele usa a marca do cliente que estiver ativo e a
+ campanha que estiver valendo hoje. Se você corrigir algo ("tira o giro da transição"), ele grava e
+ avisa; diga "esquece isso" para desfazer.
+
+COMO DESINSTALAR
+----------------
+ Mac:      bash desinstalar.sh
+ Windows:  powershell -ExecutionPolicy Bypass -File .\desinstalar.ps1
+ Remove as skills do Atlas e o bloco do CLAUDE.md/AGENTS.md (com cópia .bak). NÃO apaga seus clientes
+ e preferências (~/.config/estudio). Se instalou pelo plugin ou pelo npx, remova do mesmo jeito que instalou.
+
+ONDE FICAM AS PREFERÊNCIAS
+--------------------------
+ Mac:      ~/.config/estudio
+ Windows:  %USERPROFILE%\.config\estudio
+ São arquivos de texto simples (eu.md, clientes/<nome>/marca.md, temporadas...). Ficam fora das
+ skills: atualizar NÃO apaga nada. Para atualizar, rode de novo o jeito que você usou para instalar.
+ Para apagar tudo que o assistente sabe, apague essa pasta.
+
+CHAVES DE API (opcionais)
+-------------------------
+ Sem chave, tudo funciona pela rota grátis (com menos qualidade em alguns passos). As fontes abertas
+ de mídia também funcionam sem chave. Com chave, o assistente usa serviços pagos e mostra o custo antes.
+   Google AI Studio (imagens e clipes por IA)  GEMINI_API_KEY        aistudio.google.com/apikey
+   ElevenLabs (vozes)                          ELEVENLABS_API_KEY    elevenlabs.io (Perfil > API Keys)
+   fal (efeitos visuais pesados)               FAL_KEY               fal.ai/dashboard/keys
+   Replicate (efeitos visuais pesados)         REPLICATE_API_TOKEN   replicate.com/account/api-tokens
+   Pexels, Pixabay, Unsplash (fotos e vídeos)  PEXELS_API_KEY, PIXABAY_API_KEY, UNSPLASH_ACCESS_KEY
+   Freesound (efeitos sonoros)                 FREESOUND_API_KEY
+   Sketchfab (modelos 3D)                      SKETCHFAB_API_TOKEN
+
+ Como definir (troque cole-aqui pela sua chave):
+   Mac (Terminal):        echo 'export GEMINI_API_KEY="cole-aqui"' >> ~/.zshrc
+   Windows (PowerShell):  setx GEMINI_API_KEY "cole-aqui"
+ Feche e abra o terminal (e o assistente) depois.
+ NUNCA cole a chave no chat nem num arquivo do projeto. O estúdio recusa guardar senhas e chaves.
+
+LICENÇA DO REMOTION
+-------------------
+ O vídeo usa o Remotion: grátis para pessoa física e empresa de até 3 pessoas.
+ Acima disso é preciso licença (remotion.dev/license).
+
+ENCONTROU UM PROBLEMA OU TEM UMA IDEIA?
+---------------------------------------
+ Abra uma issue em github.com/ricardoguedessurf-create/atlas/issues
+ O assistente ajuda: ele anota a melhoria em ~/.config/estudio/propostas.md (Windows:
+ %USERPROFILE%\.config\estudio\propostas.md), sem enviar nada; você cola o texto na issue.
+
+LICENÇA
+-------
+ MIT. Veja o arquivo LICENSE.

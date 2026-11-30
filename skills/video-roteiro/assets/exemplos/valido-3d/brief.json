@@ -1,0 +1,16 @@
+{
+  "caminho": "3d",
+  "objetivo": "mostrar como anotar encomendas sem esquecer nenhuma",
+  "plataforma": "reels",
+  "largura": 1080, "altura": 1920, "fps": 30,
+  "duracao_alvo_s": 25,
+  "publico": "donos de padaria de bairro",
+  "cta": "chame no WhatsApp",
+  "tom": "leve",
+  "estilo_visual": "cartoon 3D suave",
+  "idioma": "pt-BR",
+  "voz": { "provedor": "gemini", "voz": "Kore" },
+  "musica": "trilha livre animada",
+  "legenda": true,
+  "orcamento_usd": 3
+}

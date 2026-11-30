@@ -1,0 +1,10 @@
+{{> cabecalho}}
+<h1 class="tit">Recibo</h1>
+<dl class="meta"><div><dt>Número</dt><dd>{{numero}} · v{{versao}}</dd></div><div><dt>Data</dt><dd>{{#data_pagamento_br}}{{data_pagamento_br}}{{/data_pagamento_br}}{{^data_pagamento_br}}{{emissao_br}}{{/data_pagamento_br}}</dd></div></dl>
+<div class="recibo-valor">{{calc.total_fmt}}</div>
+<p class="muted small">{{calc.total_extenso}}</p>
+<p class="recibo-corpo">Recebi de <b>{{cliente.nome}}</b>{{#cliente.documento}}, inscrito(a) sob o nº {{cliente.documento}}{{/cliente.documento}}, a importância de {{calc.total_fmt}} ({{calc.total_extenso}}), referente a {{referente}}{{#forma_pagamento}}, paga por {{forma_pagamento}}{{/forma_pagamento}}. Este recibo comprova o recebimento do valor acima e refere-se somente a ele.</p>
+{{#observacao}}<p class="small muted">{{observacao}}</p>{{/observacao}}
+<div class="local-data">{{#local}}{{local}}, {{/local}}{{#data_pagamento_extenso}}{{data_pagamento_extenso}}{{/data_pagamento_extenso}}{{^data_pagamento_extenso}}{{emissao_extenso}}{{/data_pagamento_extenso}}.</div>
+<div class="assin"><div class="linha">{{emissor.nome}}<span>{{emissor.documento}}</span></div></div>
+<p class="small muted" style="margin-top:28pt">Recibo de pagamento. Não substitui nota fiscal.</p>

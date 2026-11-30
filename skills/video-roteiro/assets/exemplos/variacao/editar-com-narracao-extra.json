@@ -1,0 +1,1 @@
+{"base": "valido-editar", "esperado": null, "mudancas": [{"arquivo": "brief", "caminho": "voz", "valor": {"provedor": "kokoro", "voz": "pm_alex"}}, {"arquivo": "roteiro", "caminho": "falas", "valor": [{"id": "f01", "personagem": "narrador", "texto": "Venha provar a fornada das seis.", "emocao": "animada"}]}, {"arquivo": "shotlist", "caminho": "planos.2.falas", "valor": ["f01"]}]}

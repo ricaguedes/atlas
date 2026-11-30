@@ -1,0 +1,60 @@
+// eas.json — modelo do pacote Atlas (eas-cli 27, conferido em 2026-11-30).
+// O EAS aceita comentários neste arquivo (JSON5). Copie para a raiz como eas.json.
+// Elo do OTA: cada build escuta um CHANNEL; `eas update --channel <nome>` publica nele.
+{
+  "cli": {
+    "version": ">= 27.0.0",
+    // remote: o EAS guarda e incrementa buildNumber (iOS) e versionCode (Android).
+    // A `version` que o usuário vê continua no app.config.ts (suba à mão a cada loja).
+    "appVersionSource": "remote",
+    // Só builda com o git limpo: o build grava o commit, o OTA também.
+    "requireCommit": true
+  },
+  "build": {
+    "base": {
+      // Node do build. SDK 58 pede Node ≥ 22.13; o eas-cli novo também.
+      "node": "22.13.0"
+    },
+    // App de desenvolvimento (substitui o Expo Go). Instala lado a lado com o da loja.
+    "development": {
+      "extends": "base",
+      "developmentClient": true,
+      "distribution": "internal",
+      "channel": "development",
+      "environment": "development",
+      "ios": { "simulator": false }
+    },
+    // Teste interno: APK que instala direto no Android; iOS por cadastro de aparelho.
+    // Recebe OTA do canal preview: teste o update aqui antes da produção.
+    "preview": {
+      "extends": "base",
+      "distribution": "internal",
+      "channel": "preview",
+      "environment": "preview",
+      "android": { "buildType": "apk" }
+    },
+    // Loja: AAB no Android (a Play exige), IPA para TestFlight/App Store.
+    "production": {
+      "extends": "base",
+      "channel": "production",
+      "environment": "production",
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        // internal → closed/alpha → production. Comece SEMPRE pela interna.
+        // A 1ª versão de um app novo na Play sobe à mão no painel (a API recusa).
+        "track": "internal",
+        "releaseStatus": "draft"
+        // A conta de serviço da Play fica no EAS (`eas credentials`), nunca no repositório.
+      },
+      "ios": {
+        // Id numérico do app no App Store Connect (Informações do app → Apple ID).
+        "ascAppId": "TROCAR_id-numerico"
+        // Login: chave da API do App Store Connect guardada no EAS (`eas credentials`).
+      }
+    }
+  }
+}

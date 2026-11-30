@@ -1,0 +1,57 @@
+# Traefik v3 no Docker Swarm (1 nó). Modelo: troque os <marcadores>.
+# Deploy: docker network create -d overlay --attachable proxy   (uma vez)
+#         docker stack deploy -c stack-traefik.yml borda
+# Mudar ESTE serviço reinicia o proxy (5–15 s sem HTTPS em todos os domínios): só em janela.
+version: "3.8"
+
+services:
+  traefik:
+    # Fixe por digest; confira a versão atual antes (docker buildx imagetools inspect traefik:v3.8).
+    image: traefik:v3.8.0@sha256:<digest>
+    command:
+      - --providers.swarm=true
+      - --providers.swarm.exposedByDefault=false
+      - --providers.swarm.network=proxy              # rede padrão p/ serviço em 2+ redes (senão 504 de 30 s)
+      - --providers.swarm.refreshSeconds=5           # padrão 15 s: tarefa nova fora da rota / morta dentro no deploy
+      - --providers.file.directory=/etc/traefik/dinamico
+      - --providers.file.watch=true                  # regras sem reiniciar (manutenção, espelho de tráfego)
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      # v3 corta a LEITURA do corpo em 60 s: upload lento de celular vira 502. Nunca 0 (conexão presa para sempre).
+      - --entrypoints.websecure.transport.respondingTimeouts.readTimeout=1800s
+      - --entrypoints.websecure.transport.respondingTimeouts.idleTimeout=3600s
+      - --serversTransport.forwardingTimeouts.dialTimeout=5s   # padrão 30 s: 504 lento ao bater em tarefa morta
+      # Sem forwardedHeaders.insecure e sem trustedIPs amplos: o Traefik sobrescreve X-Forwarded-For/X-Real-Ip.
+      # Com proxy da Cloudflare ligado: forwardedHeaders.trustedIPs = SÓ as faixas publicadas da Cloudflare.
+      - --log.level=INFO
+      - --accesslog.filepath=/var/log/traefik/access.log   # no host; logrotate de hora em hora tirando query string
+      - --accesslog.format=json
+      - --accesslog.fields.headers.defaultmode=drop
+      - --accesslog.fields.names.RequestLine=drop
+      - --certificatesresolvers.le.acme.email=<email-do-responsavel>
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web   # DNS em nuvem cinza; atrás do proxy CF use DNS-01
+    ports:
+      # mode: host preserva o IP real do cliente (o ingress do Swarm faz SNAT). Só 80 e 443 publicados na máquina.
+      - { target: 80, published: 80, protocol: tcp, mode: host }
+      - { target: 443, published: 443, protocol: tcp, mode: host }
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /opt/traefik/letsencrypt:/letsencrypt
+      - /opt/traefik/dinamico:/etc/traefik/dinamico:ro
+      - /var/log/traefik:/var/log/traefik
+    networks:
+      - proxy
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      resources:
+        limits: { memory: 512M }
+      update_config: { order: stop-first, failure_action: rollback }   # portas em mode host não admitem 2 tarefas no nó
+
+networks:
+  proxy:
+    external: true

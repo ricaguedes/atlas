@@ -1,0 +1,16 @@
+{
+  "titulo": "A Ana e o caderno",
+  "logline": "Ana perdia encomendas por esquecer pedidos até organizar tudo em um só lugar.",
+  "personagens": [
+    { "id": "ana", "nome": "Ana", "descricao_visual": "mulher de 30 anos, cabelo cacheado, avental verde", "voz": "" }
+  ],
+  "falas": [
+    { "id": "f01", "personagem": "ana", "texto": "Cansei de perder encomenda por falta de tempo!", "emocao": "frustrada" },
+    { "id": "f02", "personagem": "narrador", "texto": "A Ana tem uma padaria, mas anotava tudo no caderno.", "emocao": "neutra" },
+    { "id": "f03", "personagem": "ana", "texto": "Cliente pedia, ela esquecia. Encomenda perdida.", "emocao": "triste" },
+    { "id": "f04", "personagem": "narrador", "texto": "Até que uma amiga mostrou um jeito simples.", "emocao": "curiosa" },
+    { "id": "f05", "personagem": "ana", "texto": "Agora toda encomenda fica salva e o aviso chega sozinho!", "emocao": "animada" },
+    { "id": "f06", "personagem": "narrador", "texto": "Em uma semana, ela dobrou as vendas.", "emocao": "orgulhosa" },
+    { "id": "f07", "personagem": "ana", "texto": "Quer o mesmo? Chame no WhatsApp.", "emocao": "animada" }
+  ]
+}

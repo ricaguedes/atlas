@@ -1,0 +1,17 @@
+{
+ "personagens": [
+  {
+   "id": "ana",
+   "formato": "glb",
+   "modelo": "elenco/modelos/ana.glb",
+   "referencia": "elenco/referencias/ana.png",
+   "animacoes": {
+    "parado": "Idle",
+    "falar": "Talk",
+    "acenar": "Wave"
+   },
+   "boca": "morph",
+   "boca_alvo": "viseme_aa"
+  }
+ ]
+}

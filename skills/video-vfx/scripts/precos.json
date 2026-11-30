@@ -1,0 +1,183 @@
+{
+ "conferido_em": "2026-11-30",
+ "fonte": "fal.ai/models/<id>/llms.txt (## Pricing) e replicate.com/<id>. Preços mudam: reconfira antes de gastar.",
+ "unidades": "s = por segundo de vídeo; video = por execução; mp = por megapixel (largura×altura×frames/1e6); 16frames = por 16 frames; imagem = por imagem/objeto; run = por execução (Replicate, aproximado)",
+ "fal": {
+  "bria/video/background-removal/v3": {
+   "unidade": "s",
+   "usd": 0.05,
+   "licenca": "comercial (Bria)",
+   "uso": "recorte de vídeo com alpha",
+   "ext": "webm"
+  },
+  "bria/video/background-removal/green-screen-despill": {
+   "unidade": "s",
+   "usd": 0.05,
+   "licenca": "comercial (Bria)",
+   "uso": "tira chroma verde + despill",
+   "ext": "webm"
+  },
+  "veed/video-background-removal": {
+   "unidade": "30frames",
+   "usd": 0.0225,
+   "licenca": "comercial (fal)",
+   "uso": "recorte, VP9 alpha",
+   "ext": "webm"
+  },
+  "fal-ai/ben/v2/video": {
+   "unidade": "mp",
+   "usd": 0.001,
+   "licenca": "MIT (BEN2)",
+   "uso": "recorte geral",
+   "ext": "webm"
+  },
+  "fal-ai/sam-3/video": {
+   "unidade": "16frames",
+   "usd": 0.005,
+   "licenca": "SAM License",
+   "uso": "segmentação por texto/ponto",
+   "ext": "mp4"
+  },
+  "fal-ai/depth-anything-video": {
+   "unidade": "s",
+   "usd": 0.04,
+   "licenca": "confira o modelo por trás",
+   "uso": "profundidade de vídeo",
+   "ext": "mp4"
+  },
+  "bria/bria_video_eraser/erase/mask": {
+   "unidade": "s",
+   "usd": 0.14,
+   "licenca": "comercial (Bria)",
+   "uso": "remover objeto (máscara), até 5 s"
+  },
+  "bria/bria_video_eraser/erase/prompt": {
+   "unidade": "s",
+   "usd": 0.14,
+   "licenca": "comercial (Bria)",
+   "uso": "remover objeto (texto), até 5 s"
+  },
+  "fal-ai/void-video-inpainting": {
+   "unidade": "video",
+   "usd": 0.05,
+   "licenca": "comercial (fal)",
+   "uso": "remover objeto e sombra/reflexo"
+  },
+  "fal-ai/trellis-2": {
+   "unidade": "imagem",
+   "usd": 0.3,
+   "licenca": "MIT",
+   "uso": "foto -> GLB (512p 0,25 / 1024p 0,30 / 1536p 0,35)",
+   "ext": "glb"
+  },
+  "fal-ai/trellis": {
+   "unidade": "imagem",
+   "usd": 0.02,
+   "licenca": "MIT",
+   "uso": "foto -> GLB, qualidade menor",
+   "ext": "glb"
+  },
+  "fal-ai/hunyuan3d/v2": {
+   "unidade": "imagem",
+   "usd": 0.16,
+   "licenca": "Tencent Community (não UE/UK/KR)",
+   "uso": "foto -> GLB",
+   "ext": "glb"
+  },
+  "fal-ai/hunyuan-3d/v3.1/pro/image-to-3d": {
+   "unidade": "imagem",
+   "usd": 0.375,
+   "licenca": "Tencent Community",
+   "uso": "foto -> GLB (+0,15 PBR)",
+   "ext": "glb"
+  },
+  "tripo3d/tripo/v2.5/image-to-3d": {
+   "unidade": "imagem",
+   "usd": 0.3,
+   "licenca": "comercial (Tripo)",
+   "uso": "foto -> GLB texturizado (0,20 sem textura, 0,40 HD)",
+   "ext": "glb"
+  },
+  "fal-ai/meshy/v6/image-to-3d": {
+   "unidade": "imagem",
+   "usd": 0.8,
+   "licenca": "comercial (Meshy)",
+   "uso": "foto -> GLB",
+   "ext": "glb"
+  },
+  "fal-ai/hyper3d/rodin/v2": {
+   "unidade": "imagem",
+   "usd": 0.4,
+   "licenca": "comercial (Rodin)",
+   "uso": "foto -> GLB",
+   "ext": "glb"
+  },
+  "fal-ai/rife/video": {
+   "unidade": "s",
+   "usd": 0.0013,
+   "aprox": true,
+   "licenca": "MIT (RIFE)",
+   "uso": "câmera lenta; preço é por segundo de computação, estimativa baixa"
+  },
+  "fal-ai/seedvr/upscale/video": {
+   "unidade": "mp",
+   "usd": 0.001,
+   "licenca": "comercial (fal)",
+   "uso": "upscale de vídeo"
+  },
+  "fal-ai/topaz/upscale/video": {
+   "unidade": "s",
+   "usd": 0.02,
+   "licenca": "comercial (Topaz)",
+   "uso": "upscale até 1080p (0,08/s acima)"
+  },
+  "fal-ai/iclight-v2": {
+   "unidade": "mp",
+   "usd": 0.1,
+   "licenca": "pesos sem licença clara",
+   "uso": "relight de imagem",
+   "ext": "png"
+  }
+ },
+ "replicate": {
+  "arielreplicate/robust_video_matting": {
+   "unidade": "run",
+   "usd": 0.0093,
+   "licenca": "GPL-3 (ferramenta)",
+   "uso": "recorte de pessoa"
+  },
+  "meta/sam-2-video": {
+   "unidade": "run",
+   "usd": 0.032,
+   "licenca": "Apache-2.0",
+   "uso": "segmentação por clique/caixa"
+  },
+  "firtoz/trellis": {
+   "unidade": "run",
+   "usd": 0.038,
+   "licenca": "MIT",
+   "uso": "foto -> GLB",
+   "ext": "glb"
+  },
+  "ndreca/hunyuan3d-2": {
+   "unidade": "run",
+   "usd": 0.037,
+   "licenca": "Tencent Community",
+   "uso": "foto -> GLB",
+   "ext": "glb"
+  },
+  "google-research/frame-interpolation": {
+   "unidade": "run",
+   "usd": 0.004,
+   "licenca": "Apache-2.0",
+   "uso": "câmera lenta (FILM)"
+  },
+  "tencentarc/gfpgan": {
+   "unidade": "run",
+   "usd": 0.0028,
+   "licenca": "Apache-2.0",
+   "uso": "restaurar rosto",
+   "ext": "png"
+  }
+ }
+}

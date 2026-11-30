@@ -1,0 +1,11 @@
+{
+  "titulo": "Promoção de fim de mês",
+  "logline": "Pães e bolos com preço especial só até domingo.",
+  "personagens": [],
+  "falas": [
+    { "id": "f01", "personagem": "narrador", "texto": "Promoção só até domingo!", "emocao": "animada" },
+    { "id": "f02", "personagem": "narrador", "texto": "Pães e bolos com desconto de verdade.", "emocao": "animada" },
+    { "id": "f03", "personagem": "narrador", "texto": "Veja como saem quentinhos do forno.", "emocao": "neutra" },
+    { "id": "f04", "personagem": "narrador", "texto": "Peça pelo link da bio.", "emocao": "animada" }
+  ]
+}

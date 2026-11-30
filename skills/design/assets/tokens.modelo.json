@@ -1,0 +1,114 @@
+{
+  "$description": "MODELO do design system (W3C DTCG 2025.10). Copie para design/tokens.json e troque TODOS os valores pelos aprovados. Única fonte: CSS, Tailwind e tema.ts saem daqui por scripts/tokens.py. Alias: \"{grupo.token}\".",
+  "$extensions": {
+    "estudio.design": {
+      "$description": "uso: site | video | ambos. video = só os pares do vídeo são conferidos e cor.<modo> só precisa de background, foreground, primary e primary-foreground. estilo: \"base\" ou {\"base\", \"acento\"} com as chaves de references/estilos.md (1 acento no máximo).",
+      "nome": "Modelo neutro", "versao": "v1", "uso": "ambos", "estilo": "minimalista"
+    },
+    "estudio.video": {
+      "$description": "Tema do vídeo (tema.ts). modo: qual paleta dá fundo/texto; perfil: impacto | luxo | divertido; fundo, texto, marca, textoSobreMarca, destaque, contorno: sobrescrevem; logo: caminho do contrato (ex.: marca/logo.png).",
+      "modo": "escuro",
+      "perfil": "impacto",
+      "marca": "{marca.primaria}",
+      "textoSobreMarca": "#ffffff",
+      "contorno": "#000000"
+    }
+  },
+  "marca": {
+    "$type": "color",
+    "$description": "Cores da marca. primaria = cor do logo; destaque = preço, CTA e palavra-chave do vídeo (uso mínimo). nome = nome da marca em texto (tema.ts do vídeo; a cartela sem logo mostra este nome).",
+    "nome": { "$type": "string", "$value": "" },
+    "primaria": { "$value": "#2b4c6f" },
+    "destaque": { "$value": "#e0a526" }
+  },
+  "cor": {
+    "$type": "color",
+    "$description": "Tokens semânticos com nomes do shadcn. Obrigatórios: background, foreground, primary(-foreground), secondary(-foreground), muted(-foreground), accent(-foreground), destructive, border, ring. Se faltarem, card/popover/input/sidebar-* derivam deles. Aceita hex, oklch() ou objeto DTCG.",
+    "claro": {
+      "background": { "$value": "#f8f9fb" },
+      "foreground": { "$value": "#16202b" },
+      "card": { "$value": "#ffffff" },
+      "card-foreground": { "$value": "{cor.claro.foreground}" },
+      "primary": { "$value": "{marca.primaria}" },
+      "primary-foreground": { "$value": "#ffffff" },
+      "secondary": { "$value": "#e6ebf2" },
+      "secondary-foreground": { "$value": "#1d2f44" },
+      "muted": { "$value": "#eef1f5" },
+      "muted-foreground": { "$value": "#55606e" },
+      "accent": { "$value": "#e3ebf4" },
+      "accent-foreground": { "$value": "#1d2f44" },
+      "destructive": { "$value": "#b42318" },
+      "destructive-foreground": { "$value": "#ffffff" },
+      "success": { "$value": "#1e7a46" },
+      "success-foreground": { "$value": "#ffffff" },
+      "warning": { "$value": "#f2c14e" },
+      "warning-foreground": { "$value": "#3d2a00" },
+      "info": { "$value": "#2563a8" },
+      "info-foreground": { "$value": "#ffffff" },
+      "border": { "$value": "#d5dbe3" },
+      "input": { "$value": "#7b8797" },
+      "ring": { "$value": "{marca.primaria}" },
+      "chart-1": { "$value": "{marca.primaria}" },
+      "chart-2": { "$value": "#b7791f" },
+      "chart-3": { "$value": "#2f8f6b" },
+      "chart-4": { "$value": "#7a4f9a" },
+      "chart-5": { "$value": "#b8432f" }
+    },
+    "escuro": {
+      "$description": "Apague o grupo inteiro se o projeto não tem modo escuro.",
+      "background": { "$value": "#0f161e" },
+      "foreground": { "$value": "#e8edf3" },
+      "card": { "$value": "#16202b" },
+      "primary": { "$value": "#8fb3da" },
+      "primary-foreground": { "$value": "#0f161e" },
+      "secondary": { "$value": "#223143" },
+      "secondary-foreground": { "$value": "#e8edf3" },
+      "muted": { "$value": "#1b2734" },
+      "muted-foreground": { "$value": "#9aa7b6" },
+      "accent": { "$value": "#223143" },
+      "accent-foreground": { "$value": "#e8edf3" },
+      "destructive": { "$value": "#f97066" },
+      "destructive-foreground": { "$value": "#0f161e" },
+      "success": { "$value": "#4cc38a" },
+      "success-foreground": { "$value": "#0f161e" },
+      "warning": { "$value": "#f2c14e" },
+      "warning-foreground": { "$value": "#2a1d00" },
+      "info": { "$value": "#6aa8e8" },
+      "info-foreground": { "$value": "#0f161e" },
+      "border": { "$value": "#2a3a4d" },
+      "input": { "$value": "#66788d" },
+      "ring": { "$value": "#8fb3da" },
+      "chart-1": { "$value": "#8fb3da" },
+      "chart-2": { "$value": "#e0a526" },
+      "chart-3": { "$value": "#4cc38a" },
+      "chart-4": { "$value": "#b48ad6" },
+      "chart-5": { "$value": "#f08a6c" }
+    }
+  },
+  "fonte": {
+    "$type": "fontFamily",
+    "$description": "corpo é obrigatória; titulo e mono opcionais. estudio.pesos = pesos que existem na fonte (Google Fonts). estudio.google: false para fonte própria.",
+    "titulo": { "$value": ["Sora", "sans-serif"], "$extensions": { "estudio.pesos": [600, 700, 800] } },
+    "corpo": { "$value": ["Source Sans 3", "sans-serif"], "$extensions": { "estudio.pesos": [400, 600] } }
+  },
+  "tipo": {
+    "$description": "Escala modular: base × escala^passo (legenda -2, pequeno -1, corpo 0, h4 1, h3 2, h2 3, h1 4, display 6). Nada abaixo de 12 px.",
+    "base": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } },
+    "escala": { "$type": "number", "$value": 1.25 },
+    "escala-mobile": { "$type": "number", "$value": 1.2 }
+  },
+  "raio": { "$type": "dimension", "base": { "$value": { "value": 0.5, "unit": "rem" } } },
+  "espaco": { "$type": "dimension", "base": { "$value": { "value": 4, "unit": "px" } } },
+  "sombra": {
+    "$type": "shadow",
+    "sm": { "$value": { "color": "#16202b14", "offsetX": "0px", "offsetY": "1px", "blur": "2px", "spread": "0px" } },
+    "md": { "$value": [
+      { "color": "#16202b14", "offsetX": "0px", "offsetY": "2px", "blur": "4px", "spread": "0px" },
+      { "color": "#16202b1f", "offsetX": "0px", "offsetY": "8px", "blur": "24px", "spread": "-4px" } ] }
+  },
+  "movimento": {
+    "rapida": { "$type": "duration", "$value": { "value": 150, "unit": "ms" } },
+    "media": { "$type": "duration", "$value": { "value": 250, "unit": "ms" } },
+    "saida": { "$type": "cubicBezier", "$value": [0.2, 0, 0, 1] }
+  }
+}

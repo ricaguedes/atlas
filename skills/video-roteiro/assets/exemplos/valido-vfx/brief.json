@@ -1,0 +1,16 @@
+{
+  "caminho": "vfx",
+  "objetivo": "recortar o padeiro e pôr o nome da padaria atrás dele",
+  "plataforma": "reels",
+  "largura": 1080, "altura": 1920, "fps": 30,
+  "duracao_alvo_s": 8,
+  "publico": "moradores do bairro",
+  "cta": "venha provar",
+  "tom": "direto",
+  "estilo_visual": "tipografia grande atrás da pessoa",
+  "idioma": "pt-BR",
+  "voz": { "provedor": "nenhuma" },
+  "musica": "sem música",
+  "legenda": false,
+  "orcamento_usd": 0
+}

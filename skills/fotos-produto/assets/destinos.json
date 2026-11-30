@@ -1,0 +1,70 @@
+{
+  "conferido_em": "2026-11-30",
+  "nota": "Lido por padronizar.py. fundo_obrigatorio=true: a cor do fundo não muda (--fundo é ignorado). ocupacao_min_pct = quanto do lado limitante o produto deve preencher. margem_pct = respiro de cada lado (100 - 2*margem = ocupação alvo). sombra: nenhuma|suave|contato. Regra de marketplace muda: reconfira na fonte antes de publicar em lote.",
+  "destinos": {
+    "mercado-livre": {
+      "nome": "Mercado Livre (foto principal)",
+      "largura": 1200, "altura": 1200, "fundo": "#FFFFFF", "fundo_obrigatorio": true,
+      "margem_pct": 8, "ocupacao_min_pct": 80, "sombra": "nenhuma",
+      "formato": "jpg", "qualidade": 92, "peso_max_kb": 10240,
+      "fonte": "developers.mercadolivre.com.br/pt-br/diagnostico-de-imagens",
+      "nota": "Mín. 500 px; 1200 liga o zoom; máx. 1920. Sem texto, logo, borda ou marca d'água. Valide na API de diagnóstico de imagens antes de associar."
+    },
+    "amazon": {
+      "nome": "Amazon (imagem principal)",
+      "largura": 2000, "altura": 2000, "fundo": "#FFFFFF", "fundo_obrigatorio": true,
+      "margem_pct": 6, "ocupacao_min_pct": 85, "sombra": "nenhuma",
+      "formato": "jpg", "qualidade": 92, "peso_max_kb": 10240,
+      "fonte": "sellercentral.amazon.com (Image guidelines)",
+      "nota": "Branco puro 255,255,255; produto inteiro, >= 85% do quadro; >= 1000 px no maior lado (1600+ liga o zoom). Sem texto/logo/borda. Categorias (roupa, calçado) têm regras próprias."
+    },
+    "shopee": {
+      "nome": "Shopee (foto principal)",
+      "largura": 1024, "altura": 1024, "fundo": "#FFFFFF", "fundo_obrigatorio": true,
+      "margem_pct": 8, "ocupacao_min_pct": 75, "sombra": "nenhuma",
+      "formato": "jpg", "qualidade": 88, "peso_max_kb": 2048,
+      "fonte": "shopee.com.br/blog/fotografia-de-produtos; guias de venda",
+      "nota": "1:1, mín. 500 px, jpg/png, até 2 MB, até 8 fotos. Principal em fundo branco; as outras podem ser em uso."
+    },
+    "meta-catalogo": {
+      "nome": "Instagram Shopping / Facebook Shops (catálogo)",
+      "largura": 1080, "altura": 1080, "fundo": "#FFFFFF", "fundo_obrigatorio": false,
+      "margem_pct": 8, "ocupacao_min_pct": 70, "sombra": "suave",
+      "formato": "jpg", "qualidade": 90, "peso_max_kb": 8192,
+      "fonte": "developers.facebook.com/docs/commerce-platform/catalog/fields",
+      "nota": "image_link: jpeg/png, mín. 500x500, < 8 MB, quadrado recomendado. Sem texto promocional/marca d'água. Fundo da marca é permitido."
+    },
+    "instagram-feed": {
+      "nome": "Instagram feed (post 4:5)",
+      "largura": 1080, "altura": 1350, "fundo": "#FFFFFF", "fundo_obrigatorio": false,
+      "margem_pct": 10, "ocupacao_min_pct": 60, "sombra": "suave",
+      "formato": "jpg", "qualidade": 90, "peso_max_kb": 8192,
+      "fonte": "developers.facebook.com/docs/instagram/ads-api/reference/media-requirements",
+      "nota": "Aceita de 1,91:1 a 4:5; 4:5 ocupa mais tela no celular. Mín. 600 px de largura. Fundo da marca ou cena."
+    },
+    "instagram-story": {
+      "nome": "Instagram Stories/Reels (capa 9:16)",
+      "largura": 1080, "altura": 1920, "fundo": "#FFFFFF", "fundo_obrigatorio": false,
+      "margem_pct": 14, "ocupacao_min_pct": 55, "sombra": "suave",
+      "formato": "jpg", "qualidade": 90, "peso_max_kb": 8192,
+      "fonte": "developers.facebook.com/docs/instagram/ads-api/reference/media-requirements",
+      "nota": "Zona segura: topo e rodapé (~14%) ficam sob a interface; margem alta de propósito."
+    },
+    "loja-site": {
+      "nome": "Loja/site próprio (galeria)",
+      "largura": 1600, "altura": 1600, "fundo": "#FFFFFF", "fundo_obrigatorio": false,
+      "margem_pct": 8, "ocupacao_min_pct": 70, "sombra": "suave",
+      "formato": "webp", "qualidade": 88, "peso_max_kb": 400,
+      "fonte": "prática comum de loja; WebP para peso menor",
+      "nota": "1600 permite zoom em tela retina. Fundo da marca ou branco; mesmo enquadramento em todos os produtos."
+    },
+    "catalogo": {
+      "nome": "Catálogo em PDF (miolo)",
+      "largura": 1200, "altura": 1200, "fundo": "#FFFFFF", "fundo_obrigatorio": false,
+      "margem_pct": 10, "ocupacao_min_pct": 65, "sombra": "suave",
+      "formato": "jpg", "qualidade": 88, "peso_max_kb": 600,
+      "fonte": "prática de catálogo impresso/PDF",
+      "nota": "Quadrado, mesmo respiro em todos; peso baixo para o PDF não passar de poucos MB."
+    }
+  }
+}

@@ -1,0 +1,4 @@
+<header class="cab">
+  <div class="marca">{{#logo_uri}}<img src="{{{logo_uri}}}" alt="{{emissor.nome}}">{{/logo_uri}}{{^logo_uri}}<div class="nome">{{emissor.nome}}</div>{{/logo_uri}}</div>
+  <div class="emissor">{{#logo_uri}}<b>{{emissor.nome}}</b><br>{{/logo_uri}}{{#emissor.documento}}{{emissor.documento}}<br>{{/emissor.documento}}{{#emissor.endereco}}{{emissor.endereco}}<br>{{/emissor.endereco}}{{#emissor.telefone}}<span class="nowrap">{{emissor.telefone}}</span>{{/emissor.telefone}}{{#emissor.email}} · <span class="nowrap">{{emissor.email}}</span>{{/emissor.email}}{{#emissor.site}}<br>{{emissor.site}}{{/emissor.site}}</div>
+</header>

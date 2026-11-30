@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amostra do design system</title>
+<!-- Gerada ao lado de tokens.css e fontes.css por tokens.py. ?modo=escuro | ?lado=1 | ?temporada=<nome> | ?uso=video|site|ambos
+     O uso padrão vem do tokens.json (--ds-uso): "video" mostra só paleta, fontes, perfil e quadros do vídeo. -->
+<link rel="stylesheet" href="fontes.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="video.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--fonte-corpo);
+         font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-lh); }
+  .barra { display: flex; flex-wrap: wrap; gap: calc(var(--espaco) * 2); align-items: center;
+           padding: calc(var(--espaco) * 3) calc(var(--espaco) * 4); border-bottom: 1px solid var(--border); }
+  .barra h1 { font: 700 var(--tipo-h4)/1.2 var(--fonte-titulo); margin: 0 auto 0 0; }
+  .barra h1::before { content: var(--ds-nome); }
+  .barra h1::after { content: var(--ds-estilo, ""); display: block; font: 400 var(--tipo-legenda)/1.4 var(--fonte-corpo);
+                     color: var(--muted-foreground); }
+  .paineis { display: grid; gap: 0; }
+  .lado .paineis { grid-template-columns: 1fr 1fr; }
+  .painel { background: var(--background); color: var(--foreground); padding: calc(var(--espaco) * 8) calc(var(--espaco) * 4);
+            min-width: 0; }
+  .painel > section { max-width: 1040px; margin: 0 auto calc(var(--espaco) * 12); }
+  h2.sec { font: 600 var(--tipo-pequeno)/1.4 var(--fonte-corpo); color: var(--muted-foreground);
+           margin: 0 0 calc(var(--espaco) * 4); padding-bottom: calc(var(--espaco) * 2); border-bottom: 1px solid var(--border); }
+  .grade { display: grid; gap: calc(var(--espaco) * 3); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .linha { display: flex; flex-wrap: wrap; gap: calc(var(--espaco) * 3); align-items: center; margin-bottom: calc(var(--espaco) * 4); }
+  .rot { font-size: var(--tipo-legenda); color: var(--muted-foreground); min-width: 96px; }
+  /* paleta */
+  .cor { border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; background: var(--card); }
+  .cor .am { height: 72px; display: flex; align-items: center; justify-content: center;
+             font: 600 var(--tipo-h4)/1 var(--fonte-titulo); }
+  .cor .info { padding: calc(var(--espaco) * 2); font-size: var(--tipo-legenda); line-height: 1.4; color: var(--muted-foreground); }
+  .cor .info b { color: var(--card-foreground); font-weight: 600; display: block; }
+  .reprovado { color: var(--destructive); font-weight: 700; }
+  /* tipografia */
+  .tipo-l { display: grid; grid-template-columns: 96px 1fr; gap: calc(var(--espaco) * 4); align-items: baseline;
+            padding: calc(var(--espaco) * 2) 0; border-bottom: 1px solid var(--border); }
+  .tipo-l p { margin: 0; overflow-wrap: anywhere; max-width: 68ch; }
+  .t-display { font: 800 var(--tipo-display)/var(--tipo-display-lh) var(--fonte-titulo); letter-spacing: -0.02em; }
+  .t-h1 { font: 700 var(--tipo-h1)/var(--tipo-h1-lh) var(--fonte-titulo); letter-spacing: -0.015em; }
+  .t-h2 { font: 700 var(--tipo-h2)/var(--tipo-h2-lh) var(--fonte-titulo); }
+  .t-h3 { font: 600 var(--tipo-h3)/var(--tipo-h3-lh) var(--fonte-titulo); }
+  .t-h4 { font: 600 var(--tipo-h4)/var(--tipo-h4-lh) var(--fonte-titulo); }
+  .t-corpo { font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-lh); }
+  .t-pequeno { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-lh); }
+  .t-legenda { font-size: var(--tipo-legenda); line-height: var(--tipo-legenda-lh); color: var(--muted-foreground); }
+  /* botões: alvo mínimo 44 px (24 px é o mínimo WCAG 2.2 AA) */
+  .bt { font: 600 var(--tipo-pequeno)/1 var(--fonte-corpo); min-height: 44px; padding: 0 calc(var(--espaco) * 4);
+        border-radius: var(--radius); border: 1px solid transparent; cursor: pointer; display: inline-flex;
+        align-items: center; gap: calc(var(--espaco) * 2);
+        transition: background-color var(--duracao-rapida, 150ms) var(--curva-saida, ease-out); }
+  .bt-primario { background: var(--primary); color: var(--primary-foreground); }
+  .bt-secundario { background: var(--secondary); color: var(--secondary-foreground); }
+  .bt-contorno { background: var(--background); color: var(--foreground); border-color: var(--input); }
+  .bt-fantasma { background: transparent; color: var(--foreground); }
+  .bt-perigo { background: var(--destructive); color: var(--destructive-foreground, var(--primary-foreground)); }
+  .bt-primario:hover, .bt-primario.f-hover { background: color-mix(in srgb, var(--primary) 88%, var(--foreground)); }
+  .bt-secundario:hover, .bt-secundario.f-hover, .bt-contorno:hover, .bt-contorno.f-hover,
+  .bt-fantasma:hover, .bt-fantasma.f-hover { background: var(--accent); color: var(--accent-foreground); }
+  .bt:focus-visible, .bt.f-foco, .campo:focus-visible, .campo.f-foco, .ck:focus-visible {
+        outline: 2px solid var(--ring); outline-offset: 2px; }
+  .bt:disabled { opacity: .5; cursor: not-allowed; }
+  .giro { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
+  /* campos */
+  .grupo { display: grid; gap: calc(var(--espaco) * 1.5); min-width: 220px; flex: 1; }
+  .grupo label { font-size: var(--tipo-pequeno); font-weight: 600; }
+  .campo { font: inherit; min-height: 44px; padding: 0 calc(var(--espaco) * 3); border-radius: var(--radius);
+           border: 1px solid var(--input); background: var(--background); color: var(--foreground); width: 100%; }
+  .campo::placeholder { color: var(--muted-foreground); }
+  .campo.erro { border-color: var(--destructive); }
+  .msg-erro { font-size: var(--tipo-pequeno); color: var(--destructive); }
+  .ajuda { font-size: var(--tipo-pequeno); color: var(--muted-foreground); }
+  .campo:disabled { background: var(--muted); color: var(--muted-foreground); cursor: not-allowed; }
+  .ck { width: 20px; height: 20px; accent-color: var(--primary); }
+  /* cards, selos, avisos */
+  .cards { display: grid; gap: calc(var(--espaco) * 4); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border);
+          border-radius: calc(var(--radius) * 1.4); padding: calc(var(--espaco) * 5); box-shadow: var(--sombra-sm, none); }
+  .card.elevado { box-shadow: var(--sombra-md, none); border-color: transparent;
+                  backdrop-filter: blur(var(--desfoque-superficie, 0px)); }
+  .card h3 { font: 600 var(--tipo-h4)/1.3 var(--fonte-titulo); margin: 0 0 calc(var(--espaco) * 1); }
+  .card p { margin: 0 0 calc(var(--espaco) * 4); color: var(--muted-foreground); }
+  .foto { aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--muted); margin-bottom: calc(var(--espaco) * 4);
+          display: grid; place-items: center; color: var(--muted-foreground); font-size: var(--tipo-pequeno); }
+  .numero { font: 700 var(--tipo-h1)/1 var(--fonte-titulo); margin: calc(var(--espaco) * 2) 0; }
+  .selo { display: inline-flex; align-items: center; font-size: var(--tipo-legenda); font-weight: 600;
+          padding: calc(var(--espaco) * 0.5) calc(var(--espaco) * 2.5); border-radius: 999px; }
+  .s-sucesso { background: var(--success, var(--secondary)); color: var(--success-foreground, var(--secondary-foreground)); }
+  .s-alerta { background: var(--warning, var(--secondary)); color: var(--warning-foreground, var(--secondary-foreground)); }
+  .s-info { background: var(--info, var(--secondary)); color: var(--info-foreground, var(--secondary-foreground)); }
+  .s-perigo { background: var(--destructive); color: var(--destructive-foreground, var(--primary-foreground)); }
+  .s-neutro { background: var(--muted); color: var(--muted-foreground); }
+  .aviso { border: 1px solid var(--border); border-left: 4px solid var(--c); border-radius: var(--radius);
+           padding: calc(var(--espaco) * 3) calc(var(--espaco) * 4); background: var(--card); margin-bottom: calc(var(--espaco) * 3); }
+  .aviso b { display: block; }
+  .toast { display: flex; gap: calc(var(--espaco) * 3); align-items: center; background: var(--popover);
+           color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--radius);
+           box-shadow: var(--sombra-md, none); padding: calc(var(--espaco) * 3) calc(var(--espaco) * 4); max-width: 420px; }
+  .vazio { text-align: center; padding: calc(var(--espaco) * 10); border: 1px dashed var(--border); border-radius: var(--radius); }
+  .esq { height: 14px; border-radius: 4px; background: var(--muted); margin-bottom: 8px; }
+  .graf { display: flex; gap: 6px; align-items: flex-end; height: 96px; }
+  .graf span { flex: 1; border-radius: 4px 4px 0 0; }
+  /* vídeo: aproximação do tema.ts (o still real sai depois do roteiro, na skill video) */
+  .uso-video .web, .uso-site .video, .painel.dark .video { display: none; }
+  .quadros { display: flex; flex-wrap: wrap; gap: calc(var(--espaco) * 6); margin-top: calc(var(--espaco) * 6); }
+  .quadro { position: relative; width: 216px; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 12px;
+            background: var(--video-fundo); color: var(--video-texto); padding: 28px 18px;
+            display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .q-rot { position: absolute; top: 10px; left: 12px; font-size: 11px; opacity: .7; }
+  .q-tit { font: 800 26px/1.05 var(--fonte-titulo); margin: 0; }
+  .q-tit b { color: var(--video-destaque); }
+  .q-apoio { font: 600 16px/1.3 var(--fonte-corpo); margin: 0; }
+  .q-barra { width: 48px; height: 6px; background: var(--video-marca); }
+  .q-pilula { align-self: flex-start; background: var(--video-marca); color: var(--video-texto-sobre-marca);
+              font: 700 14px/1 var(--fonte-corpo); padding: 10px 14px; border-radius: 999px; }
+  .q-nome::before { content: var(--ds-nome); font: 700 15px/1.2 var(--fonte-titulo); }
+  @media (max-width: 800px) { .lado .paineis { grid-template-columns: 1fr; } .tipo-l { grid-template-columns: 1fr; gap: 0; } }
+</style>
+</head>
+<body>
+<header class="barra">
+  <h1></h1>
+  <button class="bt bt-contorno web" data-modo="claro">Claro</button>
+  <button class="bt bt-contorno web" data-modo="escuro">Escuro</button>
+  <button class="bt bt-contorno web" data-modo="lado">Lado a lado</button>
+</header>
+<div class="paineis">
+<main class="painel" id="modelo">
+  <section class="web"><h2 class="sec">Cores e contraste (texto sobre fundo, razão WCAG)</h2><div class="grade" data-paleta="web"></div></section>
+
+  <section class="video"><h2 class="sec">Vídeo: paleta, fontes e perfil (aproximação do tema.ts)</h2>
+    <div class="grade" data-paleta="video"></div>
+    <p class="t-pequeno">Perfil de movimento: <b data-css="--video-perfil"></b> · fundo <b data-css="--video-modo"></b></p>
+    <div class="quadros">
+      <div class="quadro"><span class="q-rot">gancho</span><p class="q-tit">O jeito <b>certo</b> de começar</p></div>
+      <div class="quadro"><span class="q-rot">meio</span><span class="q-barra"></span><p class="q-apoio">Três motivos para escolher sem medo</p></div>
+      <div class="quadro"><span class="q-rot">CTA</span><p class="q-tit">Fale com a gente</p><span class="q-pilula">Chame agora</span><span class="q-nome"></span></div>
+    </div>
+  </section>
+
+  <section><h2 class="sec">Tipografia</h2>
+    <div class="tipo-l"><span class="rot">display</span><p class="t-display">Feito para durar</p></div>
+    <div class="tipo-l"><span class="rot">h1</span><p class="t-h1">Tudo pronto em minutos</p></div>
+    <div class="tipo-l"><span class="rot">h2</span><p class="t-h2">Como funciona</p></div>
+    <div class="tipo-l"><span class="rot">h3</span><p class="t-h3">Para quem é</p></div>
+    <div class="tipo-l"><span class="rot">h4</span><p class="t-h4">Detalhes</p></div>
+    <div class="tipo-l"><span class="rot">corpo</span><p class="t-corpo">Explicamos cada etapa com calma, sem termos difíceis. Você acompanha tudo pelo celular e fala com uma pessoa de verdade quando precisar.</p></div>
+    <div class="tipo-l"><span class="rot">pequeno</span><p class="t-pequeno">Atendimento de segunda a sábado, das 8h às 18h.</p></div>
+    <div class="tipo-l"><span class="rot">legenda</span><p class="t-legenda">Atualizado hoje às 14:32</p></div>
+  </section>
+
+  <section class="web"><h2 class="sec">Botões e estados</h2>
+    <div class="linha"><span class="rot">padrão</span>
+      <button class="bt bt-primario">Finalizar compra</button><button class="bt bt-secundario">Salvar rascunho</button>
+      <button class="bt bt-contorno">Ver detalhes</button><button class="bt bt-fantasma">Cancelar</button>
+      <button class="bt bt-perigo">Excluir pedido</button></div>
+    <div class="linha"><span class="rot">hover</span>
+      <button class="bt bt-primario f-hover">Finalizar compra</button><button class="bt bt-secundario f-hover">Salvar rascunho</button>
+      <button class="bt bt-contorno f-hover">Ver detalhes</button><button class="bt bt-fantasma f-hover">Cancelar</button></div>
+    <div class="linha"><span class="rot">foco</span>
+      <button class="bt bt-primario f-foco">Finalizar compra</button><button class="bt bt-contorno f-foco">Ver detalhes</button></div>
+    <div class="linha"><span class="rot">desabilitado</span>
+      <button class="bt bt-primario" disabled>Finalizar compra</button><button class="bt bt-contorno" disabled>Ver detalhes</button></div>
+    <div class="linha"><span class="rot">carregando</span>
+      <button class="bt bt-primario" aria-busy="true"><span class="giro"></span>Processando</button></div>
+  </section>
+
+  <section class="web"><h2 class="sec">Campos</h2>
+    <div class="linha">
+      <div class="grupo"><label for="c1">Nome completo</label><input id="c1" class="campo" placeholder="Como está no documento"><span class="ajuda">Usamos para a nota fiscal.</span></div>
+      <div class="grupo"><label for="c2">E-mail</label><input id="c2" class="campo f-foco" value="ana@exemplo"></div>
+    </div>
+    <div class="linha">
+      <div class="grupo"><label for="c3">CEP</label><input id="c3" class="campo erro" value="0000" aria-invalid="true" aria-describedby="e3"><span id="e3" class="msg-erro">CEP precisa de 8 números.</span></div>
+      <div class="grupo"><label for="c4">Cidade</label><input id="c4" class="campo" value="Preenchida pelo CEP" disabled></div>
+    </div>
+    <div class="linha">
+      <div class="grupo"><label for="c5">Parcelas</label><select id="c5" class="campo"><option>1x sem juros</option><option>3x sem juros</option></select></div>
+      <label class="grupo" style="flex-direction:row;display:flex;align-items:center;gap:8px"><input type="checkbox" class="ck" checked> Li e aceito os Termos de Uso</label>
+    </div>
+  </section>
+
+  <section class="web"><h2 class="sec">Cards, selos, avisos</h2>
+    <div class="cards">
+      <article class="card"><div class="foto">foto do produto</div><span class="selo s-sucesso">Em estoque</span>
+        <h3>Produto exemplo</h3><p>Descrição curta com o benefício principal.</p><button class="bt bt-primario">Adicionar</button></article>
+      <article class="card elevado"><span class="t-legenda">Vendas do mês</span><div class="numero">R$ 48.230</div>
+        <span class="selo s-info">+12% sobre outubro</span>
+        <div class="graf" style="margin-top:16px"><span style="height:40%;background:var(--chart-1)"></span><span style="height:65%;background:var(--chart-2)"></span><span style="height:50%;background:var(--chart-3)"></span><span style="height:85%;background:var(--chart-4)"></span><span style="height:70%;background:var(--chart-5)"></span></div></article>
+      <article class="card"><h3>Selos</h3><p>Status em listas e tabelas.</p>
+        <div class="linha"><span class="selo s-sucesso">Pago</span><span class="selo s-alerta">Aguardando</span><span class="selo s-info">Enviado</span><span class="selo s-perigo">Cancelado</span><span class="selo s-neutro">Rascunho</span></div>
+        <div class="esq" style="width:80%"></div><div class="esq" style="width:60%"></div><span class="t-legenda">carregando (skeleton)</span></article>
+    </div>
+    <div style="margin-top:24px">
+      <div class="aviso" style="--c:var(--success, var(--primary))"><b>Pagamento aprovado</b>Enviamos a confirmação para o seu e-mail.</div>
+      <div class="aviso" style="--c:var(--warning, var(--primary))"><b>Endereço incompleto</b>Falta o número da casa para calcular o frete.</div>
+      <div class="aviso" style="--c:var(--destructive)"><b>Cartão recusado</b>O banco não autorizou. Tente outro cartão ou pague com PIX.</div>
+    </div>
+    <div class="linha" style="margin-top:24px">
+      <div class="toast"><span class="selo s-sucesso">Salvo</span>Alterações salvas.<button class="bt bt-fantasma">Desfazer</button></div>
+    </div>
+    <div class="vazio"><h3 class="t-h4" style="margin:0 0 8px">Nenhum pedido ainda</h3><p class="ajuda" style="margin:0 0 16px">Quando alguém comprar, o pedido aparece aqui.</p><button class="bt bt-primario">Divulgar a loja</button></div>
+  </section>
+</main>
+</div>
+<script>
+  var PARES = [["foreground","background",4.5],["primary-foreground","primary",4.5],["secondary-foreground","secondary",4.5],
+    ["muted-foreground","muted",4.5],["muted-foreground","background",4.5],["accent-foreground","accent",4.5],
+    ["destructive","background",4.5],["destructive-foreground","destructive",4.5],["success-foreground","success",4.5],
+    ["warning-foreground","warning",4.5],["info-foreground","info",4.5],["card-foreground","card",4.5],["ring","background",3],
+    ["input","background",3],["border","background",1]];
+  var PARES_VIDEO = [["video-texto","video-fundo",4.5],["video-texto-sobre-marca","video-marca",4.5],["video-destaque","video-fundo",3]];
+  function rgb(s) { var m = s.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : null; }
+  function lum(c) { return c.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
+    .reduce(function (s, v, i) { return s + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function razao(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function hex(c) { return "#" + c.map(function (v) { return ("0" + Math.round(v).toString(16)).slice(-2); }).join(""); }
+  function paleta(painel) {
+    painel.querySelectorAll("[data-paleta]").forEach(function (alvo) { grade(painel, alvo, alvo.dataset.paleta === "video" ? PARES_VIDEO : PARES); });
+  }
+  function grade(painel, alvo, pares) {
+    var st = getComputedStyle(painel), sonda = document.createElement("i");
+    painel.appendChild(sonda); alvo.innerHTML = "";
+    function cor(n) { if (!st.getPropertyValue("--" + n).trim()) return null; sonda.style.color = "var(--" + n + ")"; return rgb(getComputedStyle(sonda).color); }
+    pares.forEach(function (p) {
+      var f = cor(p[0]), b = cor(p[1]); if (!f || !b) return;
+      var r = razao(f, b), ok = r >= p[2], d = document.createElement("div"); d.className = "cor";
+      d.innerHTML = '<div class="am" style="background:var(--' + p[1] + ');color:var(--' + p[0] + ')">Aa</div><div class="info"><b>' +
+        p[0] + "</b>sobre " + p[1] + "<br>" + hex(f) + " / " + hex(b) + '<br><span class="' + (ok ? "" : "reprovado") + '">' +
+        r.toFixed(2) + ":1 " + (p[2] > 1 ? (ok ? "ok" : "abaixo de " + p[2]) : "decorativa") + "</span></div>";
+      alvo.appendChild(d);
+    });
+    sonda.remove();
+  }
+  var q = new URLSearchParams(location.search), raiz = document.documentElement, t = q.get("temporada");
+  function css(n) { return getComputedStyle(raiz).getPropertyValue(n).trim().replace(/"/g, ""); }
+  if (t) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "temporada-" + t + ".css"; document.head.appendChild(l); raiz.classList.add("temporada-" + t); }
+  function aplicar(modo) {
+    var cx = document.querySelector(".paineis"), m = document.getElementById("modelo");
+    cx.querySelectorAll(".painel:not(#modelo)").forEach(function (p) { p.remove(); });
+    document.body.classList.toggle("lado", modo === "lado"); raiz.classList.toggle("dark", modo === "escuro");
+    if (modo === "lado") { var e = m.cloneNode(true); e.removeAttribute("id"); e.classList.add("dark"); cx.appendChild(e); }
+    setTimeout(function () { cx.querySelectorAll(".painel").forEach(paleta); }, 50);
+  }
+  document.querySelectorAll("[data-modo]").forEach(function (b) { b.onclick = function () { aplicar(b.dataset.modo); }; });
+  window.addEventListener("load", function () {
+    var uso = q.get("uso") || css("--ds-uso") || "ambos";
+    document.body.classList.add("uso-" + uso);
+    document.querySelectorAll("[data-css]").forEach(function (e) { e.textContent = css(e.dataset.css) || "?"; });
+    aplicar(uso === "video" ? "claro" : q.get("lado") ? "lado" : q.get("modo") === "escuro" ? "escuro" : "claro");
+  });
+</script>
+</body>
+</html>

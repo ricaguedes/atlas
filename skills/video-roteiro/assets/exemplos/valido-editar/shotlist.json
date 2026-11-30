@@ -1,0 +1,51 @@
+{
+ "fps": 30,
+ "largura": 1080,
+ "altura": 1920,
+ "planos": [
+  {
+   "id": "p01",
+   "rota": "material",
+   "falas": [],
+   "duracao_s_estimada": 14.0,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [],
+   "midia": "plano/edl.json",
+   "texto_tela": null,
+   "sfx": [],
+   "transicao_saida": "corte"
+  },
+  {
+   "id": "p02",
+   "rota": "material",
+   "falas": [],
+   "duracao_s_estimada": 3.0,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [],
+   "midia": "brutos/video/vitrine.mp4#2.0-5.0",
+   "texto_tela": "Pão quentinho",
+   "sfx": [
+    "pop"
+   ],
+   "transicao_saida": "corte"
+  },
+  {
+   "id": "p03",
+   "rota": "motion",
+   "falas": [],
+   "duracao_s_estimada": 3.0,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [],
+   "cenario": "fundo na cor da marca",
+   "texto_tela": "Venha provar",
+   "midia": null,
+   "sfx": [
+    "ding"
+   ],
+   "transicao_saida": "corte"
+  }
+ ]
+}

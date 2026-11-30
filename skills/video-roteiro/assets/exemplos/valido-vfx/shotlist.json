@@ -1,0 +1,40 @@
+{
+ "fps": 30,
+ "largura": 1080,
+ "altura": 1920,
+ "planos": [
+  {
+   "id": "p01",
+   "rota": "material",
+   "falas": [],
+   "duracao_s_estimada": 4.0,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [],
+   "midia": "brutos/video/padeiro.mp4#0.0-4.0",
+   "vfx": [
+    "recorte-pessoa",
+    "texto-atras"
+   ],
+   "texto_tela": "PÃO QUENTE",
+   "sfx": [
+    "hit@2.0"
+   ],
+   "transicao_saida": "corte"
+  },
+  {
+   "id": "p02",
+   "rota": "motion",
+   "falas": [],
+   "duracao_s_estimada": 4.0,
+   "inicio_frame": null,
+   "duracao_frames": null,
+   "personagens": [],
+   "cenario": "fundo na cor da marca",
+   "texto_tela": "Venha provar",
+   "midia": null,
+   "sfx": [],
+   "transicao_saida": "corte"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+  "caminho": "motion",
+  "objetivo": "divulgar a promoção de fim de mês",
+  "plataforma": "reels",
+  "largura": 1080, "altura": 1920, "fps": 30,
+  "duracao_alvo_s": 15,
+  "publico": "clientes que já compraram",
+  "cta": "peça pelo link da bio",
+  "tom": "direto",
+  "estilo_visual": "tipografia grande, cores da marca",
+  "idioma": "pt-BR",
+  "voz": { "provedor": "kokoro", "voz": "pm_alex" },
+  "musica": "sem música",
+  "legenda": true,
+  "orcamento_usd": 0
+}

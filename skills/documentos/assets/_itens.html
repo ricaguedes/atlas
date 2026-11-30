@@ -1,0 +1,14 @@
+<table>
+  <thead><tr><th>Descrição</th><th class="n">Qtd</th><th class="n">Unitário</th>{{#calc.tem_desconto_item}}<th class="n">Desc.</th>{{/calc.tem_desconto_item}}<th class="n">Total</th></tr></thead>
+  <tbody>
+{{#calc.itens}}    <tr><td>{{descricao}}{{#detalhe}}<div class="det">{{detalhe}}</div>{{/detalhe}}</td><td class="n">{{qtd_fmt}}{{#unidade}} {{unidade}}{{/unidade}}</td><td class="n">{{preco_fmt}}</td>{{#calc.tem_desconto_item}}<td class="n">{{desconto_fmt}}</td>{{/calc.tem_desconto_item}}<td class="n">{{total_fmt}}</td></tr>
+{{/calc.itens}}  </tbody>
+</table>
+<table class="totais">
+  <tr><td>Subtotal</td><td class="n">{{calc.subtotal_fmt}}</td></tr>
+{{#calc.tem_desconto}}  <tr><td>{{calc.desconto_rotulo}}</td><td class="n">− {{calc.desconto_fmt}}</td></tr>
+{{/calc.tem_desconto}}{{#calc.impostos}}{{#somar}}  <tr><td>{{nome}} ({{percentual_fmt}})</td><td class="n">+ {{valor_fmt}}</td></tr>
+{{/somar}}{{/calc.impostos}}  <tr class="total"><td>Total</td><td class="n">{{calc.total_fmt}}</td></tr>
+{{#calc.impostos}}{{#incluso}}  <tr><td class="small muted">Já inclui {{nome}} ({{percentual_fmt}})</td><td class="n small muted">{{valor_fmt}}</td></tr>
+{{/incluso}}{{/calc.impostos}}</table>
+{{#pagamento}}<div class="pg"><b>Pagamento.</b> {{#forma}}{{forma}}. {{/forma}}{{#calc.parcelado}}{{#calc.parcelas}}<span class="nowrap">{{rotulo}}: {{valor_fmt}}</span>{{^_ultimo}} · {{/_ultimo}}{{/calc.parcelas}}. {{/calc.parcelado}}{{#calc.a_vista_fmt}}À vista: {{calc.a_vista_fmt}}. {{/calc.a_vista_fmt}}{{#texto}}{{texto}} {{/texto}}{{#emissor.pix}}<b>Chave Pix:</b> {{emissor.pix}}{{/emissor.pix}}</div>{{/pagamento}}{{^pagamento}}{{#emissor.pix}}<div class="pg"><b>Chave Pix:</b> {{emissor.pix}}</div>{{/emissor.pix}}{{/pagamento}}

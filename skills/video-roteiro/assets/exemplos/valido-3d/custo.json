@@ -1,0 +1,26 @@
+{
+ "moeda": "USD",
+ "conferido_em": "2026-11-30",
+ "itens": [
+  {
+   "etapa": "video-ia",
+   "servico": "clipe de IA (preço de exemplo; o real vem do custo.py da video-ia)",
+   "quantidade": 4,
+   "unidade": "s",
+   "preco_unit": 0.15,
+   "total": 0.6,
+   "real": false
+  },
+  {
+   "etapa": "video-audio",
+   "servico": "narração (preço de exemplo; o real vem do narrar.mjs --simular)",
+   "quantidade": 1,
+   "unidade": "narração",
+   "preco_unit": 0.2,
+   "total": 0.2,
+   "real": false
+  }
+ ],
+ "total_estimado": 0.8,
+ "total_real": 0
+}

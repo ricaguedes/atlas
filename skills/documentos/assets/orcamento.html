@@ -1,0 +1,14 @@
+{{> cabecalho}}
+<h1 class="tit">Orçamento</h1>
+{{#titulo}}<p class="sub">{{titulo}}</p>{{/titulo}}
+<dl class="meta">
+  <div><dt>Número</dt><dd>{{numero}} · v{{versao}}</dd></div>
+  <div><dt>Emitido em</dt><dd>{{emissao_br}}</dd></div>
+  {{#validade_br}}<div><dt>Válido até</dt><dd>{{validade_br}}</dd></div>{{/validade_br}}
+  {{#prazo_entrega}}<div><dt>Prazo de entrega</dt><dd>{{prazo_entrega}}</dd></div>{{/prazo_entrega}}
+</dl>
+<div class="partes"><div><div class="rot">Cliente</div><h3>{{cliente.nome}}</h3>
+  <div class="small muted">{{#cliente.documento}}<span class="nowrap">{{cliente.documento}}</span>{{/cliente.documento}}{{#cliente.endereco}} · {{cliente.endereco}}{{/cliente.endereco}}<br>{{#cliente.contato}}A/C {{cliente.contato}}{{/cliente.contato}}{{#cliente.email}} · <span class="nowrap">{{cliente.email}}</span>{{/cliente.email}}{{#cliente.telefone}} · <span class="nowrap">{{cliente.telefone}}</span>{{/cliente.telefone}}</div></div></div>
+{{> itens}}
+<div class="secao">{{?observacoes}}<h2>Condições</h2><ul>{{#observacoes}}<li>{{.}}</li>{{/observacoes}}</ul>{{/observacoes}}
+{{#aceite}}<div class="assin aceite"><div class="linha">{{cliente.nome}}<span>Aceite do cliente (de acordo)</span></div><div class="linha">Data<span>&nbsp;</span></div></div>{{/aceite}}</div>
