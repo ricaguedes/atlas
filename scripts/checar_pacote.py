@@ -22,7 +22,7 @@ from pathlib import Path
 
 ESPERADAS = ["atlas", "professor", "conteudo", "documentos", "fotos-produto", "estudio", "video", "video-editar", "video-motion", "video-roteiro", "video-audio",
              "video-3d", "video-ia", "video-vfx", "video-revisao", "planejamento-projeto-web",
-             "web-escalar", "design", "migrar", "acervo", "app", "identidade"]
+             "web-escalar", "design", "migrar", "acervo", "app", "identidade", "criar-skill"]
 MAX_DESC, MAX_LINHAS_PRINCIPAL, MAX_LINHAS_SUB = 500, 120, 150
 MAX_REF_LINHAS, MAX_REFS, MAX_ARMADILHAS = 200, 5, 10
 IGNORAR_DIRS = {"__pycache__", "node_modules", ".git", ".venv"}
@@ -371,7 +371,12 @@ def checar_contagem(raiz: Path, nomes: list, repo: bool, rel: Rel):
         p = caminho_publico(raiz, destino, repo)
         if not p.exists():
             continue
-        for n, l in enumerate(ler(p).split("\n"), 1):
+        linhas = ler(p).split("\n")
+        if p.name == "CHANGELOG.md":  # só a versão mais recente; as antigas guardam o número da época
+            ini = next((i for i, x in enumerate(linhas) if x.startswith("## ")), 0)
+            fim = next((i for i, x in enumerate(linhas) if i > ini and x.startswith("## ")), len(linhas))
+            linhas = linhas[:fim]
+        for n, l in enumerate(linhas, 1):
             for m in RE_N_SKILLS.finditer(l):
                 if int(m.group(1)) != len(nomes):
                     rel.erro("%s:%d" % (destino, n), "diz %s skills; skills/ tem %d" % (m.group(1), len(nomes)))

@@ -675,6 +675,9 @@ def cmd_mostrar(a) -> None:
     if t:
         tl = corpo(ler(t["path"]))
         print("\n## Temporada: %s\n%s" % (t["nome"], "\n".join(tl) if tl else "(sem detalhes ainda)"))
+    extras = [l for l in ler(raiz() / "skills.md").splitlines() if l.startswith("- ")]
+    if extras:
+        print("\n## Skills extras do usuário (encaminhe quando o pedido casar)\n" + "\n".join(extras))
     print("\nPrecedência: pedido da tarefa > DESIGN.md/marca/ do projeto > temporada > cliente > eu > padrão das skills.")
 
 

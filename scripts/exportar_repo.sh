@@ -46,5 +46,4 @@ fi
 
 echo
 echo "Repositório limpo em: $DEST ($(find "$DEST" -type f | wc -l | tr -d ' ') arquivos, $(du -sh "$DEST" | cut -f1))"
-echo "Para publicar: cd dist/repo && git init -b main && git config user.name \"<usuario-github>\" && git config user.email \"<id>+<usuario-github>@users.noreply.github.com\" && git add . && git commit && git push"
-echo "Nunca use o nome/e-mail do git global: eles iriam para todos os commits públicos."
+echo "Para atualizar o GitHub: bash scripts/atualizar_repo.sh \"mensagem\" (clona, copia por cima, commita com a identidade da conta) e depois git -C dist/git push."

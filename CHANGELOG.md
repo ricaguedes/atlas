@@ -2,7 +2,8 @@
 
 Uma linha por mudança. A versão sobe em `VERSION` a cada release.
 
-## 1.0.1 - 2026-11-30
+## 1.1.0 - 2026-11-30
+- Nova skill `criar-skill` (23 skills): cria uma skill nova ou adiciona uma existente (GitHub, zip, pasta) com revisão de segurança e validação, instala fora do pacote (atualizar o Atlas não toca) e registra no catálogo do usuário, que o `estudio.py mostrar` lista e o portal `atlas` usa.
 - Skills ~22% mais curtas (543 KB → 423 KB): saíram exemplos óbvios, simulações, explicações que o modelo já sabe e repetições entre arquivos; regras, números, comandos, contratos, armadilhas e avisos mantidos (revisão antes × depois).
 - Corrigido comando da `video-editar` que dependia de variável de shell (quebrava na fase B e no PowerShell).
 - Conta do GitHub renomeada: `ricaguedes/atlas`.

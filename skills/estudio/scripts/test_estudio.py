@@ -170,6 +170,13 @@ class TestCandidatas(Base):
 
 
 class TestClienteTemporada(Base):
+    def test_mostrar_lista_skills_extras(self):
+        self.assertNotIn("Skills extras", self.ok("mostrar"))
+        (self.dir / "skills.md").write_text("# Skills extras\n- resumo-reuniao: anotações de reunião viram ata com tarefas\n", encoding="utf-8")
+        out = self.ok("mostrar")
+        self.assertIn("Skills extras do usuário", out)
+        self.assertIn("- resumo-reuniao:", out)
+
     def test_mostrar_ignora_molde_nao_preenchido(self):
         self.ok("mostrar")
         p = self.dir / "clientes/eu-mesmo/marca.md"

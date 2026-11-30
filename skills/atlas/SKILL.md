@@ -27,6 +27,8 @@ Você encaminha: não faça o trabalho aqui; leia o `SKILL.md` da skill certa e 
 | trocar/migrar algo que já funciona (banco, provedor, framework) | `migrar` |
 | aprender ou entender um assunto, explicar o que foi feito | `professor` |
 | cliente novo, marca do cliente, datas de temporada/campanha, "esquece isso" | `estudio` |
+| criar uma skill nova, adicionar/instalar uma skill, "automatiza isso que eu sempre faço" | `criar-skill` |
+| pedido que casa com uma **skill extra do usuário** (listadas no `mostrar`) | essa skill |
 
 Pedido com várias partes (site + reels + posts): plano curto com a ordem (identidade e design primeiro, se faltarem), mostre e siga uma skill por vez. Skill ausente: diga o que falta e faça o melhor sem ela.
 
