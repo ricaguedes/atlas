@@ -39,6 +39,7 @@ Dependência: ffmpeg e ffprobe no PATH (mac `brew install ffmpeg`, Windows `wing
    - QA no arquivo final (sem `--escala`; não conta como correção; retranscreve e compara com `palavras.json`): tem que dar `aprovado`. QA de outro arquivo, o `entrega.py` recusa.
    - Capa: o segundo do quadro mais forte (gancho ou resultado) com texto principal e produto dentro do recorte 4:5 (contrato). O `entrega.py` grava `saidas/capa_vNN.png` (1080×1920) e `saidas/revisao/capa_vNN_recorte.png` (o que o grid mostra) e avisa detalhe fora do recorte; abra-o: texto cortado = outro `--capa-tempo`.
    - `python3 <skills>/video-revisao/scripts/entrega.py <arquivo final> --capa-tempo <s> --pendente "o que ficou pendente"`
+     Recusa se `plano/ajustes.md` tiver pedido em aberto; gera `<final>.srt` de `audio/palavras.json`; avisa se falta `saidas/publicacao_vNN.md` (conteúdo: skill `video` §6). Depois da aprovação e com OK: `arquivar.py <projeto>`.
      Confere nome, h264, yuv420p, aac, o relatório deste arquivo e a versão sem legenda; recusa se algo falhar e **sempre** com mídia simulada no shotlist ou em `remotion/public/**` (`--forcar` não libera; troque pela real). Escreve `saidas/entrega.md` (arquivo, formato, medidas, revisão, capa, custo real, licenças, pendências).
 7. **Mensagem final**: a da skill `video` (seção Mensagem final), com o `entrega.md` como fonte e a frase de que o áudio foi medido, não ouvido.
 

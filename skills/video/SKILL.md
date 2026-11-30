@@ -24,7 +24,8 @@ Você coordena; cada etapa é de uma sub-skill `video-*` (leia o `SKILL.md` dela
 
 - Todo vídeo tem **uma pasta com o nome do vídeo** e todo o material dentro (gravações, fotos, logo, áudios, roteiro, referências). Pergunte qual é; com o caminho dado, **confirme listando** ("é esta, com 6 vídeos e 3 fotos?"). Sem pasta: crie `~/Videos/<nome-do-video>` (Windows `%USERPROFILE%\Videos\…`) e peça para colocar o material lá; arquivo solto mandado no chat é **copiado** para ela.
 - Essa pasta é o projeto (`references/contratos.md`). Organize sempre, mesmo com poucos arquivos: `python3 <skills>/video-editar/scripts/organizar_midia.py <pasta>` (dry-run → OK → `--aplicar`).
-- **Identifique cada arquivo:** veja ou assista (folha de contato; fala transcrita, `video-editar` fase A) e preencha no `_organizacao/inventario.md` as colunas **o que tem** e **uso no vídeo** (plano ou função: gancho, apoio, fundo, trilha, logo, referência, descartar). Roteiro ou briefing do usuário na pasta: leia agora.
+- **Identifique cada arquivo:** veja ou assista (folha de contato; fala transcrita, `video-editar` fase A) e preencha no `_organizacao/inventario.md` as colunas **o que tem** e **uso no vídeo** (plano ou função: gancho, apoio, fundo, trilha, logo, referência, descartar). Várias tomadas da mesma fala: ★ na melhor (nada se apaga). Roteiro ou briefing do usuário na pasta: leia agora.
+- **Peças aprovadas do cliente** (as que o `mostrar` lista: abertura, encerramento, logo animado, lower third, trilha, CTA): entram como material; copie para `marca/` as que o roteiro usar.
 - Vídeo sem material (tudo gerado): a pasta existe igual; o material virá do `acervo`, da IA ou do código.
 
 ## 2. Entender o pedido e escolher o caminho
@@ -47,7 +48,7 @@ Grave `plano/brief.json` e `projeto.md` e crie logo o projeto Remotion: `python3
 
 ## 4. Roteiro → aprovação
 
-Use a `video-roteiro`. **Usuário trouxe roteiro** (arquivo na pasta ou colado): parta dele e ajuste ao formato. **Não trouxe:** faça junto com ele (proponha, pergunte, refine). Cada plano cita o arquivo do inventário que usa ou a rota que vai gerá-lo. Tema sem vídeo anterior aprovado: gere depois o still do tema (styleframes da `video-motion`). Numa mensagem só: tabela do roteiro, rota de cada plano, cortes propostos (`editar` e `vfx`), still do tema (se gerou) e custo estimado (se houver gasto). **Espere o OK**; ajuste e mostre de novo até aprovar. Registre a aprovação em `projeto.md`.
+Use a `video-roteiro`. **Usuário trouxe roteiro** (arquivo na pasta ou colado): parta dele e ajuste ao formato. **Não trouxe:** faça junto com ele (proponha, pergunte, refine). Cada plano cita o arquivo do inventário que usa ou a rota que vai gerá-lo. **O que falta** (plano sem arquivo nem rota que o gere): `plano/faltas.md` (o quê, quem providencia, até quando), mostrado junto; se o usuário vai gravar, mande os itens que valem de `<skills>/video-editar/references/gravacao.md`. Tema sem vídeo anterior aprovado: gere depois o still do tema (styleframes da `video-motion`). Numa mensagem só: tabela do roteiro, rota de cada plano, cortes propostos (`editar` e `vfx`), still do tema (se gerou) e custo estimado (se houver gasto). **Espere o OK**; ajuste e mostre de novo até aprovar. Registre a aprovação em `projeto.md`.
 
 ## 5. Produção (autônoma)
 
@@ -58,7 +59,11 @@ Siga a ordem do caminho; atualize `etapa` em `projeto.md` ao fim de cada etapa.
 
 ## 6. Revisão e entrega
 
-A `video-revisao` faz QA, correções (até 3 passes), prévia se o usuário quiser acompanhar, render final, capa e `entrega.md`.
+- A `video-revisao` faz QA, correções (até 3 passes), prévia se o usuário quiser acompanhar, render final, capa, `.srt` e `entrega.md`.
+- **Pedido de ajuste** do usuário: uma linha por pedido em `plano/ajustes.md` com o tempo do vídeo (`- [ ] 0:12 — trocar a música (v01)`); ao resolver, `- [x] … resolvido em v02`. A entrega recusa ajuste em aberto e lista o que mudou na versão.
+- **Pacote de publicação** `saidas/publicacao_vNN.md`: título, legenda do post e hashtags (regras da skill `conteudo`), capa e `.srt`; versões por plataforma ou duração só se o brief pedir.
+- Peça nova aprovada (abertura, CTA animado, lower third): `estudio.py cliente peca <cliente> <arquivo> "<uso>"`, para os próximos vídeos.
+- Entregue e aprovado: com OK, libere espaço com `python3 <skills>/video-revisao/scripts/arquivar.py <projeto>` (lista primeiro; `--aplicar` apaga só o que dá para refazer).
 
 ## 7. Aprender com o uso (sempre, na entrega)
 

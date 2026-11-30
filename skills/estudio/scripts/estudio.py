@@ -628,6 +628,20 @@ def cmd_cliente(a) -> None:
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(str(src), str(dest))
         print("Copiei para %s (o original não foi tocado)." % rel(dest))
+    elif a.acao == "peca":
+        src = Path(a.arquivo).expanduser()
+        if not src.is_file():
+            raise Erro("arquivo não encontrado: %s" % a.arquivo)
+        if parece_segredo(a.uso):
+            raise Erro("o uso parece conter segredo; descreva só para que serve a peça")
+        dest = d / "pecas" / src.name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(str(src), str(dest))
+        lista = d / "pecas.md"
+        linhas = [l for l in ler(lista).splitlines() if l.startswith("- ") and not l.startswith("- pecas/%s:" % src.name)]
+        linhas.append("- pecas/%s: %s  (%s)" % (src.name, valor_limpo(a.uso), hoje()))
+        gravar(lista, "# Peças aprovadas do cliente\n" + "\n".join(linhas) + "\n")
+        print("Peça guardada em %s e listada em %s." % (rel(dest), rel(lista)))
 
 
 # ---------- mostrar ----------
@@ -675,6 +689,9 @@ def cmd_mostrar(a) -> None:
     if t:
         tl = corpo(ler(t["path"]))
         print("\n## Temporada: %s\n%s" % (t["nome"], "\n".join(tl) if tl else "(sem detalhes ainda)"))
+    pecas = [l for l in ler(d / "pecas.md").splitlines() if l.startswith("- ")]
+    if pecas:
+        print("\n## Peças aprovadas do cliente (reaproveite; caminhos relativos a %s)\n%s" % (rel(d), "\n".join(pecas)))
     extras = [l for l in ler(raiz() / "skills.md").splitlines() if l.startswith("- ")]
     if extras:
         print("\n## Skills extras do usuário (encaminhe quando o pedido casar)\n" + "\n".join(extras))
@@ -751,7 +768,7 @@ def montar():
         epilog="Dados em ESTUDIO_DIR (padrão ~/.config/estudio). ESTUDIO_HOJE=AAAA-MM-DD força a data.")
     sub = ap.add_subparsers(dest="cmd", required=True, metavar="comando")
     sub.add_parser("mostrar", help="contexto efetivo (eu + marca + preferências + temporada ativa)")
-    c = sub.add_parser("cliente", help="criar | usar | listar | mostrar | marca | anexar")
+    c = sub.add_parser("cliente", help="criar | usar | listar | mostrar | marca | anexar | peca")
     cs = c.add_subparsers(dest="acao", required=True)
     x = cs.add_parser("criar"); x.add_argument("slug"); x.add_argument("--nome"); x.add_argument("--usar", action="store_true")
     cs.add_parser("usar").add_argument("slug")
@@ -762,6 +779,8 @@ def montar():
                                   "Ex.: cliente marca padaria-x cores \"#c0392b, #fff\"" % ", ".join(campos_modelo_marca()))
     x.add_argument("slug"); x.add_argument("campo"); x.add_argument("valor", nargs="+")
     x = cs.add_parser("anexar", help="copia logo/fonte para marca/"); x.add_argument("slug"); x.add_argument("arquivo")
+    pc = cs.add_parser("peca", help="guarda peça aprovada reutilizável (logo animado, abertura, encerramento, lower third, trilha, CTA)")
+    pc.add_argument("slug"); pc.add_argument("arquivo"); pc.add_argument("uso", help='para que serve, ex.: "abertura de 2 s dos reels"')
     t = sub.add_parser("temporada", help="criar | usar | encerrar | listar")
     ts = t.add_subparsers(dest="acao", required=True)
     x = ts.add_parser("criar"); x.add_argument("nome"); x.add_argument("--inicio", required=True); x.add_argument("--fim", required=True)

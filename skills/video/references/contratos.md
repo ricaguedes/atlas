@@ -13,14 +13,15 @@ Fonte única da pasta do projeto e dos arquivos entre skills: todas leem e escre
   brutos/           video/ audio/ imagem/ — original, nunca apagado nem sobrescrito
   acervo/           mídia de banco da skill `acervo` (imagem/ video/ musica/ sfx/ icones/ fontes/ 3d/ texturas/ luts/ lottie/, _fontes.json)
   marca/            logo, fontes
-  plano/            brief.json, roteiro.json, shotlist.json, custo.json, edl.json, cortes-proposta-<nome>.json, referencia.md
+  plano/            brief.json, roteiro.json, shotlist.json, custo.json, edl.json, cortes-proposta-<nome>.json,
+                    faltas.md, ajustes.md (`- [ ] 0:12 — pedido (v01)` → `- [x] … resolvido em v02`), referencia.md
   audio/            narracao.wav | voz_editada.wav, palavras.json, visemas.json, batidas.json,
                     pronuncias.json, trilha.*, sfx/, mix.wav, .cache/
   elenco/           elenco.json, modelos/, referencias/
   gerado/           ia/ (video-ia), vfx/ (video-vfx), blender/
   proxies/          cópias H.264 leves
   remotion/         projeto Remotion (único lugar onde se edita)
-  saidas/           revisao/, styleframes/sf_vNN_*.png, preview_vNN.mp4, AAAA-MM-DD_<projeto>_<formato>_vNN.mp4 (+ _sem-legenda), capa_vNN.png, entrega.md
+  saidas/           revisao/, styleframes/sf_vNN_*.png, preview_vNN.mp4, AAAA-MM-DD_<projeto>_<formato>_vNN.mp4 (+ _sem-legenda), capa_vNN.png, entrega.md, publicacao_vNN.md, <final>.srt
 ```
 
 - A pasta do projeto é **a pasta do vídeo** (nome do vídeo, todo o material dentro), indicada e confirmada pelo usuário; sem ela, `~/Videos/<nome-do-video>` (Windows: `%USERPROFILE%\Videos\<nome-do-video>`). `_organizacao/inventario.md` tem, por arquivo, **o que tem** e **uso no vídeo**.

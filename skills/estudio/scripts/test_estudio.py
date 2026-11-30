@@ -170,6 +170,16 @@ class TestCandidatas(Base):
 
 
 class TestClienteTemporada(Base):
+    def test_peca_do_cliente(self):
+        self.ok("cliente", "criar", "padaria-x", "--usar")
+        arq = self.dir / "abertura.mp4"; arq.write_bytes(b"x")
+        self.ok("cliente", "peca", "padaria-x", str(arq), "abertura de 2 s dos reels")
+        self.ok("cliente", "peca", "padaria-x", str(arq), "abertura de 1,5 s")
+        out = self.ok("mostrar")
+        self.assertIn("Peças aprovadas do cliente", out)
+        self.assertIn("pecas/abertura.mp4: abertura de 1,5 s", out)
+        self.assertEqual(out.count("pecas/abertura.mp4"), 1)
+
     def test_mostrar_lista_skills_extras(self):
         self.assertNotIn("Skills extras", self.ok("mostrar"))
         (self.dir / "skills.md").write_text("# Skills extras\n- resumo-reuniao: anotações de reunião viram ata com tarefas\n", encoding="utf-8")

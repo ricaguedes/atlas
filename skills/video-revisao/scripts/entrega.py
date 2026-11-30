@@ -124,6 +124,44 @@ def custo_linha(raiz):
     return "Custo real: %s %.2f (estimado %.2f): %s" % (c.get("moeda", "USD"), real, est, det), real
 
 
+def ajustes(raiz, versao):
+    """plano/ajustes.md: '- [ ] 0:12 — pedido (v01)' em aberto; '- [x] … resolvido em v02' fechado."""
+    p = os.path.join(raiz, "plano", "ajustes.md")
+    if not os.path.isfile(p):
+        return [], []
+    linhas = [l.strip() for l in open(p, encoding="utf-8") if l.strip().startswith("- [")]
+    abertos = [l[6:] for l in linhas if l.startswith("- [ ]")]
+    feitos = [l[6:] for l in linhas if l.lower().startswith("- [x]") and re.search(r"\bem %s\b" % re.escape(versao), l)]
+    return abertos, feitos
+
+
+def tempo_srt(ms):
+    h, ms = divmod(int(ms), 3600000)
+    m, ms = divmod(ms, 60000)
+    s, ms = divmod(ms, 1000)
+    return "%02d:%02d:%02d,%03d" % (h, m, s, ms)
+
+
+def gerar_srt(raiz, saida, max_chars=42, max_ms=3000):
+    """Legenda .srt a partir de audio/palavras.json (linhas de até 42 caracteres e 3 s)."""
+    p = os.path.join(raiz, "audio", "palavras.json")
+    if not os.path.isfile(p):
+        return False
+    blocos, atual = [], []
+    for fala in json.load(open(p, encoding="utf-8")).get("falas", []):
+        for w in fala.get("palavras", []):
+            t = w["texto"].strip()
+            if atual and (len(" ".join(x["texto"].strip() for x in atual + [w])) > max_chars or w["fim_ms"] - atual[0]["inicio_ms"] > max_ms):
+                blocos.append(atual); atual = []
+            atual.append(w)
+        if atual:
+            blocos.append(atual); atual = []
+    with open(saida, "w", encoding="utf-8") as f:
+        for i, b in enumerate(blocos, 1):
+            f.write("%d\n%s --> %s\n%s\n\n" % (i, tempo_srt(b[0]["inicio_ms"]), tempo_srt(b[-1]["fim_ms"]), " ".join(x["texto"].strip() for x in b)))
+    return bool(blocos)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Confere o render final e escreve saidas/entrega.md.")
     ap.add_argument("video", nargs="?")
@@ -184,6 +222,9 @@ def main():
             erros.append("a versão sem legenda (%s) não bate com a final (codec %s, %.2f s contra %.2f s)" % (base_sl, sl_info["codec_v"], sl_info["duracao"], info["duracao"]))
     elif brief.get("legenda"):
         erros.append("falta a versão sem legenda %s: renderize a composição Video com --props='{\"legenda\":false}'" % base_sl)
+    versao = "v" + m.group(1) if m else ""
+    abertos, feitos = ajustes(raiz, versao)
+    erros += ["ajuste pedido ainda em aberto em plano/ajustes.md: %s" % x for x in abertos]
     if bloqueios or (erros and not a.forcar):
         for e in bloqueios + erros:
             print("ERRO " + e)
@@ -212,6 +253,17 @@ def main():
             os.path.relpath(capa, raiz), CAPA_W, CAPA_H, a.capa_tempo, CAPA_W, GRADE_H, m.group(1) if m else "00"))
     if sl_info:
         L.append("- Sem legenda: `%s`" % os.path.relpath(sl, raiz))
+    srt = os.path.join(os.path.dirname(os.path.abspath(a.video)), base[:-4] + ".srt")
+    if gerar_srt(raiz, srt):
+        L.append("- Legenda .srt: `%s`" % os.path.relpath(srt, raiz))
+    pub = os.path.join(raiz, "saidas", "publicacao_%s.md" % (versao or "v00"))
+    if os.path.isfile(pub):
+        L.append("- Publicação (título, legenda do post, hashtags): `%s`" % os.path.relpath(pub, raiz))
+    else:
+        avisos.append("falta saidas/publicacao_%s.md (título, legenda do post, hashtags, horário): veja a SKILL" % (versao or "v00"))
+    if feitos:
+        L.append("- Mudou nesta versão (de `plano/ajustes.md`):")
+        L += ["  - " + x for x in feitos]
     L.append("- " + custo_linha(raiz)[0])
     lic = licencas_do_projeto(raiz)
     L.append("- Licenças e créditos (de `licencas.md`):" + ("" if lic else " nenhuma fonte externa registrada"))
