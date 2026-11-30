@@ -14,6 +14,8 @@ Base do pacote Atlas. Chamada direta: rode `python3 <skills>/estudio/scripts/est
 3. Skill de terceiros roda código no computador: **leia todos os arquivos** antes de instalar e mostre ao usuário o que ela executa, acessa (rede, arquivos) e pede. Credencial só por variável de ambiente, nunca no chat.
 4. Mesmo padrão das skills do pacote: concisa, sem remendo, `SKILL.md` ≤150 linhas, references ≤5 e ≤200, description ≤500 caracteres em 3ª pessoa com o quê + quando + gatilhos PT/EN, **sem resumir o fluxo**.
 5. Instalada só depois de `validar` sem erro e com o OK do usuário.
+6. **Concisa:** só o que o modelo não sabe sozinho (números, comandos, caminhos, decisões, armadilhas vividas). Sem exemplo óbvio, sem "por quê" longo, sem repetir regra em dois lugares. Meta de skill do usuário: `SKILL.md` ≤80 linhas.
+7. **Sem remendo:** melhorar = reescrever a seção no lugar; regra nova que contradiz a antiga substitui a antiga. Nunca "Nota:", "Atualização:", "Além disso" no fim.
 
 ## Criar do zero
 
@@ -21,7 +23,7 @@ Base do pacote Atlas. Chamada direta: rode `python3 <skills>/estudio/scripts/est
 2. Já existe skill do Atlas que faz isso? Diga e encaminhe; não duplique.
 3. `skill.py novo <nome>` cria o esqueleto (nome em minúsculas e hífens). Preencha o `SKILL.md` do modelo: regras, passos, armadilhas; detalhe pesado em `references/` com "leia quando"; passo mecânico vira script testado em `scripts/` (com `--help`).
 4. Escreva 3 frases que **devem** disparar e 2 parecidas que **não devem**; confira que a description cobre as 3 e exclui as 2. Com a skill `skill-creator` da Anthropic disponível, use-a para medir disparo e comparar com/sem a skill.
-5. `skill.py validar <pasta>` → mostre o resumo ao usuário → com OK, `skill.py instalar <pasta> --quando "<1 frase de quando usar>"`.
+5. Releia como quem corta: tire 30% (exemplos óbvios, frases de transição, o que o modelo já sabe). `skill.py validar <pasta>` (avisa remendo e tamanho) → mostre o resumo ao usuário → com OK, `skill.py instalar <pasta> --quando "<1 frase de quando usar>"`.
 6. Teste de verdade: peça algo como o usuário pediria numa conversa nova, ou simule seguindo só o `SKILL.md`; corrija o que travar.
 
 ## Adicionar uma existente
@@ -35,7 +37,7 @@ Base do pacote Atlas. Chamada direta: rode `python3 <skills>/estudio/scripts/est
 
 ## Melhorar, listar, remover
 
-- Melhorar uma skill do usuário: edite a cópia de origem (não a instalada), `validar`, `instalar` de novo (substitui).
+- Melhorar uma skill do usuário: na cópia de origem (não a instalada), **reescreva a seção** que muda, `validar`, `instalar` de novo (substitui).
 - `skill.py listar`; `skill.py remover <nome>` move para `~/.config/estudio/backup-skills/` e tira do catálogo.
 
 ## Entrega

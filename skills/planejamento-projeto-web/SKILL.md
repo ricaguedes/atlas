@@ -43,6 +43,7 @@ Skill `design` (`<skills>/design/SKILL.md`): reaproveita o do cliente ou cria um
 
 ## 4. Construir
 
+Cada tarefa de código segue a skill `programar` (mapear, fonte única sem remendo, menor código, prova, revisor).
 - Repositório privado, `.gitignore` com `.env*` (exceto `.env.example`) desde o 1º commit; `AGENTS.md` com stack, comandos e regras do design system.
 - Mobile-first, acessível (contraste AA, foco visível, teclado), migrations versionadas e idempotentes, tipos gerados do banco.
 - **Skills oficiais no projeto** (API, sintaxe e versão: a oficial vence; portões e fluxo: esta). Commite o `skills-lock.json` (conferido em 2026-11-30; `npx skills add --help`):

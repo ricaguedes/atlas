@@ -75,6 +75,12 @@ class TestSkill(unittest.TestCase):
         self.assertIn("name: minha-skill", sk.read_text(encoding="utf-8"))
         self.assertEqual(self.rodar("validar", str(sk.parent)).returncode, 0)
 
+    def test_avisa_remendo(self):
+        p = self.skill("com-remendo", BOA.format(n="com-remendo") + "\nNota: além disso, faça Y.\n")
+        r = self.rodar("validar", str(p))
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("parece remendo", r.stdout)
+
     def test_simular_nao_grava(self):
         p = self.skill("so-teste")
         r = self.rodar("instalar", str(p), "--simular")

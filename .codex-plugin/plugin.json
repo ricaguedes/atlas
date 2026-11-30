@@ -1,7 +1,7 @@
 {
   "name": "atlas",
   "version": "1.1.0",
-  "description": "Atlas: 23 skills for Claude Code and Codex. Video production, visual identity and design systems, licensed media, social content, product photos, business documents, websites, mobile and desktop apps, zero-downtime migrations. Skills em pt-BR.",
+  "description": "Atlas: 24 skills for Claude Code and Codex. Video production, visual identity and design systems, licensed media, social content, product photos, business documents, websites, mobile and desktop apps, zero-downtime migrations. Skills em pt-BR.",
   "author": {
     "name": "ricaguedes",
     "url": "https://github.com/ricaguedes"
@@ -21,7 +21,7 @@
   "interface": {
     "displayName": "Atlas",
     "shortDescription": "Video, design, content, web and app skills (pt-BR)",
-    "longDescription": "23 skills in 4 families: base (8), video (9), sites and apps (3), business (3). Preferences per user and per client live outside the skills, so updating never erases them.",
+    "longDescription": "24 skills in 4 families: base (8), video (9), sites and apps (4), business (3). Preferences per user and per client live outside the skills, so updating never erases them.",
     "developerName": "ricaguedes",
     "category": "Productivity",
     "websiteURL": "https://github.com/ricaguedes/atlas"

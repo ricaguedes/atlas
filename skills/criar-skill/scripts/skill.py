@@ -94,6 +94,24 @@ def validar(pasta: Path) -> list:
     return erros
 
 
+REMENDO = re.compile(r"^\s*[-*]?\s*\**(nota|atualiza[cç][aã]o|update|obs\.?|além disso|importante: além|adendo|p\.?s\.?)\b", re.I | re.M)
+
+
+def avisos(pasta: Path) -> list:
+    """Não bloqueiam: cara de remendo e tamanho acima da meta de skill do usuário."""
+    av = []
+    sk = pasta / "SKILL.md"
+    n = len(sk.read_text(encoding="utf-8").splitlines()) if sk.exists() else 0
+    if n > 80:
+        av.append("SKILL.md com %d linhas (meta: ≤80) — corte exemplos óbvios e mova detalhe para references/" % n)
+    for f in [sk] + sorted((pasta / "references").glob("*.md")):
+        if f.exists():
+            for i, l in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                if REMENDO.search(l):
+                    av.append("%s:%d parece remendo (%r) — reescreva a seção no lugar" % (f.relative_to(pasta), i, l.strip()[:40]))
+    return av
+
+
 def revisar(pasta: Path) -> list:
     achados = []
     for f in sorted(pasta.rglob("*")):
@@ -219,7 +237,10 @@ def main():
         sk.write_text(sk.read_text(encoding="utf-8").replace("{{nome}}", a.nome), encoding="utf-8")
         print("criada: %s (preencha o SKILL.md e rode `validar`)" % alvo)
     elif a.cmd == "validar":
-        e = validar(Path(a.pasta).expanduser().resolve())
+        pasta = Path(a.pasta).expanduser().resolve()
+        e, av = validar(pasta), avisos(pasta)
+        if av:
+            print("AVISOS:\n- " + "\n- ".join(av))
         print("ok" if not e else "ERROS:\n- " + "\n- ".join(e)); sys.exit(1 if e else 0)
     elif a.cmd == "revisar":
         r = revisar(Path(a.pasta).expanduser().resolve())

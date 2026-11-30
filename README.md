@@ -1,6 +1,6 @@
 # Atlas
 
-**23 skills for Claude Code and Codex: video production, visual identity and design systems, licensed media, social content, product photos, business documents, websites, mobile and desktop apps, and zero-downtime migrations.**
+**24 skills for Claude Code and Codex: video production, visual identity and design systems, licensed media, social content, product photos, business documents, websites, mobile and desktop apps, and zero-downtime migrations.**
 
 [Leia em português](README.pt-BR.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · MIT
 
@@ -30,7 +30,7 @@ Then open a **new** conversation. Start with the `atlas` skill: for any request 
 |---|---|---|
 | **Base** (8) | `atlas` (portal), `estudio`, `identidade`, `design`, `acervo`, `migrar`, `professor`, `criar-skill` | Routing; clients, brands and seasons; logo, palette and brand guide; design system and tokens from the brand; stock photo/video/music/SFX/3D with the license recorded; migrate what works without stopping it; learn a topic step by step; create or add your own skills, registered in Atlas |
 | **Video** (9) | `video` (entry point), `video-editar`, `video-roteiro`, `video-audio`, `video-motion`, `video-3d`, `video-ia`, `video-vfx`, `video-revisao` | Reels, stories, shorts and ads, from raw footage or from scratch, edited only with Remotion |
-| **Sites and apps** (3) | `planejamento-projeto-web`, `web-escalar`, `app` | Plan and build sites, stores and systems; later move from Supabase/Vercel to your own server without downtime; mobile apps (Expo, app stores, OTA) and desktop apps (Electron) |
+| **Sites and apps** (4) | `planejamento-projeto-web`, `web-escalar`, `app`, `programar` | Plan and build sites, stores and systems; later move from Supabase/Vercel to your own server without downtime; mobile apps (Expo, app stores, OTA) and desktop apps (Electron); every coding task fixed at the source, no patches, smallest diff, with proof |
 | **Business** (3) | `conteudo`, `documentos`, `fotos-produto` | Social posts and carousels; proposals, quotes, contracts and decks; clean, consistent product photos |
 
 ```text

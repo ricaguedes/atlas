@@ -2,7 +2,7 @@ ATLAS - vídeo, design e sites com a ajuda do seu assistente de IA
 ==================================================================
 Versão completa, com exemplos e links: README.pt-BR.md (ou github.com/ricaguedes/atlas)
 
-O QUE VEM (23 skills)
+O QUE VEM (24 skills)
 ---------------------
  Base (8)
  Atlas      A porta de entrada: em qualquer pedido de criar ou melhorar algo para um negócio,
@@ -22,11 +22,13 @@ O QUE VEM (23 skills)
  Vídeo (9)  Reels, stories, shorts, anúncios. Edita seus vídeos e fotos, faz animação gráfica,
             roteiro, narração e trilha, personagens 3D, vídeo e imagem por IA, efeitos visuais
             e a revisão final antes de entregar. (A porta de entrada se chama "video".)
- Sites e apps (3)
+ Sites e apps (4)
  Sites      Planeja lojas, landing pages e sistemas com entrevista, design system, Termos de
             Uso e Política de Privacidade. Depois, leva o sistema do Supabase/Vercel para um
             servidor próprio sem parar (web-escalar).
  App        App de celular (Expo, Google Play, App Store, atualização OTA) e app desktop (Electron).
+ Programar  Toda tarefa de código (bug, feature, tela, banco): mapeia quem usa, corrige na fonte
+            sem remendo, com o menor código, e prova antes de dizer pronto.
  Negócio (3)
  Conteúdo   Posts, legendas de post, carrosséis e calendário para as redes sociais do cliente.
  Documentos Propostas, orçamentos, contratos, recibos e apresentações com a marca do cliente.

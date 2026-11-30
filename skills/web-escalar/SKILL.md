@@ -50,6 +50,8 @@ Versões em 2026-11-30 (confira): Traefik 3.8, Centrifugo 6.10, PostgREST 16, Go
 
 ## Fluxo
 
+Cada tarefa de código segue a skill `programar`; trocar o que já funciona segue a `migrar`.
+
 1. **Contexto:** `docs/PLANO.md`, `AGENTS.md`, infra existente. Pergunte só quem opera, janela proibida e orçamento de horas.
 2. **Diagnóstico:** top 20 do `pg_stat_statements`, conexões, egress, limites, funções e chamadores. "Ficar / meio-termo / migrar" com a recomendada; sem motivo forte, ficar.
 3. **Plano** em `docs/ESCALAR.md`: inventário, alvo, fases com saída e volta, custo mensal e de horas, janela proibida. OK do usuário.

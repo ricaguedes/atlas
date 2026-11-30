@@ -31,6 +31,8 @@ Site + app: monorepo com pacote comum de tipos e cliente de API.
 
 ## 2. Fluxo com portões
 
+Cada tarefa de código segue a skill `programar`.
+
 `plano → design (portão) → projeto → development build → teste interno (portão) → material da loja → envio (portão) → OTA → build novo quando precisar`. Estado em `docs/APP.md` (`Decisão: o quê — por quê — custo se errado`).
 
 1. **Plano** (`metodo.md` §Perguntar): login, pagamento (digital ou físico?), notificação, câmera/arquivos, offline, lojas, conta pessoal ou empresa. Em `docs/APP.md`: telas, permissões com o texto de cada uma, dados coletados (Data safety, App Privacy), riscos de recusa (`references/lojas.md` §Recusas comuns). OK do usuário.

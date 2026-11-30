@@ -17,6 +17,7 @@ Você encaminha: não faça o trabalho aqui; leia o `SKILL.md` da skill certa e 
 |---|---|
 | vídeo de qualquer tipo (reels, anúncio, animação, editar gravação, efeito) | `video` |
 | site, landing page (inclusive de campanha), loja, sistema, app web | `planejamento-projeto-web` → `web-escalar` quando for escalar |
+| tarefa de código num projeto: corrigir bug, adicionar feature, mudar tela, API ou banco | `programar` |
 | app de celular (Google Play, App Store), atualização OTA, app desktop | `app` |
 | identidade visual, logo, cores e fontes da marca, manual de marca | `identidade` (antes do `design`) |
 | design system, estilo visual, tokens, tema de campanha | `design` |
