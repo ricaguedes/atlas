@@ -1,0 +1,29 @@
+# Termos de risco legal na copy (pt-BR). Formato: termo | seção de references/legal-br.md | o que conferir.
+# Casa sem diferenciar maiúscula nem acento; "*" no fim = qualquer final. Liberar após conferir: --liberar "termo".
+sorteio* | 4 | autorização prévia (Lei 5.768/1971) ou concurso só cultural
+sorteamos | 4 | autorização prévia (Lei 5.768/1971)
+sortear | 4 | autorização prévia (Lei 5.768/1971)
+concorra | 4 | autorização prévia (Lei 5.768/1971)
+concorrer | 4 | autorização prévia (Lei 5.768/1971)
+vale-brinde | 4 | autorização prévia (Lei 5.768/1971)
+sem juros | 2 | preço à vista igual ao parcelado? senão é enganosa
+juros zero | 2 | preço à vista igual ao parcelado? senão é enganosa
+taxa zero | 2 | custo efetivo total informado
+sem consulta | 2 | proibido dizer crédito sem consulta ao SPC/Serasa
+nome sujo | 9 | atributo pessoal (Meta) e assédio ao endividado
+cura | 7 | promessa terapêutica proibida
+curar | 7 | promessa terapêutica proibida
+garantido | 1 | prova ou garantia escrita; saúde: proibido
+garantida | 1 | prova ou garantia escrita; saúde: proibido
+100% eficaz | 7 | alegação absoluta sem prova
+sem efeitos colaterais | 7 | alegação de saúde proibida
+emagreca | 7 | promessa de saúde; Meta reprova
+emagrecer | 7 | promessa de saúde; Meta reprova
+antes e depois | 7 | regras do conselho profissional; Meta reprova em corpo
+renda extra | 9 | promessa de renda
+ganhe r$ | 9 | promessa de renda
+o melhor | 3 | superlativo exige comprovação (e Google exige fonte visível)
+numero 1 | 3 | superlativo exige comprovação
+nº 1 | 3 | superlativo exige comprovação
+ultimas unidades | 1 | só se for verdade (enganosa por escassez falsa)
+so hoje | 1 | só se a data for real

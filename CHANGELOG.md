@@ -2,6 +2,9 @@
 
 Uma linha por mudança. A versão sobe em `VERSION` a cada release.
 
+## 1.3.0 - 2026-11-30
+- 28 skills. Nova família **Criação**, construída sobre estudos profundos com fontes: `criatividade` (ideias e 3 conceitos — seguro, meio, ousado — com técnicas que tiram a IA do óbvio e avaliação com originalidade obrigatória), `copy` (textos que vendem com pesquisa da voz do cliente, Schwartz e prova para cada promessa; dona da lista de "cara de IA" e das regras legais de publicidade no Brasil, conferidas na fonte), `roteiro-viral` (ganchos em 3 camadas, 12 formatos de rede com tempos, métricas e iteração) e `roteiro` (YouTube, VSL, institucional, aula, podcast, depoimento; escrever para o ouvido em pt-BR, 2 colunas e Fountain). A `video-roteiro` passa a pedir o texto a elas.
+
 ## 1.2.0 - 2026-11-30
 - 24 skills. Todo vídeo começa organizando e planejando: pasta com o nome do vídeo e todo o material (confirmada com o usuário), cada arquivo organizado e identificado no inventário com **o que tem** e **uso no vídeo**, roteiro do usuário aproveitado ou feito junto com ele, aprovação — só então a produção.
 - Organização de produtora: lista do que falta (`plano/faltas.md`) e guia de gravação; ★ na melhor tomada; peças aprovadas do cliente reaproveitadas (`estudio.py cliente peca`); registro de ajustes por minutagem (`plano/ajustes.md`, a entrega recusa ajuste em aberto e lista o que mudou); pacote de publicação e `.srt` automático; `arquivar.py` libera espaço só com o que dá para refazer.

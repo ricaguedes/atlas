@@ -1,0 +1,42 @@
+# Lista de "cara de IA" em texto pt-BR. Fonte única do pacote (outras skills apontam para cá).
+# Formato: termo | troca sugerida. Casa sem diferenciar maiúscula nem acento, palavra inteira.
+# "*" no fim = qualquer final (descubra, descubram). Preferência copy.palavras_evitar do cliente soma a esta lista.
+descubr* | diga o que a pessoa vai ver ou ganhar
+desbloque* | diga o que passa a ser possível
+eleve | diga o ganho concreto
+elevar | diga o ganho concreto
+potencializ* | diga quanto ou como melhora
+alavanc* | diga o resultado
+mergulh* | corte; comece pelo fato
+embarqu* | corte; comece pelo fato
+navegue | corte; comece pelo fato
+revolucionári* | diga o que muda, com prova
+inovador* | diga o que é novo de verdade
+incrível | mostre o detalhe que impressiona
+incríveis | mostre o detalhe que impressiona
+solução completa | liste o que vem incluído
+experiência única | descreva a experiência
+excelência | troque por um fato (prazo, número, processo)
+jornada | corte ou diga a etapa real
+sua melhor versão | diga o resultado concreto
+venha conferir | CTA com verbo + resultado
+não perca | dê o motivo real (data, estoque verdadeiro)
+no mundo de hoje | comece pela situação do leitor
+em um mundo cada vez mais | comece pela situação do leitor
+mais do que nunca | corte
+você já se perguntou | comece pela resposta
+pronto para | comece pelo benefício
+e o melhor? | corte; ponha o melhor primeiro
+não é apenas | diga direto o que é
+não é só | diga direto o que é
+a verdade é que | corte
+vale ressaltar | corte
+é importante lembrar | corte
+sem dúvida | corte ou prove
+transforme sua | diga transformar em quê
+transformar sua | diga transformar em quê
+de forma eficiente | diga quanto tempo ou dinheiro economiza
+cuidadosamente selecionad* | diga o critério da escolha
+feito com carinho | mostre o processo ou o detalhe
+padrão de qualidade | prove: prazo, material, número
+eleve o nível | diga o ganho concreto

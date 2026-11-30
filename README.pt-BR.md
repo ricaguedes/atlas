@@ -1,6 +1,6 @@
 # Atlas
 
-**24 skills para Claude Code e Codex: vídeo, identidade visual e design system, mídia com licença, conteúdo para redes, fotos de produto, documentos comerciais, sites, apps de celular e desktop, e migração sem parar.**
+**28 skills para Claude Code e Codex: vídeo, identidade visual e design system, mídia com licença, conteúdo para redes, fotos de produto, documentos comerciais, sites, apps de celular e desktop, e migração sem parar.**
 
 [Read in English](README.md) · [Changelog](CHANGELOG.md) · [Contribuir](CONTRIBUTING.md) · MIT
 
@@ -32,6 +32,7 @@ Depois abra uma conversa **nova**. Comece pela skill `atlas`: em qualquer pedido
 | **Vídeo** (9) | `video` (porta de entrada), `video-editar`, `video-roteiro`, `video-audio`, `video-motion`, `video-3d`, `video-ia`, `video-vfx`, `video-revisao` | Reels, stories, shorts e anúncios, a partir de material gravado ou do zero, editados só com Remotion |
 | **Sites e apps** (4) | `planejamento-projeto-web`, `web-escalar`, `app`, `programar` | Planejar e construir sites, lojas e sistemas; depois sair do Supabase/Vercel para servidor próprio sem parar; app de celular (Expo, lojas, OTA) e desktop (Electron); toda tarefa de código resolvida na fonte, sem remendo, com o menor diff e prova |
 | **Negócio** (3) | `conteudo`, `documentos`, `fotos-produto` | Posts e carrosséis para redes; propostas, orçamentos, contratos e apresentações; fotos de produto limpas e padronizadas |
+| **Criação** (4) | `criatividade`, `copy`, `roteiro-viral`, `roteiro` | Ideias e conceitos de campanha fora do óbvio; textos que vendem (anúncio, página de vendas, e-mail) dentro da lei brasileira; roteiros virais de vídeo curto com ganchos e métricas; roteiros longos e falados (YouTube, VSL, institucional, aula, podcast) escritos para o ouvido |
 
 ```text
 pedido ──> atlas (portal) ──> estudio (qual cliente? marca, temporada, preferências)

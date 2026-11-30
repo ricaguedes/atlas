@@ -1,0 +1,7 @@
+# Análise morfológica: dimensão: opções separadas por |
+formato: carrossel | reels | stories com enquete | cartaz na vitrine | ação no balcão | mensagem no WhatsApp | parceria com vizinho
+personagem: o dono | um funcionário | um cliente antigo | uma criança | o produto | a vizinhança | ninguém (só objetos)
+cenário: a cozinha | o balcão | a calçada | a casa do cliente | a feira | o carro | a madrugada
+oferta: brinde | encomenda antecipada | edição limitada | serviço extra | doação | desafio | nenhuma
+tom: humor seco | emoção contida | nostalgia | orgulho local | ironia leve | mistério | didático
+canal: Instagram | WhatsApp | loja física | jornal do bairro | grupo da escola | rádio local | TikTok

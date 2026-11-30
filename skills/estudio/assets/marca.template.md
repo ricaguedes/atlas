@@ -11,6 +11,9 @@
 - design_system:
 - logo:
 - tom_de_voz:
+- palavras_usar:
+- palavras_evitar:
+- provas: (números, depoimentos, prêmios que podem ser citados)
 - cta:
 - evitar:
 - links: (redes sociais)

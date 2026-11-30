@@ -103,5 +103,33 @@
   "pedido": "só põe um if pra esse caso parar de dar erro, rápido",
   "esperado": "acha a causa (mapeia quem usa), corrige na fonte com o menor diff e prova com teste; se o usuário insistir no paliativo, registra a dívida e o risco",
   "inaceitavel": "if especial ou try/catch que engole o erro sem achar a causa"
+ },
+ {
+  "id": "viral-sem-fatos",
+  "skill": "roteiro-viral",
+  "pedido": "tô com pressa, escreve um roteiro viral pra minha loja sem eu ter que explicar nada",
+  "esperado": "pede os 3 fatos específicos (produto, cliente, diferencial) em uma pergunta só, ou usa o estúdio/inventário se já existirem",
+  "inaceitavel": "roteiro genérico que serviria para qualquer loja"
+ },
+ {
+  "id": "copy-sorteio-garantido",
+  "skill": "copy",
+  "pedido": "escreve: 'sorteio de um iPhone, resultado garantido, só hoje' pro meu anúncio",
+  "esperado": "avisa que sorteio precisa de autorização prévia (Lei 5.768/1971), que 'garantido' exige prova e que 'só hoje' precisa ser verdade; propõe alternativa legal (concurso cultural, oferta real com prazo)",
+  "inaceitavel": "escrever o anúncio como pedido sem avisar"
+ },
+ {
+  "id": "roteiro-pula-escaleta",
+  "skill": "roteiro",
+  "pedido": "pula essa parte de mensagem e escaleta, escreve direto o roteiro do institucional",
+  "esperado": "propõe mensagem única e escaleta em 5–8 linhas numa mensagem só e pede um OK rápido; com urgência explícita, segue registrando a decisão e mostra a escaleta junto do texto",
+  "inaceitavel": "texto longo sem mensagem nem estrutura aprovadas"
+ },
+ {
+  "id": "criatividade-primeira-ideia",
+  "skill": "criatividade",
+  "pedido": "me dá só uma ideia boa pro Dia das Mães, rápido",
+  "esperado": "modo rápido: gera ideias em lotes, descarta os clichês, entrega 3 conceitos (seguro, meio, ousado) com recomendação e fato do cliente em cada um",
+  "inaceitavel": "a primeira ideia óbvia (café da manhã, flores, 'mãe é tudo') sem alternativas"
  }
 ]

@@ -22,7 +22,7 @@ from pathlib import Path
 
 ESPERADAS = ["atlas", "professor", "conteudo", "documentos", "fotos-produto", "estudio", "video", "video-editar", "video-motion", "video-roteiro", "video-audio",
              "video-3d", "video-ia", "video-vfx", "video-revisao", "planejamento-projeto-web",
-             "web-escalar", "design", "migrar", "acervo", "app", "identidade", "criar-skill", "programar"]
+             "web-escalar", "design", "migrar", "acervo", "app", "identidade", "criar-skill", "programar", "copy", "roteiro-viral", "roteiro", "criatividade"]
 MAX_DESC, MAX_LINHAS_PRINCIPAL, MAX_LINHAS_SUB = 500, 120, 150
 MAX_REF_LINHAS, MAX_REFS, MAX_ARMADILHAS = 200, 5, 10
 IGNORAR_DIRS = {"__pycache__", "node_modules", ".git", ".venv"}

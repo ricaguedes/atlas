@@ -21,7 +21,11 @@ Você encaminha: não faça o trabalho aqui; leia o `SKILL.md` da skill certa e 
 | app de celular (Google Play, App Store), atualização OTA, app desktop | `app` |
 | identidade visual, logo, cores e fontes da marca, manual de marca | `identidade` (antes do `design`) |
 | design system, estilo visual, tokens, tema de campanha | `design` |
-| posts, carrossel, legenda de post, calendário, ideias de conteúdo | `conteudo` |
+| posts, carrossel, legenda de post, calendário de conteúdo | `conteudo` |
+| texto que vende: anúncio, página de vendas, e-mail, headline, oferta, descrição de produto | `copy` |
+| roteiro de vídeo curto viral (Reels, TikTok, Shorts), ganchos | `roteiro-viral` |
+| roteiro longo ou falado: YouTube, VSL, institucional, aula, podcast, depoimento, pitch | `roteiro` |
+| ideias, conceito de campanha, "não sei o que postar/fazer", fugir do óbvio | `criatividade` |
 | foto de produto, tirar o fundo da foto, mockup, catálogo | `fotos-produto` |
 | proposta, orçamento, contrato simples, apresentação/slides | `documentos` |
 | imagem, música, efeito sonoro, ícone, fonte de banco | `acervo` |

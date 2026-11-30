@@ -20,7 +20,7 @@ Entrada: `plano/brief.json` e, em `editar` e `vfx`, a fase A da `video-editar` (
 ## Fluxo
 
 1. **Brief**: `python3 <skills>/video-roteiro/scripts/validar_plano.py --so brief`; corrija antes de seguir. Leia o estúdio (marca, tom, CTA) se ainda não leu.
-2. **Ponto de partida**: roteiro do usuário (arquivo na pasta ou colado) → parta dele e ajuste ao formato; sem roteiro → construa **junto** com ele (proponha a estrutura, pergunte, refine). Leia `_organizacao/inventario.md`: o material e o **uso no vídeo** de cada arquivo guiam os planos.
+2. **Ponto de partida**: o texto vem da skill certa quando o usuário não trouxe roteiro: vídeo curto de rede → `roteiro-viral`; longo, institucional, VSL, aula, depoimento → `roteiro`; anúncio → ângulo e oferta da `copy`; ideia ou conceito em aberto → `criatividade`. Aqui você converte em roteiro.json/shotlist sem perder gancho, re-ganchos e payoff. Roteiro do usuário (arquivo na pasta ou colado) → parta dele e ajuste ao formato; sem roteiro → construa **junto** com ele (proponha a estrutura, pergunte, refine). Leia `_organizacao/inventario.md`: o material e o **uso no vídeo** de cada arquivo guiam os planos.
 3. **Estrutura**: arquétipo de `references/arquetipos.md` pelo `caminho` e pelo `objetivo` (beats e proporção de tempo).
 4. **Roteiro** (`roteiro.json`): `logline` de uma frase, `personagens` (vazio se só narrador), uma `fala` por frase, cada uma com `emocao`. `falas: []`: regra no contrato.
 5. **Shotlist** (`shotlist.json`): um plano por ideia; `fps`, `largura`, `altura` do brief. Em cada plano: `falas`, `duracao_s_estimada`, `cenario`, `camera`, `texto_tela`, `transicao_saida`, `sfx`.
