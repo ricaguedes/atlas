@@ -27,6 +27,9 @@ from typing import Dict, List, Optional
 
 import _sfx as S
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "video" / "scripts"))
+import tempo as TL  # noqa: E402  linha do tempo única (video/scripts/tempo.py)
+
 PESO = {"leve": 1, "media": 2, "forte": 3}
 ALT = {"whoosh": "whip", "whip": "whoosh", "pop": "click", "click": "pop"}      # mesmo papel, outro arquivo
 RISER_S = 2.0
@@ -64,11 +67,7 @@ def emendas_edl(shot: dict, edl: Optional[dict]) -> List[float]:
     p = next((x for x in shot["planos"] if x.get("midia") == "plano/edl.json" and x.get("inicio_frame") is not None), None)
     if not (p and edl):
         return []
-    cum, out = 0.0, []
-    for tr in edl["trechos"][:-1]:
-        cum += tr["fim_ms"] - tr["inicio_ms"]
-        out.append((p["inicio_frame"] + math.floor(cum * fps / 1000 + 0.5)) * 1000.0 / fps)  # Math.round do edl.ts (round() do Python vai ao par)
-    return out
+    return [(p["inicio_frame"] + t["fim"]) * 1000.0 / fps for t in TL.trechos_em_frames(dict(edl, fps=fps))[:-1]]
 
 
 def candidatos(d: dict, aplicado: Dict[str, List[str]], notas: List[str]) -> List[dict]:

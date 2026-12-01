@@ -15,6 +15,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _cortes as C  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "video", "scripts"))
+import tempo  # noqa: E402  linha do tempo única (video/scripts/tempo.py)
 
 
 def meio_para_cima(x):
@@ -23,13 +25,8 @@ def meio_para_cima(x):
 
 def timeline(edl):
     """(trecho, posição na timeline em ms, início da fonte em ms) de cada trecho, pela conta de frames do edl.ts."""
-    fps, acum, pos, out = edl["fps"], 0, 0, []
-    for t in edl["trechos"]:
-        acum += t["fim_ms"] - t["inicio_ms"]
-        fim = max(pos + 1, meio_para_cima(acum * fps / 1000.0))
-        out.append((t, pos * 1000.0 / fps, meio_para_cima(t["inicio_ms"] * fps / 1000.0) * 1000.0 / fps))
-        pos = fim
-    return out
+    fps = edl["fps"]
+    return [(t, tf["inicio"] * 1000.0 / fps, tf["fonte_inicio"] * 1000.0 / fps) for t, tf in zip(edl["trechos"], tempo.trechos_em_frames(edl))]
 
 
 def main():

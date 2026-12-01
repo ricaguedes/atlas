@@ -53,13 +53,16 @@ def itens():
     py = "%d.%d" % sys.version_info[:2]
     audio = SKILLS / "video-audio" / "scripts"
     c = chrome()
+    livre = shutil.disk_usage(Path.home()).free / 1e9
     return [
         ("python", True, "scripts do pacote", py, sys.version_info >= (3, 9),
          {"mac": "brew install python", "windows": "winget install Python.Python.3.12", "linux": "sudo apt install python3"}),
         ("ffmpeg", True, "analisar, extrair e mixar áudio e vídeo", versao(["ffmpeg", "-version"]), bool(shutil.which("ffmpeg") and shutil.which("ffprobe")),
          {"mac": "brew install ffmpeg", "windows": "winget install Gyan.FFmpeg", "linux": "sudo apt install ffmpeg"}),
-        ("node", True, "Remotion (montar e renderizar) e transcrição", nv, nok,
+        ("node", True, "HyperFrames (montar e renderizar), Remotion (3D) e transcrição", nv, nok,
          {"mac": "brew install node", "windows": "winget install OpenJS.NodeJS.LTS", "linux": "instale o Node LTS (nodejs.org)"}),
+        ("disco", True, "espaço livre para renderizar (o HyperFrames recusa com menos de 1 GB)", "%.1f GB livres" % livre, livre >= 2,
+         {s: "libere espaço: caches de build, node_modules antigos (arquivar.py libera o que dá para refazer)" for s in ("mac", "windows", "linux")}),
         ("chrome", True, "render de imagens, capas e stills", c, bool(c),
          {"mac": "brew install --cask google-chrome", "windows": "winget install Google.Chrome", "linux": "sudo apt install chromium"}),
         ("whisper", True, "transcrição local e grátis, palavra a palavra (~1,6 GB)", ", ".join(m.name for m in modelos) or None, bool(modelos),

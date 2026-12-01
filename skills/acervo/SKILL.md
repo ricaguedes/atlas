@@ -47,7 +47,7 @@ Música original sob medida (paga, centavos por faixa, Lyria): `video-audio` (`m
 
 - **SFX canônicos** (lista em `contratos.md`): `--como <nome>` gera wav 48 kHz, sem silêncio no começo, pico −3 dBFS, e o mixer da `video-audio` usa no lugar do sintético. Fora dos nomes canônicos não entra em `planos[].sfx`. Outro `baixar` com o mesmo `--como` substitui.
 - **Personagem 3D: único caminho de banco** (a `video-3d` só tem o catálogo de teste). `baixar 3d sketchfab:<uid> --elenco --como ana` grava em `elenco/modelos/ana/` e em `licencas.md`; depois `node <skills>/video-3d/scripts/elenco.mjs registrar <arquivo principal impresso> --id ana --projeto <pasta>` preenche o `elenco.json` (sem `--licenca`: a linha já existe).
-- 3D, textura e HDRI: prefira Poly Haven e ambientCG (CC0). Fonte no Remotion: `@remotion/google-fonts`; baixar é para site, Electron e peça offline.
+- 3D, textura e HDRI: prefira Poly Haven e ambientCG (CC0). Fonte no vídeo: Google Fonts pelo próprio motor (HyperFrames baixa; Remotion: `@remotion/google-fonts`); baixar é para site, Electron e peça offline.
 
 ## Como escolher bem
 

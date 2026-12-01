@@ -1,13 +1,18 @@
 ---
 name: video-motion
-description: 'Motion design e montagem num projeto Remotion: planeja o mapa de animação sobre a fala (onde entra cada animação, conceito, gatilho, câmera), monta a composição final `Video` (planos, transições, legenda, mix.wav) e aplica texto cinético, câmera virtual, whip, glow, grão, LUT e cartela de CTA. Use na montagem ou para "mapa de animação", "onde entra animação", "dar acabamento", "deixar profissional", "motion graphics". Also: animation plan, kinetic typography, transitions, Remotion effects.'
+description: 'Motion design e montagem do vídeo (HyperFrames principal, Remotion secundário): planeja o mapa de animação sobre a fala (onde entra cada animação, conceito, gatilho, câmera), monta o vídeo final (planos, transições, legenda, mix.wav) e aplica texto cinético, câmera virtual, whip e cartela de CTA. Use na montagem ou para "mapa de animação", "onde entra animação", "dar acabamento", "motion graphics". Also: animation plan, kinetic typography, HyperFrames, Remotion.'
 ---
 
 # Vídeo — motion e montagem
 
 Etapa do pacote `video`. Pedido de vídeo completo? Siga a skill `video`. `<skills>` = pasta-mãe da pasta desta skill; `estudio.py` = `python3 <skills>/estudio/scripts/estudio.py`. Chamada direta: `estudio.py mostrar`, se ainda não rodou nesta conversa.
 
-Pastas, JSON, rotas, transição, zona segura, `mix.wav`: `<skills>/video/references/contratos.md`. O `criar_projeto.py` copia `assets/`: `tema.ts`, `Video.tsx` e `Root.tsx` para `src/`, o resto para `src/motion/`.
+Pastas, JSON, rotas, transição, zona segura, `mix.wav`: `<skills>/video/references/contratos.md`.
+
+## Motor
+
+- **HyperFrames (principal, Apache-2.0):** HTML + GSAP gerados dos JSON do plano. `python3 <skills>/video-motion/scripts/montar_hf.py <projeto>` roda o `tempo.py` (linha do tempo única), escreve `hf/index.html` (planos, câmera, mapa, legenda, cartela, transições, tema da marca), passa o lint e a **prova de montagem** (abre a página e recusa se faltar camada ou houver erro de JS: sem isso o HF renderiza sem as animações e sem avisar). `--render previa [--escala 0.5]`, `--render final [--sem-legenda]`, `--render stills --quadros 30,90 [--pasta styleframes]`; ffprobe no fim. Componentes em `assets/hf/` (`mapa.js`: `Enfase`, `Card`, `TelaCheia`); item com componente próprio: `hf/mapa/<Componente>.js` que define `window.<Componente> = (tl, item) => {…}`. Versão fixa no `projeto.md` (`motor: hyperframes@…`); em dúvida de sintaxe, a skill oficial `hyperframes` vence. Tempos sempre do `timeline.json`, animação só em `tl` (timeline pausada; nada de relógio, `Math.random` ou CSS transition); estado inicial no HTML, não `tl.set` no instante 0.
+- **Remotion (secundário):** 3D com personagens (`codigo`), `vfx` e projeto criado com `--motor remotion`; o `montar_hf.py` recusa esses planos e aponta para cá. O resto desta skill (componentes `.tsx`, `Video.tsx`) é o motor Remotion; as regras numéricas, o mapa e as receitas valem nos dois.
 
 ## Regras numéricas (30 fps; valem sempre)
 
@@ -19,10 +24,10 @@ Pastas, JSON, rotas, transição, zona segura, `mix.wav`: `<skills>/video/refere
 - **Cara de gerado** (cada um = corrigir): loop de respiração ou pulso no lugar de movimento (plano longo ganha revelação nova na palavra da fala); título que segue deslizando depois de pousar; toda cena entrando igual; câmera que para e recomeça; flash de quadro inteiro sobre o apresentador; card genérico onde dava para mostrar a coisa de verdade; brilho ou partícula decorativos; o mesmo som em todo corte.
 - **Medidas da marca:** tamanhos, grade de 8 px e zona segura de `tema.ts` (`TEMA.tipo`, `g()`, `zonaSegura`). Legenda e CTA terminam em y 1400 no 9:16 (`useZona().yTexto`), a base mais baixa permitida. Gancho, texto na tela e leitura: `video-roteiro`. Batidas: `video-audio` (`audio/batidas.json`).
 - **Som:** nenhum componente toca áudio; só a `Video` toca `audio/mix.wav`; vídeo e clipe entram `muted`.
-- **API atual:** a skill oficial `remotion-best-practices` (no projeto) vence em conflito. `<Video>`/`<Audio>` de `@remotion/media`, `objectFit` por prop, `volume` número ou `interpolate` inline (nunca callback), imagem com `<CanvasImage>`.
-- Animação só por `useCurrentFrame()`. Proibido CSS transition/animation, `Math.random()` (use `random(seed)`) e `useFrame` do R3F.
+- **API do Remotion (secundário):** a skill oficial `remotion-best-practices` (no projeto) vence em conflito. `<Video>`/`<Audio>` de `@remotion/media`, `objectFit` por prop, `volume` número ou `interpolate` inline (nunca callback), imagem com `<CanvasImage>`.
+- Remotion: animação só por `useCurrentFrame()`. Proibido CSS transition/animation, `Math.random()` (use `random(seed)`) e `useFrame` do R3F.
 
-## Montagem: a composição `Video` (`src/Video.tsx`)
+## Montagem no Remotion: a composição `Video` (`src/Video.tsx`)
 
 Lê em `calculateMetadata` o shotlist e só o que ele usa (palavras, batidas, `edl` se há `material`, elenco e visemas se há `codigo`) e a LUT da marca; define duração, tamanho e fps. Prop `legenda: boolean` (padrão `true`; `--props='{"legenda":false}'` = sem legenda queimada).
 
@@ -56,15 +61,15 @@ No máximo 2 famílias de transição por vídeo; corte seco na batida é o padr
 
 ## Processo
 
-1. **Tokens.** `python3 <skills>/design/scripts/tokens.py <tokens.json> --tema-ts src/tema.ts` (sem design system aprovado, a skill `design` o gera). À mão, só `nome` (marca sem logo), `tipo`, `legenda` e `look`. Nunca hex solto nos componentes.
-2. **Styleframes** (caminho `motion`; opcional nos outros; pode ir com a aprovação do roteiro): `node <skills>/video-motion/scripts/styleframes.mjs` (em `remotion/`) grava 3 stills (gancho, meio, CTA) num render só em `saidas/styleframes/sf_vNN_*.png` (nunca sobrescreve). Confira cor, fonte, logo, contraste e zona segura; ajuste o `tema.ts` antes de animar.
+1. **Tokens.** HyperFrames: o `montar_hf.py` lê os tokens da marca sozinho (projeto, `marca/` ou cliente do estúdio; avisa se cair no padrão). Remotion: `python3 <skills>/design/scripts/tokens.py <tokens.json> --tema-ts src/tema.ts`. Sem design system aprovado, a skill `design` o gera. À mão, só `nome` (marca sem logo), `tipo`, `legenda` e `look`. Nunca hex solto nos componentes.
+2. **Styleframes** (caminho `motion`; opcional nos outros; pode ir com a aprovação do roteiro): `montar_hf.py <projeto> --render stills --quadros <gancho>,<meio>,<cta> --pasta styleframes` (Remotion: `node <skills>/video-motion/scripts/styleframes.mjs` em `remotion/`) grava `saidas/styleframes/sf_vNN_*.png` (nunca sobrescreve). Confira cor, fonte, logo, contraste e zona segura; ajuste o `tema.ts` antes de animar.
 3. **Mapa** (todo vídeo com fala, gravada ou narrada; antes de animar): siga `references/mapa.md`. Leia a fala no tempo final (`python3 <skills>/video-motion/scripts/mapa.py falas <projeto>`), defina gancho, fechamento e densidade, proponha os itens `mo01…` (onde entra e onde não, formato, conceito nascido da fala, gatilho com ms, duração, borda no corte, câmera em palavras; storyboard no gancho), faça as 3 perguntas, `mapa.py validar <projeto>` e mostre uma linha por item. Grave `plano/mapa.json` e espere aprovar, ajustar ou riscar por número.
-4. **Construir os itens aprovados** (`references/mapa.md` §11): componente próprio em `src/motion/mapa.tsx` para o conceito que o genérico não conta; stills na entrada, no gatilho e na saída de cada um; `status: feito`.
-5. **Montar.** Com `plano/shotlist.json` cronometrado e `audio/mix.wav`, a `Video` monta tudo; `planos.tsx` só para o que o padrão não cobre.
-6. **Acabamento.** Uma grade só (`Graded` ou `Finishing`); imagem reagindo ao som: `references/transicoes-e-camera.md` §Ritmo e som.
-7. **Ver.** `npx tsc --noEmit`; 1 still por frame-chave: hook, `inicio_frame` e meio de cada transição, uma palavra da legenda no instante do `palavras.json`, CTA e último quadro (igual ao primeiro); `mapa.py validar <projeto> --final`. Corrija texto cortado ou fora da zona segura; depois prévia `--scale=0.5` e `ffprobe`.
+4. **Construir os itens aprovados** (`references/mapa.md` §11): componente próprio (`hf/mapa/<Componente>.js`; Remotion: `src/motion/mapa.tsx`) para o conceito que o genérico não conta; stills na entrada, no gatilho e na saída de cada um; `status: feito`.
+5. **Montar.** Com `plano/shotlist.json` cronometrado e `audio/mix.wav`: `montar_hf.py <projeto>` (Remotion: a `Video` monta tudo; `planos.tsx` só para o que o padrão não cobre).
+6. **Acabamento** (Remotion; no HyperFrames, grão e LUT ainda não entram). Uma grade só (`Graded` ou `Finishing`); imagem reagindo ao som: `references/transicoes-e-camera.md` §Ritmo e som.
+7. **Ver.** `montar_hf.py <projeto>` sem erro (Remotion: `npx tsc --noEmit`); 1 still por frame-chave (`--render stills`): hook, `inicio_frame` e meio de cada transição, uma palavra da legenda no instante do `palavras.json`, CTA e último quadro (igual ao primeiro); `mapa.py validar <projeto> --final`. Corrija texto cortado ou fora da zona segura; depois `--render previa --escala 0.5` (o script confere o `ffprobe`).
 
-## Componentes (`assets/`, testados no Remotion 4.0.548, todos os `@remotion/*` na mesma versão)
+## Componentes do Remotion (`assets/*.tsx`, testados no 4.0.548, todos os `@remotion/*` na mesma versão)
 
 - `Video.tsx`, `Root.tsx` (raiz: `Video` + composições da `video-editar`) · `contrato.ts` (tipos, leitura dos JSON, `temporizar`) · `planos.tsx` (planos `motion` à mão)
 - `tema.ts`: `TEMA` (cores, fontes, `nome`, logo, perfil, `tipo`, grade, `look`), `g()`, `zonaSegura()`; único arquivo a editar por marca

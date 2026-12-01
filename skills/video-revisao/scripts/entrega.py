@@ -6,7 +6,7 @@ Uso:
   entrega.py saidas/AAAA-MM-DD_slug_reels_v02.mp4 [--pendente "texto"]... [--capa-tempo S] [--projeto DIR] [--forcar]
 
 Exige que o qa.py tenha sido rodado NESTE arquivo e aprovado (ou --forcar, e fica registrado).
-Recusa sempre (nem --forcar libera) se houver mídia simulada no shotlist ou em remotion/public/**.
+Recusa sempre (nem --forcar libera) se houver mídia simulada no shotlist ou nas pastas vistas pelo motor (hf/, remotion/public/).
 Gera saidas/capa_vNN.png (1080x1920, frame de --capa-tempo, padrão 1,0 s) e confere a versão sem legenda
 <arquivo>_sem-legenda.mp4 (render da composição Video com --props='{"legenda":false}'), exigida se brief.legenda for true.
 Exit: 0 entregue, 1 reprovado, 2 erro de uso.

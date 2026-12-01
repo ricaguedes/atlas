@@ -13,25 +13,26 @@ Fonte única da pasta do projeto e dos arquivos entre skills: todas leem e escre
   brutos/           video/ audio/ imagem/ — original, nunca apagado nem sobrescrito
   acervo/           mídia de banco da skill `acervo` (imagem/ video/ musica/ sfx/ icones/ fontes/ 3d/ texturas/ luts/ lottie/, _fontes.json)
   marca/            logo, fontes
-  plano/            brief.json, roteiro.json, shotlist.json, custo.json, edl.json, mapa.json, camera.json, cortes-proposta-<nome>.json,
+  plano/            brief.json, roteiro.json, shotlist.json, custo.json, edl.json, mapa.json, camera.json, timeline.json, cortes-proposta-<nome>.json,
                     faltas.md, ajustes.md (`- [ ] 0:12 — pedido (v01)` → `- [x] … resolvido em v02`), referencia.md
   audio/            narracao.wav | voz_editada.wav, palavras.json, visemas.json, batidas.json,
                     pronuncias.json, trilha.* (+ trilha.json se gerada por IA), trilhas/ (anteriores vNN, com licença), sfx/ (+ indice.json da biblioteca), mix.wav, .cache/
   elenco/           elenco.json, modelos/, referencias/
   gerado/           ia/ (video-ia), vfx/ (video-vfx), audio/ (separar.py: voz, sem voz, faixas), blender/
   proxies/          cópias H.264 leves
-  remotion/         projeto Remotion (único lugar onde se edita)
+  hf/               projeto HyperFrames (motor principal: index.html gerado + assets; único lugar onde se monta)
+  remotion/         projeto Remotion (motor secundário: 3D com personagens, vfx, `--motor remotion`)
   saidas/           revisao/, styleframes/sf_vNN_*.png, preview_vNN.mp4, AAAA-MM-DD_<projeto>_<formato>_vNN.mp4 (+ _sem-legenda), capa_vNN.png, entrega.md, publicacao_vNN.md, <final>.srt
 ```
 
 - A pasta do projeto é **a pasta do vídeo** (nome do vídeo, todo o material dentro), indicada e confirmada pelo usuário; sem ela, `~/Videos/<nome-do-video>` (Windows: `%USERPROFILE%\Videos\<nome-do-video>`). `_organizacao/inventario.md` tem, por arquivo, **o que tem** e **uso no vídeo**.
 - Versões nunca sobrescrevem (`v01`, `v02`…). Etapa idempotente: saída existe e entrada não mudou → não refaz (nem paga API de novo). Quem grava um arquivo de `plano/`, `audio/` ou `elenco/` valida o formato antes.
 
-## Projeto Remotion
+## Projeto de render
 
-- Criado só por `python3 <skills>/video/scripts/criar_projeto.py <projeto> --modelo editar|motion|3d|vfx`, logo depois do `brief.json` (antes do roteiro). Instala os pacotes, copia os assets das skills sem sobrescrever, grava `remotion.config.ts` (renderer `angle`, concurrency: não passe `--gl` nos comandos) e liga `remotion/public/<pasta>` → `<projeto>/<pasta>` para todas as pastas acima, menos `remotion/` e `saidas/`.
-- Todo arquivo entra por `staticFile("<caminho do contrato>")` (ex.: `staticFile("audio/mix.wav")`); nunca copie mídia para `public/`.
-- Composição final: id **`Video`** (`src/Video.tsx`, prop `legenda: boolean`), montada pela video-motion; lê os JSON com `calculateMetadata` e escolhe o componente pela `rota`:
+- Criado só por `python3 <skills>/video/scripts/criar_projeto.py <projeto> --modelo editar|motion|3d|vfx [--motor hyperframes|remotion]`, logo depois do `brief.json` (antes do roteiro); grava `motor: hyperframes@X` ou `remotion@X` no `projeto.md` (versão fixa no vídeo). **HyperFrames** (padrão): `hf/` com o GSAP de versão fixa; o `hf/index.html` é gerado pelo `video-motion/scripts/montar_hf.py` a partir do `timeline.json` e dos JSON abaixo (nunca à mão, exceto `hf/mapa/<Componente>.js`); as pastas do projeto são vistas por links `hf/<pasta>`. **Remotion** (padrão de `3d` e `vfx`): instala os pacotes, copia os assets das skills sem sobrescrever, grava `remotion.config.ts` (renderer `angle`, concurrency: não passe `--gl` nos comandos) e liga `remotion/public/<pasta>` → `<projeto>/<pasta>` para todas as pastas acima, menos `remotion/` e `saidas/`.
+- Remotion: todo arquivo entra por `staticFile("<caminho do contrato>")` (ex.: `staticFile("audio/mix.wav")`); nunca copie mídia para `public/`.
+- Remotion, composição final: id **`Video`** (`src/Video.tsx`, prop `legenda: boolean`), montada pela video-motion; lê os JSON com `calculateMetadata` e escolhe o componente pela `rota`:
   | rota | componente | pasta (copiada da skill) |
   |---|---|---|
   | `material` | `<PlanoMaterial plano edl />` | `src/editar/` |
@@ -40,7 +41,7 @@ Fonte única da pasta do projeto e dos arquivos entre skills: todas leem e escre
   | `motion` | componentes de `src/motion/` | `src/motion/` |
   | `vfx` (lista do plano) | nome válido = export de `src/vfx/index.ts[x]` em PascalCase (`texto-atras` → `TextoAtras`; `track:<alvo>` → `Track`, que lê o alvo do nome), props `{ plano, children }`, envolvendo o plano; o `validar_plano.py` reprova nome desconhecido | `src/vfx/` |
 - Transcrição (fala gravada e alinhamento de TTS): só `node <skills>/video-audio/scripts/whisper.mjs transcrever <arquivo> --saida <json> [--modelo large-v3-turbo|small] [--glossario <txt>]`, saída `Caption[]` do `@remotion/captions`. Instalação única em `~/.cache/estudio/whisper/`.
-- Comandos rodam dentro de `remotion/` e gravam em `../saidas/`. Tema da marca: um só `src/tema.ts` (modelo em `video-motion/assets`), gerado por `python3 <skills>/design/scripts/tokens.py <tokens.json> --tema-ts remotion/src/tema.ts` (tokens do projeto ou `marca/tokens.json` do cliente no estúdio). À mão, só `tipo`, `legenda` e `look`. `nome` (da marca) é o que a cartela final mostra sem logo. Legenda: um só componente, em `src/motion/`.
+- Comandos do Remotion rodam dentro de `remotion/` e gravam em `../saidas/`. Tema da marca: HyperFrames lê os tokens sozinho (`montar_hf.py`); Remotion, um só `src/tema.ts` (modelo em `video-motion/assets`), gerado por `python3 <skills>/design/scripts/tokens.py <tokens.json> --tema-ts remotion/src/tema.ts` (tokens do projeto ou `marca/tokens.json` do cliente no estúdio). À mão, só `tipo`, `legenda` e `look`. `nome` (da marca) é o que a cartela final mostra sem logo. Legenda: um só componente, em `src/motion/`.
 - Zona segura 1080×1920: texto e elementos importantes em x 60–940, y 220–1500; legenda e CTA com a base em y ≤ 1400. O grid do perfil mostra só o recorte 4:5 (y 285–1635): texto da capa em y ≥ 285, ou a entrega escolhe um frame com ele dentro do recorte. Outros formatos: mesma proporção.
 
 ## projeto.md
@@ -174,6 +175,10 @@ Plano das animações (video-motion), aprovado **antes** de animar; ids estávei
 ## plano/camera.json
 
 Câmera do material gravado, gerada por `<skills>/video-editar/scripts/camera.py` (base automática + `mapa.json` + rosto); formato das chaves: `<skills>/video-editar/references/camera.md`. `eventos[]` = movimentos visíveis para o som: `{ "id": "cam03", "ms": 6100, "tipo": "punch | chegada | rampa | alternancia | trava", "forca": "leve | media | forte" }`.
+
+## plano/timeline.json
+
+Linha do tempo calculada **uma vez** por `python3 <skills>/video/scripts/tempo.py <projeto>` (fonte única: todo script Python conta frames por ele; os motores de render só leem este arquivo): `fps`, `duracao_frames`, `planos[]` (`inicio`, `dur`, `saida`, `T`, `entradaT`), `trechos[]` do EDL (`inicio`/`fim` no vídeo, `fonte_inicio`, `fade`), `emendas[]` e `mapa[]` em frames. Arredondamento = Math.round. Refaça depois de cronometrar, corte ou mapa novo.
 
 ## plano/custo.json
 

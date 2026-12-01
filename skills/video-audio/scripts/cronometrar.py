@@ -25,6 +25,9 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "video" / "scripts"))
+import tempo  # noqa: E402  linha do tempo única
+
 
 def duracao_wav_ms(caminho: Path) -> Optional[float]:
     try:
@@ -46,11 +49,7 @@ EDL_MIDIA = "plano/edl.json"
 
 def frames_edl(edl: dict, fps: int) -> int:
     """Duração da timeline do EDL em frames, pela mesma conta de trechosEmFrames (assets/edl.ts)."""
-    acum, fim = 0, 0
-    for t in edl["trechos"]:
-        acum += t["fim_ms"] - t["inicio_ms"]
-        fim = max(fim + 1, int(math.floor(acum * fps / 1000.0 + 0.5)))      # Math.round do JS
-    return fim
+    return tempo.edl_frames(dict(edl, fps=fps))
 
 
 def encaixar_batidas(planos: list, ini: List[Optional[int]], fim_fala: List[Optional[int]], fim_total: int, fps: int,

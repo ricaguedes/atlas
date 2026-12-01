@@ -1,6 +1,6 @@
 ---
 name: video
-description: 'Porta de entrada para qualquer vídeo: reels, stories, shorts, TikTok, anúncio, vídeo de produto ou lançamento, motion design, animação 2D/3D com personagens e narração, efeitos visuais, legenda no vídeo, "edita esses vídeos", "tem uma pasta com vídeos/fotos". Escolhe o caminho, chama as sub-skills video-* e se adapta às preferências de cada usuário. Use também para "make a video", "edit my footage", "animated explainer", Remotion.'
+description: 'Porta de entrada para qualquer vídeo: reels, stories, shorts, TikTok, anúncio, vídeo de produto ou lançamento, motion design, animação 2D/3D com personagens e narração, efeitos visuais, legenda no vídeo, "edita esses vídeos", "tem uma pasta com vídeos/fotos". Escolhe o caminho, chama as sub-skills video-* e se adapta às preferências de cada usuário. Use também para "make a video", "edit my footage", "animated explainer", HyperFrames, Remotion.'
 ---
 
 # Vídeo — porta de entrada
@@ -10,7 +10,7 @@ Você coordena; cada etapa é de uma sub-skill `video-*` (leia o `SKILL.md` dela
 ## Regras de ouro (nenhuma preferência desliga)
 
 1. **Primeiro organizar e planejar, depois fazer:** pasta do vídeo confirmada, cada arquivo identificado com o seu uso, roteiro aprovado. Só então produzir; daí em diante, autônomo até a entrega.
-2. Editar só com Remotion. ffmpeg só para analisar, proxy, extrair, mixar e medir.
+2. Montar e renderizar só pelo motor do projeto: HyperFrames (principal, `video-motion/scripts/montar_hf.py`) ou Remotion (secundário: 3D com personagens e vfx). ffmpeg só para analisar, proxy, extrair, mixar, medir e a voz editada.
 3. Nunca apagar nem sobrescrever material bruto ou render anterior (versões `v01`, `v02`…).
 4. "Pronto" só com a `video-revisao` aprovada e o `ffprobe` do arquivo final conferido; sem validar, diga.
 5. Nunca edite a pasta de nenhuma skill. O que é do usuário e dos clientes fica no estúdio (`~/.config/estudio/`, skill `estudio`).
@@ -37,14 +37,14 @@ Você coordena; cada etapa é de uma sub-skill `video-*` (leia o `SKILL.md` dela
 | animação 3D com personagens, narração, história | `3d` | video-roteiro → **aprovação** → video-audio → video-3d e/ou video-ia → video-motion (montagem, títulos) → video-audio (mix) → video-revisao |
 | efeito visual num vídeo existente (recortar pessoa, rastrear, objeto 3D…) | `vfx` | video-editar (transcrever, 1º corte) → video-roteiro → **aprovação** → video-editar (montar, se há fala gravada) → video-vfx → video-audio (trilha, batidas, cronometrar) → video-motion (**mapa**, itens, montagem) → video-audio (sfx dos eventos, mix) → video-revisao |
 
-Misturas são normais (o `shotlist.json` dá a rota de cada plano); a video-motion sempre monta a composição final `Video`. Pastas, projeto Remotion, nomes e formatos: `references/contratos.md`, à risca.
+Misturas são normais (o `shotlist.json` dá a rota de cada plano); a video-motion sempre monta o vídeo final. Pastas, projeto de render, nomes e formatos: `references/contratos.md`, à risca.
 
 ## 3. Brief (uma rodada de perguntas)
 
 Como perguntar: `<skills>/estudio/references/metodo.md` §Perguntar; pule o que o estúdio ou o pedido já respondem. Objetivo, plataforma/formato (padrão Reels 1080×1920), duração; público, CTA, tom; voz e música (se houver); orçamento para IA paga (`0` = só rota grátis); marca sem logo: nome em texto ou ícone simples?
 
 Vídeo de referência do usuário: liste em `brief.referencia` e meça antes do roteiro com `python3 <skills>/video-editar/scripts/referencia.py <vídeo>... --projeto <projeto>`.
-Grave `plano/brief.json` e `projeto.md` e crie logo o projeto Remotion: `python3 <skills>/video/scripts/criar_projeto.py <projeto> --modelo <caminho>`. O `tema.ts` sai do design system do cliente; sem um aprovado, a skill `design` o cria em paralelo ao roteiro.
+Grave `plano/brief.json` e `projeto.md` e crie logo o projeto: `python3 <skills>/video/scripts/criar_projeto.py <projeto> --modelo <caminho>` (HyperFrames; `3d` e `vfx` vão para o Remotion). O tema sai do design system do cliente; sem um aprovado, a skill `design` o cria em paralelo ao roteiro.
 
 ## 4. Roteiro → aprovação
 
@@ -80,4 +80,4 @@ Caminho do arquivo, da versão sem legenda e da capa, duração e formato, o que
 ## Armadilhas
 
 - Arquivos soltos do usuário: copie para a pasta do projeto, nunca mova.
-- Remotion é grátis para pessoa física e empresa de até 3 pessoas; acima, licença (remotion.dev/license): avise uma vez. Com `REMOTION_LICENSE_KEY`, a `video-revisao` a passa no render final.
+- Projeto no Remotion (3D, vfx): grátis para pessoa física e empresa de até 3 pessoas; acima, licença (remotion.dev/license): avise uma vez. Com `REMOTION_LICENSE_KEY`, a `video-revisao` a passa no render final. O HyperFrames (Apache-2.0) não tem essa limitação.

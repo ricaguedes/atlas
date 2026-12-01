@@ -9,7 +9,7 @@ description: 'Cria ou reaproveita o design system de um projeto a partir da marc
 
 ## Regras de ouro (nenhuma preferência desliga)
 
-1. **Nada de código de tela, CSS de produto ou vídeo antes do design system aprovado** (ou reaproveitado do cliente, com confirmação). Repositório, banco, projeto Remotion e roteiro podem adiantar.
+1. **Nada de código de tela, CSS de produto ou vídeo antes do design system aprovado** (ou reaproveitado do cliente, com confirmação). Repositório, banco, projeto de vídeo e roteiro podem adiantar.
 2. **Fonte única: `design/tokens.json`** (W3C DTCG). `tokens.css`, `tailwind.css` e `tema.ts` saem dele por `scripts/tokens.py`; nunca edite os gerados. Cor, fonte ou raio fora dos tokens é erro.
 3. **Contraste reprovado não vai para aprovação:** `tokens.py` com 0 falhas (texto ≥ 4,5:1; foco e gráfico ≥ 3:1). Cada falha traz o tom da mesma matiz que passa; foco e gráfico herdados da marca o script ajusta e avisa.
 4. **Aprovar olhando:** amostra renderizada (ou canvas do Claude Design), em claro e escuro se o projeto tem os dois, e no celular se o público usa; nunca só por descrição.
@@ -82,7 +82,7 @@ Marca sem `identidade` (cores, fontes ou tom escolhidos aqui): grave também `co
 
 - **Site (Tailwind v4 + shadcn):** no CSS de entrada, nesta ordem: `@import "tailwindcss";`, `@import "../design/gerado/tokens.css";`, `@import "../design/gerado/tailwind.css";`, `@custom-variant dark (&:is(.dark *));`. Fontes: o `<link>` comentado em `fontes.css` vai no `<head>` (`@import url()` não funciona depois de outras regras). Escuro: classe `dark` no `<html>`. Classes: `bg-primary`, `font-titulo`, `text-h1`, `ease-saida` etc.
 - **Sem Tailwind:** use só `tokens.css` + `fontes.css` e as variáveis (`var(--primary)`).
-- **Vídeo** (do mesmo `tokens.json`, do projeto ou `marca/tokens.json` do cliente):
+- **Vídeo** (do mesmo `tokens.json`, do projeto ou `marca/tokens.json` do cliente): no HyperFrames (motor principal) o `montar_hf.py` da video-motion lê os tokens sozinho (gera o `video.css` com estas cores); no Remotion (secundário):
   `python3 <skills>/design/scripts/tokens.py <tokens.json> --tema-ts <projeto>/remotion/src/tema.ts`
   Troca cores, fontes, perfil, logo e `nome` (`marca.nome` ou `--nome`); de um `tema.ts` existente mantém o resto (tipo, legenda, look). Modo, perfil, destaque e logo do vídeo: `$extensions.estudio.video`.
 
@@ -99,11 +99,11 @@ Projeto sem site: caminho enxuto, sem componentes de tela.
 - Perguntas: personalidade e "não quer parecer" (rodada 1, itens 3–4), material e logo (rodada 2, itens 1–2). Marca do estúdio com cores e fontes: só confirme.
 - `"uso": "video"` em `$extensions.estudio.design`: o `tokens.py` confere só os pares do vídeo; `cor.<modo>` precisa só de `background`, `foreground`, `primary` e `primary-foreground`. A amostra abre na seção vídeo (paleta com contraste, fontes, perfil, 3 quadros 9:16).
 - `DESIGN.md`: só Visão geral, Cores, Tipografia, Movimento (perfil e modo), Voz e conteúdo, Faça/Não faça.
-- Ordem com a `video`: brief → projeto Remotion → esta skill, em paralelo ao roteiro → `tokens.py --tema-ts`. O OK vem no still do `tema.ts` junto com o roteiro; chamada direta, sem vídeo em produção: na amostra.
+- Ordem com a `video`: brief → projeto de vídeo → esta skill, em paralelo ao roteiro → `tokens.py --tema-ts`. O OK vem no still do `tema.ts` junto com o roteiro; chamada direta, sem vídeo em produção: na amostra.
 - Site depois: troque `uso` para `ambos`, complete os tokens de tela e passe de novo pelos passos 3 e 4.
 
 ## Armadilhas
 
-- Peso de fonte que não existe: o `tema.ts` quebra no Remotion (`loadFont` recusa). Confira `estudio.pesos` no Google Fonts.
+- Peso de fonte que não existe: o `tema.ts` quebra no Remotion (`loadFont` recusa) e o HyperFrames cai na fonte padrão. Confira `estudio.pesos` no Google Fonts.
 - Fonte fora do Google Fonts: o `tema.ts` mantém o import do modelo; troque por `@remotion/fonts` com o arquivo em `marca/` (video-motion) e use `estudio.google: false`.
 - `shadcn init` reescreve as variáveis do CSS: rode antes de importar os tokens, ou apague o bloco que ele criar.

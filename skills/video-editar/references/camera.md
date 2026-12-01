@@ -56,13 +56,13 @@ Lateral que começa a menos de 0,3 s do início do trecho já parte no terço (o
 - `movimentos[]`: só a camada principal (a deriva não entra); `tipo`: `punch|trava|zoom|lateral|entrada|chegada`. Ids do mapa (`cam01`, `mo02`), com `-volta`, `-entrada`, `-chegada`.
 - `escondido`: janelas de tela-cheia (onde um salto não aparece). `eventos[]` (para a `video-audio`): `tipo` `punch|chegada|rampa|alternancia|trava`, `forca` `leve|media|forte`. A aceleração antes do corte e o zoom viram `rampa`; cada troca de plano com mudança ≥ 5% vira `alternancia` (`altNN`); lateral não gera som.
 
-## No Remotion
+## No motor
 
-`assets/Camera.tsx` (`<Camera camera={…}>`, só `useCurrentFrame`) envolve a timeline dentro do `PlanoMaterial`, **por cima** do `Reenquadro`. `carregarEdl()` já lê `plano/camera.json` ao lado do EDL e põe em `edl.camera`; sem o arquivo nada muda. O plano do EDL começa no frame 0 da `Video` (contrato), então o frame local é o da linha do tempo.
+HyperFrames: o `montar_hf.py` aplica `quadros[f]` ao contêiner do material, quadro a quadro (mesma conta de transformação). Remotion: `assets/Camera.tsx` (`<Camera camera={…}>`, só `useCurrentFrame`) envolve a timeline dentro do `PlanoMaterial`, **por cima** do `Reenquadro`. `carregarEdl()` já lê `plano/camera.json` ao lado do EDL e põe em `edl.camera`; sem o arquivo nada muda. O plano do EDL começa no frame 0 da `Video` (contrato), então o frame local é o da linha do tempo.
 
 ## Revisão por número
 
-Peça por id: "cam07 mais lento", "cam05 mais forte", "mo02 sem câmera". Ajuste o `mapa.json` (ou as flags) e rode de novo; não edite o `camera.json` à mão (é regerado). Olhe stills do meio de cada movimento e dos planos fechados (`npx remotion still PreviaEdicao … --frame=N --scale=0.5`).
+Peça por id: "cam07 mais lento", "cam05 mais forte", "mo02 sem câmera". Ajuste o `mapa.json` (ou as flags) e rode de novo; não edite o `camera.json` à mão (é regerado). Olhe stills do meio de cada movimento e dos planos fechados (`montar_hf.py <projeto> --render stills --quadros N,M --escala 0.5`).
 
 ## Reenquadrar 16:9 para 9:16 (opcional)
 

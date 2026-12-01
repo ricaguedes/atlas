@@ -22,7 +22,7 @@ Dependência: ffmpeg e ffprobe no PATH (mac `brew install ffmpeg`, Windows `wing
 
 ## Fluxo
 
-1. **Render candidato** em prévia leve: `npx remotion render Video ../saidas/preview_vNN.mp4 --scale=0.5 --crf=28` (com `REMOTION_LICENSE_KEY`, some `--is-production=false`: prévia não é cobrada). Remotion mudou de versão: confira os flags em `npx remotion render --help`.
+1. **Render candidato** em prévia leve: `python3 <skills>/video-motion/scripts/montar_hf.py <projeto> --render previa --escala 0.5` (motor Remotion, `motor: remotion@…` no `projeto.md`: `npx remotion render Video ../saidas/preview_vNN.mp4 --scale=0.5 --crf=28` em `remotion/`; com `REMOTION_LICENSE_KEY`, `--is-production=false`).
 2. **QA objetivo** (na pasta do projeto):
    `python3 <skills>/video-revisao/scripts/qa.py saidas/preview_vNN.mp4 --escala 0.5`
    Acha sozinho `shotlist.json`, `edl.json`, `palavras.json` e `brief.json`; mede o que está em `references/checagens.md` (limites e quem corrige) e avisa mídia simulada. Gera em `saidas/revisao/` folha, stills, tiras de movimento e `relatorio.md`. Exit 0 = aprovado pelo script, 1 = corrigir.
@@ -34,13 +34,13 @@ Dependência: ffmpeg e ffprobe no PATH (mac `brew install ffmpeg`, Windows `wing
 5. **Prévia ao usuário**, só se ele quis acompanhar: `preview_vNN.mp4`, folha e o que já foi corrigido; espere. Ajuste pedido por ele zera a contagem de correções.
 6. **Render final e entrega.**
    - Nome: `python3 <skills>/video-revisao/scripts/entrega.py --proximo-nome --nome <projeto> --formato reels`
-   - Render, em `remotion/`: `npx remotion render Video ../saidas/<nome impresso, sem a pasta> --codec=h264 --crf=18 --pixel-format=yuv420p --audio-codec=aac` (+ `--license-key=<valor de REMOTION_LICENSE_KEY>` se existir).
-   - `legenda: true`: versão sem legenda, mesmo comando com saída `../saidas/<nome sem .mp4>_sem-legenda.mp4` e `--props='{"legenda":false}'` (PowerShell: JSON em `sem-legenda.json` e `--props=sem-legenda.json`).
+   - Render: `montar_hf.py <projeto> --render final --saida <nome impresso>` (confere h264, yuv420p, aac e a duração). Remotion, em `remotion/`: `npx remotion render Video ../saidas/<nome> --codec=h264 --crf=18 --pixel-format=yuv420p --audio-codec=aac` (+ `--license-key=<REMOTION_LICENSE_KEY>` se existir).
+   - `legenda: true`: versão sem legenda, o mesmo comando com `--sem-legenda` (grava `<nome>_sem-legenda.mp4`). Remotion: saída `_sem-legenda.mp4` e `--props='{"legenda":false}'` (PowerShell: JSON em arquivo, `--props=sem-legenda.json`).
    - QA no arquivo final (sem `--escala`; não conta como correção; retranscreve e compara com `palavras.json`): tem que dar `aprovado`. QA de outro arquivo, o `entrega.py` recusa.
    - Capa: o segundo do quadro mais forte (gancho ou resultado) com texto principal e produto dentro do recorte 4:5 (contrato). O `entrega.py` grava `saidas/capa_vNN.png` (1080×1920) e `saidas/revisao/capa_vNN_recorte.png` (o que o grid mostra) e avisa detalhe fora do recorte; abra-o: texto cortado = outro `--capa-tempo`.
    - `python3 <skills>/video-revisao/scripts/entrega.py <arquivo final> --capa-tempo <s> --pendente "o que ficou pendente"`
      Recusa se `plano/ajustes.md` tiver pedido em aberto; gera `<final>.srt` de `audio/palavras.json`; avisa se falta `saidas/publicacao_vNN.md` (conteúdo: skill `video` §6). Depois da aprovação e com OK: `arquivar.py <projeto>`.
-     Confere nome, h264, yuv420p, aac, o relatório deste arquivo e a versão sem legenda; recusa se algo falhar e **sempre** com mídia simulada no shotlist ou em `remotion/public/**` (`--forcar` não libera; troque pela real). Escreve `saidas/entrega.md` (arquivo, formato, medidas, revisão, capa, custo real, licenças, pendências).
+     Confere nome, h264, yuv420p, aac, o relatório deste arquivo e a versão sem legenda; recusa se algo falhar e **sempre** com mídia simulada no shotlist ou nas pastas do projeto vistas pelo motor (`hf/`, `remotion/public/`) (`--forcar` não libera; troque pela real). Escreve `saidas/entrega.md` (arquivo, formato, medidas, revisão, capa, custo real, licenças, pendências).
 7. **Mensagem final**: a da skill `video` (seção Mensagem final), com o `entrega.md` como fonte e a frase de que o áudio foi medido, não ouvido.
 
 ## Armadilhas

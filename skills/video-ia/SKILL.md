@@ -45,7 +45,7 @@ python3 $S/clipe.py --escolher p01=v02 # grava planos[].midia = "gerado/ia/p01_v
 - Prompt manual: `prompt_ia` do plano (inglês), mais `prompt_ia_frame_ini` / `prompt_ia_frame_fim` para os keyframes; vale mais que o montado.
 - Cada arquivo gerado ganha uma linha em `<projeto>/licencas.md` (placeholder `--simular` não entra).
 - O keyframe vira o primeiro frame do clipe e é a única imagem enviada (a folha só vai em plano sem keyframe). Loop perfeito: o mesmo arquivo como `_frame_ini.png` e `_frame_fim.png`, até 10 s.
-- Duração do clipe = a do plano arredondada para cima (3 a 15 s; 10 s com dois frames); sobra é cortada no Remotion.
+- Duração do clipe = a do plano arredondada para cima (3 a 15 s; 10 s com dois frames); a sobra é cortada na montagem.
 
 ## Prompts de vídeo que funcionam
 
@@ -71,9 +71,9 @@ ffmpeg -y -i gerado/ia/p01_v01.mp4 -vf "fps=2,scale=180:-1,tile=5x2" -frames:v 1
 
 Rejeite: mãos ou rostos deformados, rosto diferente da folha, roupa mudando, objeto que some, texto ilegível, cortes no `.json`, câmera que não fez o movimento. Se as 2 primeiras falharam por motivos diferentes, reescreva o `prompt_ia` antes da 3ª; mesma falha duas vezes = simplificar a ação ou trocar o plano para a rota código. Reprovada: `clipe.py --rejeitar`; preferida: `--escolher`.
 
-## Encaixe no Remotion
+## Encaixe na montagem
 
-A composição `Video` (video-motion) toca `plano.midia` da rota `ia`, muda, com `staticFile(plano.midia)`; nada vai para `public/`. Clipe mais curto que o plano: `playbackRate` entre 0.85 e 1, ou encurte o plano. 720p sobe para 1080 com `objectFit: "cover"`; câmera lenta ou zoom: gere 1080p. Entre clipes IA: corte seco ou whip (fade revela diferença de luz).
+A video-motion põe `plano.midia` da rota `ia` como clipe mudo (`#ini-fim` em segundos corta o começo): HyperFrames pelo `montar_hf.py`; Remotion com `staticFile(plano.midia)`. Nada é copiado. Clipe mais curto que o plano: encurte o plano (no Remotion também `playbackRate` 0.85–1). 720p sobe para 1080 em cover; câmera lenta ou zoom: gere 1080p. Entre clipes IA: corte seco ou whip (fade revela diferença de luz).
 
 ## Licenças e termos
 

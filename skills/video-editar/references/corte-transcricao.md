@@ -38,7 +38,7 @@ Leia a transcrição **por frase** (seção "Falas" da proposta), não palavra a
 
 1. Nunca cortar dentro de palavra (o ASR erra 50–100 ms; o script empurra a borda para fora).
 2. Folga de **30 a 200 ms** em cada borda (padrão 100).
-3. **Fade de áudio de 30 ms em toda emenda** (`fade_ms`, na `VozEditada`).
+3. **Fade de áudio de 30 ms em toda emenda** (`fade_ms`, aplicado pelo `voz_editada.py`).
 4. Corte preferido em silêncio **≥ 400 ms** (`emenda: ok`); 150–400 ms: `checar` (olhar o vídeo); menor ou meio de fala: `inseguro` (ouvir/olhar antes de entregar). A `video-revisao` olha `checar` e `inseguro`.
 5. **Não destrutivo**: `trimBefore` + `durationInFrames`, nunca reencode da fonte.
 
@@ -50,12 +50,7 @@ Chamada básica: B2 do `SKILL.md`. Dois modos, nunca sobre o bruto:
 
 Extras: `--cortar 12.3-14.1` (segundos da fonte), `--usar 4.0-9.5` (só esta faixa), 2ª fonte: `--fonte outro.mp4 --acrescentar`. O **relatório** impresso lista o que foi cortado, os marcadores e as notas, cada um com o tempo da fonte e o do vídeo final (ou "já cortado, emenda em vídeo …"); cortes que se tocam são juntos. `--validar` confere as regras e lista o frame de cada emenda (código 1 se houver erro). Refazer a chamada de uma fonte recomeça aquela fonte do bruto e troca só os trechos dela, no mesmo lugar (as outras fontes ficam; o anterior vai para `plano/edl.json.bak`): é assim que se reverte ou se aprova mais um marcado. Recomeçar o EDL inteiro: apague o `edl.json` e monte as fontes na ordem. Edição à mão no `edl.json` exige `--validar`.
 
-**Prévia do corte** (dentro de `remotion/`; depende de B3, `audio/voz_editada.wav`):
-
-```bash
-npx remotion render PreviaEdicao ../_organizacao/previa-imagem.mp4 --scale=0.5
-ffmpeg -y -i ../_organizacao/previa-imagem.mp4 -i ../audio/voz_editada.wav -c:v copy -c:a aac -shortest ../_organizacao/previa-corte.mp4
-```
+**Prévia do corte** (depende de B3, `audio/voz_editada.wav`, que vira o som enquanto não há `mix.wav`): `python3 <skills>/video-motion/scripts/montar_hf.py <projeto> --render previa --escala 0.5` → `saidas/preview_vNN.mp4`. Motor Remotion: `npx remotion render PreviaEdicao` em `remotion/` e junte com a voz pelo ffmpeg.
 
 ## 6. Formato do `plano/edl.json`
 

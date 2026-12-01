@@ -51,6 +51,8 @@ Medidos a 30 fps (assentamento a 99,5%); os padrão estão no `SKILL.md`. Outros
 10. **Exagero** contido: overshoot ≤ 5–10%, pico de escala 1,05–1,12.
 12. **Apelo**: tokens de marca e grade de 8 px (`tema.ts`).
 
+No HyperFrames (GSAP): `outExpo` = `expo.out`, `inExpo` = `expo.in`, `inOutCubic` = `power2.inOut`, `outCubic` = `power2.out`, linear = `none`; spring vira `back.out(1.4)` (vida/pop) ou `elastic` só no sticker.
+
 ## AE → Remotion
 
 | After Effects | Remotion |

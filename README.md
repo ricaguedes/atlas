@@ -29,7 +29,7 @@ Then open a **new** conversation. Start with the `atlas` skill: for any request 
 | Family | Skills | What they do |
 |---|---|---|
 | **Base** (9) | `atlas` (portal), `estudio`, `identidade`, `design`, `acervo`, `migrar`, `professor`, `criar-skill`, `sabatina` | Routing; clients, brands and seasons; logo, palette and brand guide; design system and tokens from the brand; stock photo/video/music/SFX/3D with the license recorded; migrate what works without stopping it; learn a topic step by step; create or add your own skills, registered in Atlas; stress-test a plan (answers most questions itself, asks only real doubts) |
-| **Video** (9) | `video` (entry point), `video-editar`, `video-roteiro`, `video-audio`, `video-motion`, `video-3d`, `video-ia`, `video-vfx`, `video-revisao` | Reels, stories, shorts and ads, from raw footage or from scratch, edited only with Remotion |
+| **Video** (9) | `video` (entry point), `video-editar`, `video-roteiro`, `video-audio`, `video-motion`, `video-3d`, `video-ia`, `video-vfx`, `video-revisao` | Reels, stories, shorts and ads, from raw footage or from scratch, rendered with HyperFrames (Remotion for 3D characters and VFX) |
 | **Sites and apps** (4) | `planejamento-projeto-web`, `web-escalar`, `app`, `programar` | Plan and build sites, stores and systems; later move from Supabase/Vercel to your own server without downtime; mobile apps (Expo, app stores, OTA) and desktop apps (Electron); every coding task fixed at the source, no patches, smallest diff, with proof |
 | **Business** (3) | `conteudo`, `documentos`, `fotos-produto` | Social posts and carousels; proposals, quotes, contracts and decks; clean, consistent product photos |
 | **Creation** (6) | `criatividade`, `copy`, `roteiro-viral`, `roteiro`, `artes`, `thumbnail` | Professional graphic design (flyers, folders, business cards, banners, static ads) with print-ready PDFs; click-worthy video thumbnails; ideas and campaign concepts that escape the obvious; persuasive copy (ads, sales pages, e-mail) within Brazilian ad law; viral short-video scripts with hooks and metrics; long and spoken scripts (YouTube, VSL, institutional, lessons, podcasts) written for the ear |
@@ -109,9 +109,9 @@ Without keys everything works through the free route (less quality in some steps
 
 The open sources work without any key. Mac: `echo 'export GEMINI_API_KEY="paste-here"' >> ~/.zshrc`. Windows: `setx GEMINI_API_KEY "paste-here"`. Restart the terminal and the agent.
 
-## Remotion license
+## Video engines and licenses
 
-Video is edited with [Remotion](https://www.remotion.dev): free for individuals and companies of up to 3 people; larger teams need a license ([remotion.dev/license](https://www.remotion.dev/license)). Atlas copies no third-party code; models and tools are downloaded when used, each with its own license (recorded in the project's `licencas.md`).
+Video is rendered with [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0, no seat limit). 3D characters and VFX still use [Remotion](https://www.remotion.dev): free for individuals and companies of up to 3 people; larger teams need a license ([remotion.dev/license](https://www.remotion.dev/license)). Atlas copies no third-party code; models and tools are downloaded when used, each with its own license (recorded in the project's `licencas.md`).
 
 ## Contributing
 

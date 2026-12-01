@@ -4,13 +4,13 @@
   arquivar.py <projeto>            lista o que sairia, quanto libera e o espaço livre do disco (não apaga)
   arquivar.py <projeto> --aplicar  apaga (peça o OK do usuário antes)
 
-Sai: proxies/, remotion/node_modules/, remotion/.cache/, audio/.cache/, gerado/**/_tmp*.
+Sai: proxies/, hf/.hyperframes/, hf/.stills/, hf/.tema/, remotion/node_modules/, remotion/.cache/, audio/.cache/, gerado/**/_tmp*.
 Nunca toca: brutos/, marca/, acervo/, plano/, audio/ (exceto .cache), elenco/, gerado/ (exceto _tmp*),
 saidas/ e o código do projeto Remotion. Só biblioteca padrão."""
 import argparse, shutil, sys
 from pathlib import Path
 
-REFAZIVEIS = ["proxies", "remotion/node_modules", "remotion/.cache", "audio/.cache"]
+REFAZIVEIS = ["proxies", "hf/.hyperframes", "hf/.stills", "hf/.tema", "remotion/node_modules", "remotion/.cache", "audio/.cache"]
 
 
 def tamanho(p: Path) -> int:
@@ -47,7 +47,7 @@ def main():
     livre = shutil.disk_usage(raiz).free
     print("total: %s %s | disco livre: %s" % (humano(total), "liberados" if a.aplicar else "a liberar (rode com --aplicar após o OK)", humano(livre)))
     if a.aplicar:
-        print("refazer depois: proxies (video-editar/scripts/proxies.py) e pacotes (`npm install` em remotion/)")
+        print("refazer depois: proxies (video-editar/scripts/proxies.py) e pacotes (`npm install` em remotion/, se o motor for o Remotion); o hf/ é regerado pelo montar_hf.py")
 
 
 if __name__ == "__main__":

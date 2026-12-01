@@ -2,6 +2,13 @@
 
 Uma linha por mudança. A versão sobe em `VERSION` a cada release.
 
+## 2.0.0 - 2026-12-01
+- Motor de vídeo principal agora é o HyperFrames (Apache-2.0, sem limite de pessoas): `video-motion/scripts/montar_hf.py` gera o vídeo em HTML + GSAP a partir dos arquivos do plano (corte, câmera, mapa de animação, legenda com e sem, textos na tela, cartela final, clipes de IA, transições, tema da marca) e renderiza prévia, final e quadros de conferência. Antes de renderizar, recusa montagem incompleta (erro de JS faria o vídeo sair sem as animações e sem aviso) e confere o arquivo final.
+- Remotion vira o motor secundário: personagens 3D com fala, efeitos visuais e projetos criados com `--motor remotion`. A versão do motor fica fixa em cada vídeo (`motor:` no `projeto.md`).
+- Linha do tempo única (`video/scripts/tempo.py` → `plano/timeline.json`): toda conta de quadros sai dela; um teste de paridade garante que todos os scripts dão o mesmo quadro.
+- Voz editada sem motor de render (`video-editar/scripts/voz_editada.py`, ffmpeg, mesma conta de quadros da imagem).
+- `preparar.py` confere também o espaço livre em disco (o HyperFrames recusa render com menos de 1 GB).
+
 ## 1.5.0 - 2026-12-01
 - 31 skills. Nova `sabatina`: testa um plano antes de fazer respondendo sozinho quase tudo (fatos descobertos, decisões óbvias mostradas com o motivo para veto por número) e perguntando só a dúvida real do usuário.
 - Vídeo, cortes: o 1º corte sai sozinho com o que é seguro (pausa, silêncio, vício isolado, "nota de edição … fim da nota" falada na gravação) e marca o resto para o usuário decidir; acha fala que a transcrição engoliu e retranscreve só o trecho.

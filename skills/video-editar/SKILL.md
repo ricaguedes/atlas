@@ -7,16 +7,16 @@ description: 'Tarefas pontuais em material gravado: cortar silêncios e vícios 
 
 Etapa do pacote `video`. Pedido de vídeo completo? Siga a skill `video`. `<skills>` = pasta-mãe da pasta desta skill; `estudio.py` = `python3 <skills>/estudio/scripts/estudio.py`. Chamada direta: `estudio.py mostrar`, se ainda não rodou nesta conversa.
 
-Pastas, JSON, projeto Remotion e transcrição única: `<skills>/video/references/contratos.md`. Entregas: `plano/edl.json`, `audio/voz_editada.wav`, `audio/palavras.json` (e `PlanoMaterial` em `remotion/src/editar/`). Efeitos, legenda, trilha, mix e render final: `video-motion`, `video-audio`, `video-revisao`.
+Pastas, JSON, projeto de render e transcrição única: `<skills>/video/references/contratos.md`. Entregas: `plano/edl.json`, `audio/voz_editada.wav`, `audio/palavras.json` (no motor Remotion, também `PlanoMaterial` em `remotion/src/editar/`). Efeitos, legenda, trilha, mix e render final: `video-motion`, `video-audio`, `video-revisao`.
 
 ## Regras duras
 
 1. **Nunca** apague nem sobrescreva material bruto; mover ou renomear só com OK. Organizar = dry-run, mostrar, OK, aplicar (reversível).
-2. Edição só no Remotion; ffmpeg só para analisar, proxy, extrair frames, medir e juntar a prévia do corte. Corte **não destrutivo**: nunca reencodar a fonte.
+2. Edição só pelo motor do projeto (HyperFrames; Remotion no secundário); ffmpeg só para analisar, proxy, extrair frames, medir e a voz editada. Corte **não destrutivo**: nunca reencodar a fonte.
 3. **O 1º corte é automático só no risco baixo** (pausa longa, silêncio de ponta, vício isolado, nota de edição). O risco alto (refação, dúvida de take, hesitação colada, fala engolida) fica **marcado** e só sai com OK do usuário; na dúvida, não corta e marca. Preferência do estúdio "cortes: mostrar a lista antes": lista, OK, corte.
 4. Nunca cortar dentro de palavra; folga 30–200 ms; fade de 30 ms em toda emenda; ponto de corte preferido em silêncio ≥ 400 ms (detalhes: `references/corte-transcricao.md` §4).
 5. Clipes entram **mudos**; o som é só `audio/mix.wav` (`video-audio`). `voz_editada.wav` é entrada do mix, não faixa do vídeo.
-6. Nada do conteúdo do usuário (nomes, marcas, falas) entra nas skills. API do Remotion: as skills oficiais em `remotion/.agents/skills` vencem.
+6. Nada do conteúdo do usuário (nomes, marcas, falas) entra nas skills. Sintaxe do motor: a skill oficial `hyperframes` (ou, no Remotion, as de `remotion/.agents/skills`) vence.
 
 ## Pré-requisitos (1ª vez)
 
@@ -47,19 +47,17 @@ python3 <skills>/video/scripts/criar_projeto.py <projeto> --modelo editar   # B1
 python3 <skills>/video-editar/scripts/proxies.py <projeto>                     # B1: H.264 CFR para HEVC/VFR/HDR/4K
 python3 <skills>/video-editar/scripts/montar_edl.py <projeto> --fonte brutos/video/<arq> --auto   # B2 (modo lista: --proposta plano/cortes-proposta-<arq>.json --aprovar c01,c03)
 python3 <skills>/video-editar/scripts/montar_edl.py <projeto> --validar        # B2
-cd <projeto>/remotion                               # B3 (PowerShell não tem &&)
-npx remotion render VozEditada ../audio/voz_editada.wav --codec=wav
-ffprobe -v error -show_entries format=duration -of csv=p=0 ../audio/voz_editada.wav   # = duracao_ms do EDL, até 1 frame
+python3 <skills>/video-editar/scripts/voz_editada.py <projeto>                # B3: audio/voz_editada.wav (ffmpeg, mesma conta de frames)
 python3 <skills>/video-editar/scripts/palavras_json.py <projeto>               # B4: grava audio/palavras.json
 ```
 
-- **B1. Projeto e proxy.** Confira que `src/Root.tsx` renderiza `<ComposicoesEditar />` (import de `./editar/Composicoes`); se não, acrescente. `references/montagem.md`.
+- **B1. Projeto e proxy.** HyperFrames: nada a conferir (o `montar_hf.py` monta o material pelo EDL). Remotion: confira que `src/Root.tsx` renderiza `<ComposicoesEditar />`; `references/montagem.md`.
 - **B2. Timeline.** Mais de uma fonte: repita com `--acrescentar`, na ordem do roteiro. Planos `rota: "material"` usam `midia: "plano/edl.json"` (timeline inteira) ou `arquivo#ini-fim` (clipe mudo sem fala, em segundos). O relatório mostra cortes, marcadores e notas com o tempo no vídeo final. Formato e regras: `references/corte-transcricao.md`. Fonte horizontal para entrega vertical: `references/camera.md`.
-- **B3. Voz da edição** (composição `VozEditada`, só áudio). O mix usa esse arquivo como voz sozinho (sem `audio/narracao.wav`); `--limpar-voz` se foi gravada no celular.
+- **B3. Voz da edição** (`voz_editada.py`: ffmpeg pela mesma conta de frames da imagem; confere a duração com o EDL). O mix usa esse arquivo como voz sozinho (sem `audio/narracao.wav`); `--limpar-voz` se foi gravada no celular.
 - **B4. Palavras para a legenda.** Saem das transcrições das fontes (A3) e do EDL, nunca de transcrever `voz_editada.wav` (conta: `corte-transcricao.md` §7). Releia as de baixa confiança listadas (nome, marca, número), corrija **uma vez** em `_organizacao/transcricoes/<fonte>.json` (mantenha o espaço antes da palavra) e rode de novo.
 - **B4b. Câmera** (opcional, pessoa falando para a câmera): `python3 <skills>/video-editar/scripts/camera.py <projeto>` (depois do EDL e do `mapa.json`; refaça se um dos dois mudar) grava `plano/camera.json`; regras, formato e flags em `references/camera.md`.
 - **B5. Olhar as emendas.** O `--validar` imprime o frame de cada uma; veja um still de cada (comando em `montagem.md` §Olhar a edição). Troca de roupa, objeto ou enquadramento, ou sobra de palavra cortada: corrija o EDL e refaça B2–B4. `emenda: inseguro` (meio da fala): empurre para uma pausa ou mantenha; não confie só no ASR. Stills de QA e render final: `video-revisao`.
-- **B6. Passar adiante.** Atualize `etapa` e decisões em `projeto.md` (inclusive marcadores ainda abertos e notas de outras etapas). Próximas: `video-audio` (trilha, batidas, mix com `audio/voz_editada.wav` como voz), `video-motion` (`Video` usa `<PlanoMaterial>` e `audio/palavras.json`), `video-revisao`. EDL mudou depois do B3: refaça B3, B4 e o `cronometrar.py`; se já havia mapa, retemporize-o (`mapa.py falas`, `edl_duracao_ms` novo) e refaça `camera.py` e os sfx (eles recusam o mapa velho).
+- **B6. Passar adiante.** Atualize `etapa` e decisões em `projeto.md` (inclusive marcadores ainda abertos e notas de outras etapas). Próximas: `video-audio` (trilha, batidas, mix com `audio/voz_editada.wav` como voz), `video-motion` (monta o material pelo EDL, a câmera e a legenda de `audio/palavras.json`), `video-revisao`. EDL mudou depois do B3: refaça B3, B4 e o `cronometrar.py`; se já havia mapa, retemporize-o (`mapa.py falas`, `edl_duracao_ms` novo) e refaça `camera.py` e os sfx (eles recusam o mapa velho).
 
 ## Multiagentes
 Análise da pasta: um agente por lote (`references/organizar-pasta.md`); mover, renomear e gravar `edl.json`, um agente só. Papéis: `<skills>/estudio/references/metodo.md`.

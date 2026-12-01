@@ -178,7 +178,7 @@ def _simulado(j):
 
 def achar_simulados(raiz, shot):
     """Mídia gerada em modo simulado (placeholder): `<arquivo>.json` ou `<nome>.json` ao lado com "simulado": true.
-    Olha o `midia` de cada plano do shotlist e tudo em remotion/public/** (segue os links). Devolve caminhos relativos à raiz."""
+    Olha o `midia` de cada plano do shotlist e o que os motores veem: hf/** e remotion/public/** (segue os links). Devolve caminhos relativos à raiz."""
     if not raiz:
         return []
     achados = {}
@@ -197,16 +197,17 @@ def achar_simulados(raiz, shot):
         if isinstance(m, str) and m and m != EDL:
             checa(os.path.join(raiz, m.split("#")[0]), os.path.join(raiz, m.split("#")[0]))
     vistos = set()
-    for dp, dn, fn in os.walk(os.path.join(raiz, "remotion", "public"), followlinks=True):
-        real = os.path.realpath(dp)
-        if real in vistos:
-            dn[:] = []
-            continue
-        vistos.add(real)
-        dn[:] = [d for d in dn if d not in ("node_modules", ".git")]
-        for f in fn:
-            if os.path.splitext(f)[1].lower() in MIDIAS:
-                checa(os.path.join(dp, f), os.path.join(dp, f))
+    for base in (os.path.join(raiz, "hf"), os.path.join(raiz, "remotion", "public")):
+        for dp, dn, fn in os.walk(base, followlinks=True):
+            real = os.path.realpath(dp)
+            if real in vistos:
+                dn[:] = []
+                continue
+            vistos.add(real)
+            dn[:] = [d for d in dn if d not in ("node_modules", ".git") and not d.startswith(".")]
+            for f in fn:
+                if os.path.splitext(f)[1].lower() in MIDIAS:
+                    checa(os.path.join(dp, f), os.path.join(dp, f))
     return sorted(achados.values())
 
 

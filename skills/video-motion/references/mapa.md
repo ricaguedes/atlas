@@ -75,11 +75,11 @@ Depois: `mapa.py validar <projeto>` (tempos, gatilhos, cortes, leitura, protagon
 
 ## 11. Construir
 
-- Item com conceito próprio = componente em `src/motion/mapa.tsx`, registrado em `MAPA` com o nome do `componente`. Recebe `PropsItem` em frames locais (0 = `inicio_ms`). Blocos: `CameraVirtual`, `grupoCentrado`, `chegada`, `saidaEstilo`, `Faltando`, `largura` (meça só depois que as fontes carregam).
+- Item com conceito próprio = componente com o nome do `componente`. HyperFrames: `hf/mapa/<Componente>.js` com `window.<Componente> = (tl, item) => {…}`; `item` traz `ini`, `fim`, `gatilhos[].t` e `palavras[].t` em segundos do vídeo; desenhe dentro de `#mapa` e anime só em `tl` (copie os blocos de `assets/hf/mapa.js`: `chegada`, `cresce`, `saida`). Remotion: `src/motion/mapa.tsx`, registrado em `MAPA`, `PropsItem` em frames locais; blocos `CameraVirtual`, `grupoCentrado`, `chegada`, `saidaEstilo`, `Faltando`, `largura`. Meça texto só depois que as fontes carregam.
 - **Som:** o item chega em `inicio_ms`, bate em cada gatilho (e nas `storyboard.batidas`) e sai em `fim_ms` na direção `saida`. A `video-audio` lê isso do mapa; movimento forte fora desses tempos fica mudo: não faça. Deriva, partícula e reflexo não são evento.
 - **Tela-cheia:** cena completa (fundo + câmera virtual), aproximação e deriva em paralelo. **Sobreposição:** só os elementos, fundo transparente; flash, se houver, no próprio elemento (flash de quadro inteiro sobre o apresentador parece defeito). **Lateral:** elementos do lado oposto ao rosto.
 - **Diagramação:** cada elemento alinhado ao que acompanha (etiqueta ao ícone, linhas de um bloco à mesma margem), espaços em `g()`, lista alinhada à esquerda com um tamanho só, texto ≥ 28 px em 1080 e dentro da zona segura. Desalinhamento é o que mais denuncia amador.
-- **Conferir:** `npx tsc --noEmit`; stills de cada item na entrada, no ápice (gatilho) e na saída; olhe e corrija. Depois `status: feito` e `mapa.py validar <projeto>` de novo (`--final` antes do render final).
+- **Conferir:** `montar_hf.py <projeto>` sem erro (Remotion: `npx tsc --noEmit`); stills de cada item na entrada, no ápice (gatilho) e na saída; olhe e corrija. Depois `status: feito` e `mapa.py validar <projeto>` de novo (`--final` antes do render final).
 
 ## 12. Repertório do cliente
 

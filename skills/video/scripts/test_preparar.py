@@ -11,7 +11,7 @@ class TestPreparar(unittest.TestCase):
         r = subprocess.run([sys.executable, P, "--json"], capture_output=True, text=True)
         d = json.loads(r.stdout)
         nomes = [i["nome"] for i in d["itens"]]
-        self.assertEqual(nomes[:5], ["python", "ffmpeg", "node", "chrome", "whisper"])
+        self.assertEqual(nomes[:6], ["python", "ffmpeg", "node", "disco", "chrome", "whisper"])
         self.assertTrue(all(i["instalar"] for i in d["itens"]))
         self.assertTrue(all(isinstance(v, bool) for v in d["chaves"].values()))  # nunca o valor da chave
 

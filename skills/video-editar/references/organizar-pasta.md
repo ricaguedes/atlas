@@ -25,7 +25,7 @@ python3 <skills>/video-editar/scripts/organizar_midia.py <pasta> --desfazer  # r
 4. Repetir o dry-run é seguro: o que está no lugar vira `manter` e as colunas "o que tem" e "uso no vídeo" do `inventario.md` ficam.
 5. Logo, paleta e manual da marca em `brutos/imagem` ou `docs`: proponha mover para `marca/`, só com OK; anote no inventário (fora do log).
 
-Ignora as pastas do contrato (`_organizacao/`, `remotion/`, `saidas/`, `proxies/`, `plano/`, `audio/`, `elenco/`, `gerado/`), `node_modules/` e o que começa com `.` (material do usuário com esses nomes: renomeie antes). Sem ffprobe, usa só extensão e data. No fim sinaliza HEVC/ProRes/VFR, que pedem proxy (`proxies.py`, fase B).
+Ignora as pastas do contrato (`_organizacao/`, `hf/`, `remotion/`, `saidas/`, `proxies/`, `plano/`, `audio/`, `elenco/`, `gerado/`), `node_modules/` e o que começa com `.` (material do usuário com esses nomes: renomeie antes). Sem ffprobe, usa só extensão e data. No fim sinaliza HEVC/ProRes/VFR, que pedem proxy (`proxies.py`, fase B).
 
 ## Assistir o material (obrigatório antes do roteiro)
 

@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""montar_hf.py — monta e renderiza o vídeo no HyperFrames (motor principal; Remotion é o secundário).
+
+  montar_hf.py <projeto>                                 só gera hf/index.html e confere (sem render)
+  montar_hf.py <projeto> --render previa [--escala 0.5]  saidas/preview_vNN.mp4 (qualidade de rascunho)
+  montar_hf.py <projeto> --render final [--saida <nome>] [--sem-legenda]  saidas/<nome> (padrão AAAA-MM-DD_<projeto>_<formato>_vNN)
+  montar_hf.py <projeto> --render stills --quadros 30,90,150 [--pasta revisao|styleframes]
+
+Antes de renderizar: tempo.py (linha do tempo única), lint do HyperFrames e a prova de montagem: o index.html é aberto
+no Chrome e precisa marcar data-atlas com todas as camadas esperadas e nenhum erro de JS (sem isso o HF renderiza o vídeo
+SEM as animações e sem avisar). Depois: ffprobe (duração = linha do tempo, h264 yuv420p, aac). Nunca sobrescreve (vNN).
+Rota `codigo` (3D) ou `vfx` no shotlist: ainda são do Remotion; o script avisa e para (use o motor secundário).
+Versão fixa do motor: linha `motor: hyperframes@X` do projeto.md (padrão abaixo). Precisa de ≥ 1 GB livre (o HF recusa).
+"""
+import argparse
+import datetime
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import _hf
+
+VERSAO_PADRAO = "0.10.4"
+ENV = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1", DO_NOT_TRACK="1")
+sys.path.insert(0, str(_hf.SKILLS / "design" / "scripts"))
+
+
+def versao(proj):
+    m = re.search(r"^motor:\s*hyperframes@([\w.\-]+)", (proj / "projeto.md").read_text(encoding="utf-8"), re.M) \
+        if (proj / "projeto.md").is_file() else None
+    return m.group(1) if m else VERSAO_PADRAO
+
+
+def hf(proj, *args, timeout=1800, so_stdout=False):
+    cmd = ["npx", "--yes", "hyperframes@%s" % versao(proj), *args]
+    r = subprocess.run(cmd, cwd=str(proj / "hf"), env=ENV, capture_output=True, text=True, timeout=timeout, shell=(os.name == "nt"))
+    return r.returncode, (r.stdout or "") if so_stdout else (r.stdout or "") + (r.stderr or "")
+
+
+def motor_do_projeto(proj):
+    """Linha `motor:` do projeto.md; sem ela, projeto antigo com remotion/ é Remotion."""
+    md = proj / "projeto.md"
+    m = re.search(r"^motor:\s*(\w+)", md.read_text(encoding="utf-8"), re.M) if md.is_file() else None
+    return m.group(1) if m else ("remotion" if (proj / "remotion" / "package.json").is_file() else "hyperframes")
+
+
+def prova_de_montagem(index, esperadas):
+    """Abre o index.html no Chrome (tempo virtual) e lê data-atlas: camadas montadas e erros de JS."""
+    import render
+    chrome = render.achar_chrome()
+    r = subprocess.run([chrome, "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--virtual-time-budget=15000",
+                        "--dump-dom", index.as_uri()], capture_output=True, text=True, timeout=120)
+    m = re.search(r'data-atlas="([^"]*)"', r.stdout)
+    if not m:
+        return ["a página não terminou de montar (sem data-atlas): erro de JS antes do timeline ou fonte que não carregou"]
+    d = json.loads(m.group(1).replace("&quot;", '"').replace("&amp;", "&"))
+    falta = [c for c in esperadas if c not in d.get("camadas", [])]
+    return ["erro de JS: %s" % e for e in d.get("erros", [])] + (["camadas que não montaram: %s" % ", ".join(falta)] if falta else [])
+
+
+def proximo(saidas, prefixo, sufixo=""):
+    """Versão nova (nunca sobrescreve). A sem legenda acompanha a última versão com legenda."""
+    ns = [int(m.group(1)) for m in (re.match(re.escape(prefixo) + r"_v(\d+)\.mp4$", x.name) for x in saidas.glob(prefixo + "_v*.mp4")) if m]
+    n = (max(ns) if ns else 1) if sufixo else max(ns, default=0) + 1
+    while sufixo and (saidas / ("%s_v%02d%s.mp4" % (prefixo, n, sufixo))).exists():
+        n += 1
+    return saidas / ("%s_v%02d%s.mp4" % (prefixo, n, sufixo))
+
+
+def conferir(mp4, tl, escala):
+    p = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(mp4)],
+                                  capture_output=True, text=True).stdout or "{}")
+    v = next((s for s in p.get("streams", []) if s["codec_type"] == "video"), {})
+    a = next((s for s in p.get("streams", []) if s["codec_type"] == "audio"), None)
+    dur, esperado = float(p.get("format", {}).get("duration", 0)), tl["duracao_frames"] / tl["fps"]
+    erros = []
+    if v.get("codec_name") != "h264" or v.get("pix_fmt") != "yuv420p":
+        erros.append("vídeo %s/%s (esperado h264/yuv420p)" % (v.get("codec_name"), v.get("pix_fmt")))
+    if abs(dur - esperado) > 1.5 / tl["fps"]:
+        erros.append("duração %.3f s (esperado %.3f s)" % (dur, esperado))
+    if a is None and (Path(mp4).parents[1] / "audio/mix.wav").is_file():
+        erros.append("sem faixa de áudio (o mix.wav existe)")
+    if a is not None and a.get("codec_name") != "aac":
+        erros.append("áudio %s (esperado aac)" % a.get("codec_name"))
+    return erros
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("projeto")
+    ap.add_argument("--render", choices=["previa", "final", "stills"])
+    ap.add_argument("--sem-legenda", action="store_true")
+    ap.add_argument("--quadros", default="", help="stills: frames separados por vírgula")
+    ap.add_argument("--pasta", choices=["revisao", "styleframes", "folhas"], default="revisao",
+                    help="stills: saidas/revisao, saidas/styleframes ou _organizacao/folhas (emendas do corte)")
+    ap.add_argument("--escala", type=float, default=1.0, help="só prévia e stills (0.5 = metade)")
+    ap.add_argument("--saida", help="final: nome do arquivo em saidas/ (o que `entrega.py --proximo-nome` imprime)")
+    a = ap.parse_args()
+    proj = Path(a.projeto).expanduser().resolve()
+    shot = _hf.ler(proj / "plano/shotlist.json") or {}
+    presos = [p["id"] for p in shot.get("planos", []) if p.get("rota") == "codigo" or p.get("vfx")]
+    if presos:
+        sys.exit("os planos %s usam 3D ou vfx, que ainda são do Remotion: rode `criar_projeto.py <projeto> --modelo <caminho> "
+                 "--motor remotion` (troca a linha motor: do projeto.md) e renderize pelo Remotion (video-motion)" % ", ".join(presos))
+    if motor_do_projeto(proj) == "remotion":
+        sys.exit("este projeto é do Remotion (motor: no projeto.md, ou pasta remotion/ sem a linha): renderize pela composição Video em remotion/")
+    if shutil.disk_usage(proj).free < 1.2e9:
+        sys.exit("erro: menos de 1,2 GB livres no disco; o HyperFrames recusa renderizar. Libere espaço.")
+    escala = a.escala if a.render in ("previa", "stills") else 1.0
+    index, esperadas, tl = _hf.gerar(proj, com_legenda=not a.sem_legenda, escala=escala)
+    cod, log = hf(proj, "lint")
+    if cod != 0 or re.search(r"\b[1-9]\d* errors?\b", log):
+        sys.exit("lint do HyperFrames reprovou:\n" + log[-2000:])
+    problemas = prova_de_montagem(index, esperadas)
+    if problemas:
+        sys.exit("montagem incompleta (não renderizo):\n- " + "\n- ".join(problemas))
+    print("hf/index.html ok: %d frames (%.2f s), camadas: %s" % (tl["duracao_frames"], tl["duracao_frames"] / tl["fps"], ", ".join(esperadas)))
+    if not a.render:
+        return
+    saidas = proj / "saidas"
+    saidas.mkdir(exist_ok=True)
+    if a.render == "stills":
+        qs = [int(x) for x in a.quadros.split(",") if x.strip()] or [0, tl["duracao_frames"] // 2, tl["duracao_frames"] - 1]
+        tmp = proj / "hf" / ".stills"
+        shutil.rmtree(tmp, ignore_errors=True)
+        cod, log = hf(proj, "snapshot", "--at", ",".join("%.4f" % (q / tl["fps"]) for q in qs), "--no-end", "--output", str(tmp), "--json", so_stdout=True)
+        try:
+            snaps = [Path(f["path"]) for f in json.loads(log[log.index("{"):log.rindex("}") + 1])["frames"]]
+        except ValueError:
+            snaps = []
+        if cod != 0 or len(snaps) != len(qs):
+            sys.exit("snapshot falhou:\n" + log[-2000:])
+        destino = proj / "_organizacao" / "folhas" if a.pasta == "folhas" else saidas / a.pasta
+        destino.mkdir(exist_ok=True)
+        n = 1 + max([int(m.group(1)) for m in (re.match(r"sf_v(\d+)_", x.name) for x in destino.glob("sf_v*")) if m], default=0)
+        for q, s in zip(qs, snaps):
+            shutil.copy2(s, destino / ("sf_v%02d_f%04d.png" % (n, q)))
+        print("stills: %s/sf_v%02d_f*.png" % (destino.relative_to(proj), n))
+        return
+    if a.render == "previa":
+        out, qual = proximo(saidas, "preview"), "draft"
+    else:
+        brief = _hf.ler(proj / "plano/brief.json") or {}
+        formato = "%dx%d" % (tl.get("largura") or 1080, tl.get("altura") or 1920)
+        base = "%s_%s_%s" % (datetime.date.today().isoformat(), proj.name, brief.get("formato") or formato)
+        if a.saida:
+            nome = Path(a.saida).name
+            out = saidas / (nome[:-4] + "_sem-legenda.mp4" if a.sem_legenda and not nome.endswith("_sem-legenda.mp4") else nome)
+            if out.exists():
+                sys.exit("erro: %s já existe (versões nunca sobrescrevem)" % out.relative_to(proj))
+        else:
+            out = proximo(saidas, base, "_sem-legenda" if a.sem_legenda else "")
+        qual = "delivery"
+    args = ["render", "--quality", qual, "-o", str(out)]
+    if a.sem_legenda:
+        args += ["--variables", '{"legenda":false}', "--strict-variables"]
+    cod, log = hf(proj, *args)
+    if cod != 0 or not out.is_file():
+        sys.exit("render falhou:\n" + log[-3000:])
+    erros = conferir(out, tl, escala)
+    print("%s %s" % ("REPROVADO" if erros else "ok", out.relative_to(proj)))
+    for e in erros:
+        print("  - " + e)
+    sys.exit(1 if erros else 0)
+
+
+if __name__ == "__main__":
+    main()

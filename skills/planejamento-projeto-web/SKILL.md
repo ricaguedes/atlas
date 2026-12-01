@@ -79,4 +79,4 @@ Landing ou site de marca em que a rolagem conta a história (hero em camadas, v�
 ## Armadilhas
 
 - Pixel e GA4 antes do consentimento reprovam o portão, mesmo com banner. RLS sem teste com anônimo, usuário e admin não passa.
-- Remotion e vídeo de marketing: skill `video`, não esta.
+- Vídeo de marketing (HyperFrames, Remotion): skill `video`, não esta.

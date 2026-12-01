@@ -15,7 +15,7 @@ Skill grande fica defasada e o agente pula partes. Por isso:
   | cada `references/*.md` | ≤ 200 linhas |
   | `references/` por skill | ≤ 5 arquivos |
   | seção "Armadilhas" | ≤ 10 itens |
-- **Cada fato mora em um lugar só.** Contratos (pastas, JSON, projeto Remotion, zona segura) só em `video/references/contratos.md`; render HTML → PNG/PDF (Chrome) só em `design/scripts/render.py`; precedência e mecânica de aprender só na `estudio`; as outras skills apontam para lá, não copiam.
+- **Cada fato mora em um lugar só.** Contratos (pastas, JSON, projeto de render, zona segura) só em `video/references/contratos.md`; render HTML → PNG/PDF (Chrome) só em `design/scripts/render.py`; precedência e mecânica de aprender só na `estudio`; as outras skills apontam para lá, não copiam.
 - **Melhorar = reescrever a seção no lugar certo**, nunca anexar "nota", "atualização", "importante: além disso". Se uma regra nova contradiz uma antiga, a antiga sai.
 - **Armadilhas cheias (10)?** Consolide: vire regra no passo certo do fluxo ou em reference, e apague da lista.
 - **Armadilha que um script consegue pegar vira checagem no script** (`qa.py`, `validar_plano.py`, `checar_pacote.py`, `estudio.py checar`, `tokens.py`), não linha de texto.
@@ -47,7 +47,7 @@ Skill grande fica defasada e o agente pula partes. Por isso:
 | `acervo` | base comum: bancos de imagem, vídeo, música, efeitos sonoros, ícones, fontes, 3D, texturas — com licença registrada |
 | `video` | porta de entrada: lê o estúdio, escolhe o caminho, chama as sub-skills, aprende no fim |
 | `video-editar` | material bruto → vídeo (organizar pasta, corte por transcrição, silêncio, legenda, montagem) |
-| `video-motion` | motion design nível After Effects em Remotion (receitas em `assets/`) |
+| `video-motion` | motion design nível After Effects e montagem: HyperFrames (principal, `montar_hf.py`) e Remotion (secundário) |
 | `video-roteiro` | brief → `roteiro.json` + `shotlist.json` |
 | `video-audio` | narração TTS + `palavras.json` + `visemas.json` + trilha + SFX + mix −14 LUFS |
 | `video-3d` | personagens e cenas 3D em código (Remotion + three.js) com fala sincronizada |
@@ -67,7 +67,7 @@ Skill grande fica defasada e o agente pula partes. Por isso:
 | `artes` | designer gráfico: folder, flyer, cartão, banner, anúncio estático; PDF de gráfica + prova automática |
 | `thumbnail` | capa de vídeo (YouTube, Shorts, Reels, TikTok) com checagem de leitura em miniatura |
 
-Ferramenta de edição: só Remotion. ffmpeg só para analisar, proxy, extrair, mixar áudio e medir.
+Motor de render: HyperFrames (principal; HTML + GSAP gerados dos JSON do plano) e Remotion (secundário: 3D com personagens e vfx). Linha do tempo única: `video/scripts/tempo.py`. ffmpeg só para analisar, proxy, extrair, mixar áudio, medir e a voz editada.
 
 ## 4. Estúdio: usuário, clientes, temporadas (se adapta ao uso)
 

@@ -1,6 +1,6 @@
 # Montagem: componentes, proxy e voz da edição
 
-Leia na fase B. Projeto Remotion, `staticFile`, `public/` por link e composição `Video`: `contratos.md` (seção "Projeto Remotion"); API do Remotion: skills oficiais do projeto.
+Leia na fase B. Projeto de render (HyperFrames principal, Remotion secundário): `contratos.md` (seção "Projeto de render"). No HyperFrames o `montar_hf.py` (video-motion) monta o material pelo `timeline.json`: um `<video>` por trecho, com início na fonte exato; nada a copiar. As seções abaixo sobre `src/editar/` valem para o motor Remotion.
 
 ## O que entra em `remotion/src/editar/`
 
@@ -25,9 +25,9 @@ Importam só `../tema` (`TEMA`, para o fundo); legenda, transições, trilha e e
 
 A `Video` carrega o EDL uma vez (`carregarEdl()` no `calculateMetadata`) e passa `edl`; a duração do plano vem do `shotlist` (`duracao_frames`), que deve ser `duracaoEmFrames(edl)` para a timeline inteira.
 
-## `VozEditada`: o som da edição
+## Voz editada: o som da edição
 
-Comando: B3 do `SKILL.md`. Só áudio (leva segundos): cada trecho toca o som original com `trimBefore`, fade de ~30 ms nas bordas; WAV 48 kHz estéreo. Mesma conta de frames da imagem: `ffprobe` dá `frames / fps` (até 1 frame de diferença do `duracao_ms` do EDL). Refaça sempre que o `edl.json` mudar.
+Comando: B3 do `SKILL.md` (`voz_editada.py`, ffmpeg, leva segundos; vale nos dois motores): cada trecho sai da fonte pelos mesmos frames da imagem, fade de ~30 ms nas bordas; WAV 48 kHz estéreo. Mesma conta de frames da imagem: `ffprobe` dá `frames / fps` (até 1 frame de diferença do `duracao_ms` do EDL). Refaça sempre que o `edl.json` mudar.
 
 ## Proxy H.264 (HEVC, VFR, HDR, 4K)
 
@@ -42,8 +42,9 @@ O Chrome do render não decodifica HEVC/ProRes (cai em `OffthreadVideo`, lento) 
 Stills das emendas em `_organizacao/folhas/` (`saidas/revisao` é da `video-revisao`):
 
 ```bash
-cd <projeto>/remotion && npx remotion still PreviaEdicao ../_organizacao/folhas/emenda_t02.jpg --frame=54 --scale=0.5
+python3 <skills>/video-motion/scripts/montar_hf.py <projeto> --render stills --quadros 53,54 --escala 0.5 --pasta folhas   # quadros vizinhos de cada emenda
 ```
+(Remotion: `npx remotion still PreviaEdicao … --frame=54 --scale=0.5` em `remotion/`.)
 
 Frames das emendas: `montar_edl.py --validar`. Com a `Video` pronta, veja também o gancho e o último frame.
 

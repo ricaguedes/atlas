@@ -21,6 +21,9 @@ import re
 import sys
 import unicodedata
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "video", "scripts"))
+import tempo  # noqa: E402  linha do tempo única
+
 FORMATOS = {"tela-cheia", "sobreposicao", "lateral-esq", "lateral-dir", "enfase"}
 SAIDAS = {"corte", "cima", "baixo", "esq", "dir"}
 STATUS = {"proposto", "aprovado", "feito"}
@@ -54,13 +57,8 @@ def tc(ms):
 
 def frames_edl(edl):
     """Início (frame) de cada trecho e total, pela mesma conta do edl.ts (sem deriva de arredondamento)."""
-    fps, acum, pos, out = edl["fps"], 0, 0, []
-    for t in edl["trechos"]:
-        acum += t["fim_ms"] - t["inicio_ms"]
-        fim = max(pos + 1, arred(acum * fps / 1000.0))
-        out.append((t["id"], pos))
-        pos = fim
-    return out, pos
+    tf = tempo.trechos_em_frames(edl)
+    return [(t["id"], x["inicio"]) for t, x in zip(edl["trechos"], tf)], (tf[-1]["fim"] if tf else 0)
 
 
 def linha_do_tempo(proj):

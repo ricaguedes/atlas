@@ -22,7 +22,7 @@ import unicodedata
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 import _cortes as C  # noqa: E402
-from palavras_json import meio_para_cima, timeline  # noqa: E402
+from palavras_json import meio_para_cima, tempo, timeline  # noqa: E402,F401
 
 CFG = dict(aberto=1.0, fechado=1.18, olhos_y=0.35, deriva_min=0.03, deriva_max=0.06, deriva_por_s=0.012,
            punch_pct=0.08, punch_sobe=0.06, punch_sobe_s=0.1, punch_assenta_s=0.3, punch_solta_s=0.4,
@@ -157,17 +157,8 @@ def rostos_por_track(projeto, edl, avisos):
 
 def _trechos(edl):
     """[(trecho, frame inicial, frame final exclusivo, ms inicial)] pela conta de frames do edl.ts."""
-    fps, tl, out = edl["fps"], timeline(edl), []
-    for i, (t, pos_ms, _) in enumerate(tl):
-        a = int(round(pos_ms * fps / 1000.0))
-        b = int(round(tl[i + 1][1] * fps / 1000.0)) if i + 1 < len(tl) else None
-        out.append([t, a, b, pos_ms])
-    acum = 0
-    for o in out:
-        acum += o[0]["fim_ms"] - o[0]["inicio_ms"]
-    fim = max(out[-1][1] + 1, meio_para_cima(acum * fps / 1000.0))
-    out[-1][2] = fim
-    return [tuple(o) for o in out]
+    fps = edl["fps"]
+    return [(t, tf["inicio"], tf["fim"], tf["inicio"] * 1000.0 / fps) for t, tf in zip(edl["trechos"], tempo.trechos_em_frames(edl))]
 
 
 # ---- planejamento ----------------------------------------------------------------------------------------------

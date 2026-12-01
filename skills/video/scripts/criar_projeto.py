@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Cria (ou completa) o projeto Remotion do vídeo em <projeto>/remotion. Idempotente: nada que já existe é sobrescrito.
+"""Cria (ou completa) o projeto do vídeo. Motor principal HyperFrames (--motor hyperframes, padrão): pastas do contrato + hf/ com
+o GSAP de versão fixa; o HTML sai do montar_hf.py da video-motion. Motor secundário Remotion (--motor remotion; padrão de 3d e
+vfx) em <projeto>/remotion, como abaixo. Idempotente: nada que já existe é sobrescrito.
 
 Faz, nesta ordem:
   1. pastas do contrato (references/contratos.md) e `remotion/` em branco (create-video na versão testada + skills oficiais);
@@ -23,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -231,15 +234,76 @@ def resumo(rel: Relatorio, modelo: str, rem: Path):
     print("Projeto em %s (caminho principal: %s). Rode os comandos dentro de remotion/, gravando em ../saidas/." % (rem, modelo))
 
 
+HF_VERSAO, GSAP_VERSAO = "0.10.4", "3.15.0"
+GSAP_URL = "https://cdn.jsdelivr.net/npm/gsap@%s/dist/gsap.min.js" % GSAP_VERSAO
+
+
+def gsap_cache() -> Path:
+    """GSAP de versão fixa, baixado 1x para ~/.cache/estudio/gsap/<versão>/ (fora do projeto e das skills)."""
+    c = Path(os.environ.get("ESTUDIO_CACHE", Path.home() / ".cache" / "estudio")) / "gsap" / GSAP_VERSAO / "gsap.min.js"
+    if not c.is_file():
+        import urllib.request
+        c.parent.mkdir(parents=True, exist_ok=True)
+        tmp = c.with_suffix(".baixando")
+        with urllib.request.urlopen(GSAP_URL, timeout=60) as r, open(tmp, "wb") as f:
+            f.write(r.read())
+        if b"gsap" not in tmp.read_bytes()[-4000:] and tmp.stat().st_size < 50000:
+            tmp.unlink()
+            sys.exit("ERRO: download do GSAP veio incompleto; rode de novo")
+        os.replace(tmp, c)  # nunca deixa um arquivo pela metade no cache
+    return c
+
+
+def marcar_motor(proj: Path, motor: str, trocar: bool = False):
+    """Linha `motor:` do projeto.md (versão fixa do motor neste vídeo; trocar no meio muda o que já foi aprovado).
+    Com --motor explícito (trocar), regrava a linha e avisa."""
+    md = proj / "projeto.md"
+    t = md.read_text(encoding="utf-8") if md.is_file() else ""
+    atual = re.search(r"^motor:\s*(\S+)", t, re.M)
+    if atual and (not trocar or atual.group(1) == motor):
+        return
+    if atual:
+        print("AVISO: motor trocado de %s para %s neste vídeo" % (atual.group(1), motor))
+        md.write_text(re.sub(r"^motor:.*$", "motor: %s" % motor, t, count=1, flags=re.M), encoding="utf-8")
+        return
+    md.write_text(t + ("" if not t or t.endswith("\n") else "\n") + "motor: %s\n" % motor, encoding="utf-8")
+
+
+def criar_hyperframes(proj: Path, modelo: str, simular: bool, trocar: bool = False) -> int:
+    """Projeto HyperFrames: hf/ com o GSAP de versão fixa (sem npm install). O HTML é gerado pelo montar_hf.py da video-motion."""
+    if versao_node() < 22:
+        sys.exit("ERRO: precisa de Node 22 ou mais (mac: brew install node; Windows: winget install OpenJS.NodeJS.LTS).")
+    if not shutil.which("ffmpeg"):
+        print("AVISO: ffmpeg não encontrado (mac: brew install ffmpeg; Windows: winget install Gyan.FFmpeg)")
+    gsap = proj / "hf" / "assets" / "gsap.min.js"
+    print("criar: %s (pastas do contrato), hf/assets/gsap.min.js (GSAP %s), motor: hyperframes@%s" % (proj, GSAP_VERSAO, HF_VERSAO))
+    if simular:
+        return 0
+    for sub in LINKS + ["saidas"] + SUBPASTAS:
+        (proj / sub).mkdir(parents=True, exist_ok=True)
+    gsap.parent.mkdir(parents=True, exist_ok=True)
+    if not gsap.is_file():
+        shutil.copy2(gsap_cache(), gsap)
+    marcar_motor(proj, "hyperframes@" + HF_VERSAO, trocar)
+    print("Projeto %s pronto (caminho %s, motor HyperFrames). Monte e renderize com "
+          "python3 <skills>/video-motion/scripts/montar_hf.py %s" % (proj, modelo, proj))
+    return 0
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(line_buffering=True)  # saída na ordem certa quando redirecionada
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("projeto", help="pasta do projeto (criada se não existir)")
     ap.add_argument("--modelo", choices=["editar", "motion", "3d", "vfx"], default="motion")
+    ap.add_argument("--motor", choices=["hyperframes", "remotion"],
+                    help="padrão: hyperframes (principal); 3d e vfx usam remotion (secundário) até serem portados")
     ap.add_argument("--simular", action="store_true", help="só mostra o que faria")
     a = ap.parse_args()
     proj = Path(a.projeto).expanduser().resolve()
+    motor = a.motor or ("remotion" if a.modelo in ("3d", "vfx") else "hyperframes")
+    if motor == "hyperframes":
+        return criar_hyperframes(proj, a.modelo, a.simular, trocar=bool(a.motor))
     rem = proj / "remotion"
     if versao_node() < 22:
         sys.exit("ERRO: precisa de Node 22 ou mais (mac: brew install node; Windows: winget install OpenJS.NodeJS.LTS).")
@@ -267,6 +331,7 @@ def main():
     resumo(rel, a.modelo, rem)
     if a.simular:
         return 0
+    marcar_motor(proj, "remotion@" + REMOTION_TESTADO, trocar=bool(a.motor))
     r = subprocess.run(["npx", "tsc", "--noEmit"], cwd=str(rem), shell=(os.name == "nt"))
     if r.returncode != 0:
         print("AVISO: `tsc --noEmit` achou erros (acima). Projeto criado; corrija antes de renderizar.")

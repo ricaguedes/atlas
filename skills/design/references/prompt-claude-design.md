@@ -26,7 +26,7 @@ Preencha todo `{{...}}` com o resumo da direção e a marca (onde o usuário dis
 ```
 Crie o DESIGN SYSTEM de {{nome}} e as telas-chave que o provam. Ele vai servir para
 {{site/loja/sistema em React + Vite + TypeScript, Tailwind CSS v4 e shadcn/ui, ícones lucide-react}}
-{{e para vídeos curtos (Reels 1080×1920) feitos em Remotion}}.
+{{e para vídeos curtos (Reels 1080×1920) feitos em HyperFrames (HTML + GSAP)}}.
 Interface em português do Brasil, com conteúdo real do negócio (nada de lorem ipsum).
 
 ## Contexto

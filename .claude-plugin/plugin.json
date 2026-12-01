@@ -1,7 +1,7 @@
 {
   "name": "atlas",
-  "version": "1.5.0",
-  "description": "Atlas: 31 skills for Claude Code and Codex. Video production (Remotion, motion, 3D, AI, VFX, audio, review), visual identity and design systems, licensed media, social content, product photos, business documents, websites, mobile and desktop apps, zero-downtime migrations. Skills em pt-BR.",
+  "version": "2.0.0",
+  "description": "Atlas: 31 skills for Claude Code and Codex. Video production (HyperFrames, Remotion, motion, 3D, AI, VFX, audio, review), visual identity and design systems, licensed media, social content, product photos, business documents, websites, mobile and desktop apps, zero-downtime migrations. Skills em pt-BR.",
   "author": {
     "name": "ricaguedes",
     "url": "https://github.com/ricaguedes"
@@ -11,6 +11,7 @@
   "license": "MIT",
   "keywords": [
     "video",
+    "hyperframes",
     "remotion",
     "motion-design",
     "design-system",

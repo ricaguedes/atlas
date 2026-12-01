@@ -138,10 +138,11 @@ CHAVES DE API (opcionais)
  Feche e abra o terminal (e o assistente) depois.
  NUNCA cole a chave no chat nem num arquivo do projeto. O estúdio recusa guardar senhas e chaves.
 
-LICENÇA DO REMOTION
--------------------
- O vídeo usa o Remotion: grátis para pessoa física e empresa de até 3 pessoas.
- Acima disso é preciso licença (remotion.dev/license).
+MOTORES DE VÍDEO E LICENÇAS
+---------------------------
+ O vídeo é renderizado no HyperFrames (Apache-2.0, sem limite de pessoas).
+ Personagens 3D e efeitos visuais ainda usam o Remotion: grátis para pessoa física e
+ empresa de até 3 pessoas; acima disso é preciso licença (remotion.dev/license).
 
 ENCONTROU UM PROBLEMA OU TEM UMA IDEIA?
 ---------------------------------------

@@ -33,7 +33,7 @@ import unicodedata
 from typing import Any, Dict, List, Optional, Tuple
 
 PASTA_ORG = "_organizacao"
-IGNORAR_DIRS = {PASTA_ORG, "remotion", "saidas", "proxies", "node_modules", "plano", "audio", "elenco", "gerado"}  # pastas do contrato
+IGNORAR_DIRS = {PASTA_ORG, "hf", "remotion", "saidas", "proxies", "node_modules", "plano", "audio", "elenco", "gerado"}  # pastas do contrato
 ESTRUTURA = ["brutos/video", "brutos/audio", "brutos/imagem", "marca", "docs", "outros", "saidas"]
 
 EXT_VIDEO = {"mp4", "mov", "m4v", "avi", "mkv", "webm", "mts", "m2ts", "3gp", "mpg", "mpeg", "wmv", "flv", "mxf"}
