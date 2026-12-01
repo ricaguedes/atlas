@@ -18,6 +18,13 @@ Leia para texto além do `StaggerText`/`MaskLine`, legenda, fontes ou tamanhos.
 | decode | `random(seed+frame)` sobre um charset até o frame de travar (`Scramble`) |
 | marca-texto/sublinhado/círculo | `@remotion/rough-notation` (`Marker`) |
 
+## Grupos e linhas que chegam aos poucos
+
+- **Grupo que chega em sequência fica centrado como um só:** o 1º nasce no centro; a cada chegada o grupo inteiro desliza até recentrar (`grupoCentrado` de `mapa.tsx`: as curvas se somam, nunca para e recomeça). Nunca deixe o 1º sozinho deslocado, esperando o espaço do próximo.
+- **Linha no ritmo da fala:** cada palavra entra no ms em que é dita e a linha recentra a cada palavra (~0,5 s, `power3.out`) — `Enfase`. Alternativa: a linha inteira apagada e cada palavra acende quando dita. Revelar palavra a palavra **sem** recentrar deixa o começo torto: nunca. Título curto entra inteiro e a palavra-chave ganha o punch na hora dela.
+- Meça larguras pelo prefixo da linha no navegador (`measureText` com o mesmo peso e `wordSpacing`), depois das fontes carregadas; somar palavras soltas desalinha os espaços. Contorno grosso come o espaço: devolva-o em `wordSpacing`.
+- Texto digitado: ~23 caracteres/s, cada letra com borda suave (opacidade + desfoque); várias linhas com 3–4 f de defasagem.
+
 ## Detalhes
 
 - **Tracking animado**: `letterSpacing` de 0,22 em → −0,01 em ao entrar (fecha e "puxa"). Display grande: −0,01 a −0,03 em; caixa-alta pequena: +0,05 a +0,12 em.

@@ -8,6 +8,7 @@ As skills apontam para a seção (ex.: `metodo.md` §Verificar). Regra de ouro d
 - Até 4 perguntas por rodada, com opções e a recomendada marcada ("sim" aceita a recomendada). Claude Code: opções clicáveis; Codex: numeradas.
 - Pergunta que depende de outra fica para a rodada seguinte.
 - "Tanto faz" ou "não sei": siga a recomendada e avise em 1 linha.
+- Plano grande, ou o usuário pede para testar a ideia ("me sabatina", "grill me"): skill `sabatina` (responde sozinho o que dá e só pergunta a dúvida real).
 
 ## Decidir
 

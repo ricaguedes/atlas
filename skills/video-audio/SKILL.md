@@ -28,8 +28,11 @@ python3 $S/visemas.py                  # audio/visemas.json (só se há personag
 python3 $S/musica.py <projeto> --descricao "..."  # audio/trilha.mp3 pelo Lyria (--simular: sem custo)
 python3 $S/batidas.py                  # audio/batidas.json a partir de audio/trilha.*
 python3 $S/cronometrar.py              # inicio_frame/duracao_frames em plano/shotlist.json
+python3 $S/eventos_sfx.py <projeto> [--aplicar]   # plano/sfx-proposta.md; --aplicar grava o `sfx` do shotlist
 python3 $S/mixar.py [--limpar-voz]     # audio/mix.wav + relatório de medidas
-node $S/whisper.mjs transcrever <arquivo> --saida <json> [--modelo large-v3-turbo|small] [--glossario <txt>]
+python3 $S/separar.py <arquivo[#ini-fim]> --projeto . [--faixas 4]   # gerado/audio/<nome>_separar_vNN/voz.wav + sem_voz.wav (Demucs, opcional)
+python3 $S/eventos_sfx.py <projeto> --indexar <pasta> | --buscar "short bright whoosh"   # biblioteca do usuário; busca por descrição com CLAP (opcional)
+node $S/whisper.mjs transcrever <arquivo> --saida <json> [--modelo large-v3-turbo|small] [--glossario <txt>] [--alinhar whisperx]
 ```
 
 1. **Narrar.** Lê `plano/roteiro.json` e `brief.voz`; uma chamada por fala (cache por texto+voz+emoção: mudar uma fala refaz só ela). Pausas: `--pausa-ms` (450), `--pausas f01=900`, `--inicio-ms` (200), `--cauda-ms` (800). Voz: `personagens[].voz` → `brief.voz.voz` → padrão feminino/masculino; texto livre ("masculina grave") vira o padrão do gênero, com aviso. `falas: []` não narra.
@@ -37,13 +40,14 @@ node $S/whisper.mjs transcrever <arquivo> --saida <json> [--modelo large-v3-turb
 3. **Visemas** (caminho `3d`): regras pt-BR para Oculus 15, boca 33 ms antes do som, `sil` nas pausas.
 4. **Batidas** (com trilha): BPM, batidas e fortes (1º tempo do compasso). `--bpm N` fixa o andamento; `--duracao-s` estende a grade além do fim da trilha (o mix repete em loop). "Grade pouco nítida": confira de ouvido.
 5. **Cronometrar** (regras do contrato). Plano sem fala ocupa a pausa entre falas (estimativa escalada, aviso fora de ×0,5–×2) e vai para a batida mais próxima (±6 frames) sem invadir a fala vizinha. Sem `palavras.json`: `round(duracao_s_estimada × fps)` encadeado. Aviso "só N frames de pausa": aumente `--pausas` e rode de novo. Mudou narração (ou trilha): rode de novo (e `batidas.py`).
-6. **Mixar.** O relatório traz voz, trilha, ducking medido, cada sfx com seu instante, LUFS e dBTP: entregue as medidas à `video-revisao`.
+6. **SFX por eventos.** Depois de corte, mapa e câmera travados (sem `mapa.json` ou `camera.json` usa só o shotlist e o EDL; cortes do EDL ficam mudos se não sabe quais mudam o enquadramento). Mostre `plano/sfx-proposta.md` ao usuário e ajuste por número: `--ajustar "sfx05 tira" "sfx03 um frame antes" "sfx07 troca"` (o ajuste sobrevive a nova rodada); `--aplicar` grava `nome@segundos` no shotlist. Pasta de sons do usuário: `--indexar <pasta>` (duração útil, pico, forma).
+7. **Mixar.** O relatório traz voz, trilha, ducking medido, cada sfx com o instante do evento e o início do som, LUFS, dBTP e os avisos de sfx (densidade, arquivo repetido, camadas demais, mais alto que a voz, pico que não cabe antes do evento): corrija no shotlist e mixe de novo; entregue as medidas à `video-revisao`.
 
 Caminho `editar`: sem `narracao.wav`, o `mixar.py` usa `audio/voz_editada.wav` (B3 da `video-editar`); o plano `midia: "plano/edl.json"` é o 1º e dura o EDL, travado. Trilha e BPM antes da motion; o mix por último.
 
 ## Transcrição
 
-`whisper.mjs` é o único whisper.cpp do pacote (fala gravada e alinhamento de TTS; instalação em `references/provedores.md`). Devolve `Caption[]` em palavras inteiras (`text` com espaço antes). Padrão `large-v3-turbo`; `small` basta para alinhar TTS e rascunho. `--glossario <txt>` (um termo por linha): termo quase acertado é avisado, nunca trocado.
+`whisper.mjs` é o único whisper.cpp do pacote (fala gravada e alinhamento de TTS; instalação em `references/provedores.md`). Devolve `Caption[]` em palavras inteiras (`text` com espaço antes). Padrão `large-v3-turbo`; `small` basta para alinhar TTS e rascunho. `--glossario <txt>` (um termo por linha): termo quase acertado é avisado, nunca trocado. `--alinhar whisperx` (opcional) refina início e fim de cada palavra no sinal (medido: erro mediano 43 ms contra 640 ms do whisper.cpp puro; ~10 s a mais por minuto) e cai sozinho para o whisper.cpp se não estiver instalado. Voz com música ou barulho de fundo: separe antes com `separar.py`.
 
 ## Provedor de voz
 
@@ -62,8 +66,12 @@ Escrita para voz: `video-roteiro`. `audio/pronuncias.json` vale antes do TTS; `p
 
 ## Trilha e SFX
 
-- Trilha instrumental, sem vocal, em `audio/trilha.wav|mp3` (o mix repete em loop e faz fade). De onde vem, nesta ordem: (1) faixa do usuário, inclusive do Suno: `python3 $S/musica.py <projeto> --arquivo <faixa> --licenca "<plano ou licença> — <fonte>"`; (2) **Lyria** com chave Gemini: `musica.py <projeto> --descricao "<estilo, instrumentos, clima>" [--bpm N]` (centavos por faixa; `--simular` mostra o preço e grava a estimativa; saída 3 = sem orçamento no brief: pergunte; ouça antes de seguir); (3) banco grátis do `acervo`. Os três trocam a trilha do mesmo jeito: a anterior vai para `audio/trilhas/` com a licença, e a nova já entra com a linha em `licencas.md`. Nunca copie por cima de `audio/trilha.*`. Prompt, modelos e termos: `references/mix-musica-sfx.md`. Sem música (`brief.musica`): nada de `trilha.*` em `audio/`.
-- SFX: sintaxe no contrato; sons, posição, variação e teto em `references/mix-musica-sfx.md`. Sem arquivo em `audio/sfx/<nome>.*` é sintetizado (sem rede, sem licença); arquivo seu vence e vai para `licencas.md` (`--sfx-licenca`). Um sfx por evento com causa na tela, nunca um por palavra.
+- Trilha instrumental, sem vocal, em `audio/trilha.wav|mp3` (o mix repete em loop e faz fade). De onde vem, nesta ordem: (1) faixa do usuário, inclusive do Suno: `python3 $S/musica.py <projeto> --arquivo <faixa> --licenca "<plano ou licença> — <fonte>"`; (2) **Epidemic Sound**, só se o usuário é assinante (conector MCP; música recortada no tamanho exato do vídeo, mesma entrada do `--arquivo`, com `--licenca "Epidemic Sound, plano <x> — <url>"`; conector, planos e licença: `<skills>/acervo/references/fontes.md`, uso: `references/mix-musica-sfx.md`); (3) **Lyria** com chave Gemini: `musica.py <projeto> --descricao "<estilo, instrumentos, clima>" [--bpm N]` (centavos por faixa; `--simular` mostra o preço e grava a estimativa; saída 3 = sem orçamento no brief: pergunte; ouça antes de seguir); (4) banco grátis do `acervo`. Todos trocam a trilha do mesmo jeito: a anterior vai para `audio/trilhas/` com a licença, e a nova já entra com a linha em `licencas.md`. Nunca copie por cima de `audio/trilha.*`. Prompt, modelos e termos: `references/mix-musica-sfx.md`. Sem música (`brief.musica`): nada de `trilha.*` em `audio/`.
+- SFX: sintaxe no contrato (`nome`, `nome@segundos`, `nome@fim`); sons, alinhamento por papel, regra de densidade e a proposta por eventos em `references/mix-musica-sfx.md`. Sem arquivo em `audio/sfx/<nome>.*` é sintetizado (sem rede, sem licença); arquivo seu ou do Epidemic vence e vai para `licencas.md` (`--sfx-licenca "<licença> — <url>"`). Um sfx por evento com causa na tela, nunca um por palavra: quem decide é o `eventos_sfx.py`, não o texto da fala.
+
+## Ferramentas locais opcionais
+
+Demucs (separar voz e música: `separar.py`, quando usar em vez de `--limpar-voz`), CLAP (buscar sfx por descrição em inglês) e WhisperX (alinhar palavras): números medidos, licenças e instalação mac/Windows em `references/ferramentas-audio.md` (leia ao usar uma delas). Instalam no ambiente da `video-vfx`: `python3 <skills>/video-vfx/scripts/vfx_doctor.py --instalar demucs|clap|whisperx`.
 
 ## Armadilhas
 

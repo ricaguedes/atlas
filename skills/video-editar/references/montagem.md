@@ -8,10 +8,11 @@ O `criar_projeto.py --modelo editar` copia `assets/` desta skill (sem sobrescrev
 
 | arquivo | papel |
 |---|---|
-| `edl.ts` | zod do `edl.json`, `carregarEdl()` (chame no `calculateMetadata`), `trechosEmFrames()`, `duracaoEmFrames()` |
+| `edl.ts` | zod do `edl.json`, `carregarEdl()` (chame no `calculateMetadata`; traz `plano/camera.json` em `edl.camera` quando existe), `trechosEmFrames()`, `duracaoEmFrames()` |
 | `PlanoMaterial.tsx` | `<PlanoMaterial plano edl />`: imagem **muda** do plano `material` |
 | `Composicoes.tsx` | `<ComposicoesEditar />` (no `Root.tsx`): `VozEditada` (só áudio) e `PreviaEdicao` (só imagem do EDL) |
 | `Reenquadro.tsx` | janela vertical sobre fonte 16:9 (fonte horizontal para entrega vertical) |
+| `Camera.tsx`, `cameraDados.ts` | câmera do material (`plano/camera.json`) por cima do reenquadro; sem o arquivo, nada muda |
 
 Importam só `../tema` (`TEMA`, para o fundo); legenda, transições, trilha e efeitos são da `video-motion`.
 

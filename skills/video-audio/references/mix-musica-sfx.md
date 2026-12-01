@@ -8,7 +8,7 @@ Dono único dos números de mix e da fórmula do BPM.
 2. **Trilha**: loop até a duração, `afade` de entrada (0,5 s) e saída (1,5 s), ganho para `--trilha-lufs` (−22 LUFS na trilha inteira; sem voz, −2 LU do alvo).
 3. **Ducking**: `sidechaincompress` pela voz, razão 4:1, ataque 60 ms, soltura 350 ms; limiar de `--duck-db` (12) para voz típica (~ −20 dBFS RMS). O relatório mede o abaixamento real (trilha dentro das falas, sem 150 ms de cada ponta, com e sem ducking).
 4. **Recuo antes do impacto**: a trilha cai `--recuo-db` (6 dB, rampa de 20 ms) nos 5 frames antes de cada `hit` e `sub-drop` (0 desliga).
-5. **SFX**: `adelay` na posição do shotlist, ganho `--sfx-db` (−12 dB) + o ajuste de cada som (tabela abaixo); sintéticos com pico −3 dBFS.
+5. **SFX**: `adelay` na posição do shotlist (alinhada pelo papel, abaixo), ganho `--sfx-db` (−12 dB) + o ajuste de cada som (tabela abaixo); sintéticos com pico −3 dBFS. Depois do mix, compara cada sfx com a voz (aviso se mais alto).
 6. **Soma** sem normalização (`amix normalize=0`). Picos que impedem o alvo (loudnorm linear não sobe sem estourar o true peak): ganho antes e limitador (teto −1,7 dBFS, ataque 5 ms), com aviso. Depois **loudnorm em 2 passes** (mede; aplica `measured_*` com `linear=true`) e medida final com `ebur128` (LUFS integrado, LRA, true peak). Saída `pcm_s16le` 48 kHz estéreo.
 
 Alvos: −14 LUFS e −1 dBTP para Reels/TikTok/Shorts (sem alvo oficial das redes; −14 é o seguro). YouTube longo e podcast: `--lufs -16`. Aprovado = LUFS a ±1 do alvo e true peak ≤ limite + 0,1; senão saída 3.
@@ -30,21 +30,40 @@ Fala parece 2–3 dB mais alta que música no mesmo LUFS: não suba a trilha par
 
 Outro nome é erro. Sem arquivo em `audio/sfx/<nome>.*`, o `mixar.py` sintetiza em `audio/.cache/sfx/<nome>.v2.<0-2>.wav`; arquivo seu de mesmo nome vence (sem variação).
 
-| nome | duração | som | ajuste | âncora |
+| nome | duração | som | ajuste | alinha pelo |
 |---|---|---|---|---|
-| `whoosh` | 0,46 s | ruído rosa, corte e volume em sino; pico no centro | 0 dB | centro (automático) ou fim (`@fim`) |
-| `whip` | 0,28 s | mais curto e agudo, ataque rápido | 0 dB | fim (`@fim`) |
+| `whoosh` | 0,46 s | ruído rosa, corte e volume em sino; pico no centro | 0 dB | pico |
+| `whip` | 0,28 s | mais curto e agudo, ataque rápido | 0 dB | pico |
 | `hit` | 1,1 s | seno de 140 para 42 Hz + estalo | +3 dB | ataque |
-| `riser` | 2,0 s | ruído que abre o filtro e sobe de volume + glissando; termina no pico | −2 dB | fim (`@fim`) |
+| `riser` | 2,0 s | ruído que abre o filtro e sobe de volume + glissando; termina no pico | −2 dB | fim do som |
 | `pop` | 0,18 s | bolha: seno curto com queda de tom | −2 dB | ataque |
 | `ding` | 1,3 s | sino com parciais inarmônicos | −2 dB | ataque |
 | `click` | 0,08 s | estalo seco | −4 dB | ataque |
 | `sub-drop` | 1,8 s | seno de 96 para 26 Hz, cauda longa | +3 dB | ataque |
 
-- **Posição.** O ataque (1ª amostra a −30 dB do pico) é medido em cada arquivo e cai no instante do evento. Whoosh, whip e riser (sem ataque) entram no início; com `@fim` terminam no fim do plano. Camada típica: `riser@fim` no plano que leva ao corte e `hit` no seguinte.
-- **Variação e teto.** 3 tomadas por nome sintético (tom ±8%, duração ±10%, ruído com semente própria): a n-ésima ocorrência usa a tomada n mod 3 (determinístico). Mais de 1 sfx a cada 2,5 s (o whoosh automático conta) soa genérico: o `mixar.py` avisa; tire os sem causa na tela.
-- **Whoosh automático** (`whip`/`zoom`, não liste): centro em `inicio_frame(plano seguinte) + T/2` (T = 10 frames).
+- **Alinhamento pelo papel** (o instante do evento é o início do plano, `@segundos` ou `@fim`): impacto (`hit`, `sub-drop`) com o transiente no quadro do evento; `whoosh` e `whip` com o **pico de energia** (RMS em quadros de 10 ms, centro da região a 1,5 dB do máximo; não o ataque) no evento; `pop`, `click` e `ding` começam no evento (1ª amostra a −30 dB do pico, silêncio inicial não conta); `riser` termina no evento. Camada típica: `riser@3.2` + `hit@3.2` + `sub-drop` 1 quadro depois. O relatório mostra o instante do evento e quando o som começa; pico ou ataque que não cabe antes de 0 s dá aviso.
+- **Variação.** 3 tomadas por nome sintético (tom ±8%, duração ±10%, ruído com semente própria): a n-ésima ocorrência usa a tomada n mod 3 (determinístico). O mesmo arquivo não volta em menos de 20 s (aviso).
+- **Densidade (regra única).** Conta **momentos**, não sfx: sons a até 4 quadros um do outro são camadas do mesmo evento e contam 1; no máximo 3 camadas por momento. Corpo: no máximo 1 momento a cada 2,5 s; gancho (até `mapa.gancho_fim_ms`, padrão 4 s): 1 a cada 1,2 s. O whoosh automático conta. O `mixar.py` avisa; o `eventos_sfx.py` já propõe dentro dela.
+- **Whoosh automático** (`whip`/`zoom`, não liste): pico em `inicio_frame(plano seguinte) + T/2` (T = 10 frames).
 - Sfx de arquivo: pico perto de −3 dBFS (silêncio no início não atrapalha); de banco externo, confira a licença e passe `--sfx-licenca`.
+
+## Proposta de sfx por eventos (`eventos_sfx.py`)
+
+Junta, no tempo do vídeo final, só o que **aparece**; escreve `plano/sfx-proposta.md` (sfx01…) e `.json`. Rode depois de `cronometrar.py`, do `edl.json`, do `mapa.json` e do `camera.json`.
+
+| evento | som |
+|---|---|
+| corte do EDL com `alternancia` na câmera | `whip` (forte: `whoosh`), pico na emenda; jump cut sem mudança: nada |
+| câmera `chegada` (pico onde freia) e `rampa` (pico no quadro mais rápido) | `whip` leve, `whoosh` médio e forte |
+| câmera `punch` | `hit` (leve: `pop`); `trava` e aproximação lenta: nada; qualquer câmera sob `tela-cheia`: nada |
+| entrada/saída de item do mapa, gatilho | tela-cheia e lateral `whoosh`; sobreposição `whip`; ênfase e gatilho `pop`; saída com movimento `whip` |
+| `whip`/`zoom` do shotlist | whoosh automático do mix; `corte` entre rotas diferentes: `whip` leve |
+
+- **Um protagonista por evento**; camadas: principal, grave (`sub-drop` só nos fortes, 1 a cada 20 s), apoio (`riser` que termina no evento: só no ápice e em `hit` forte, com 2 s livres e 0,5 s de respiro, 1 a cada 20 s), doce (`click` 1 quadro antes, quando o grave não cabe).
+- **Escalada:** o maior impacto (hit + sub-drop + riser) vai no ápice do gancho (o evento mais forte até `gancho_fim_ms`, o último em caso de empate); antes dele nada acima de médio; no corpo nada acima de forte, sem riser de novo em menos de 20 s.
+- **Poda:** maior peso primeiro, dentro da regra de densidade; o que perde vira linha em "Descartados" com o motivo. Sem saída de mesmo papel (whoosh↔whip, pop↔click), o repetido em 20 s sai.
+- **Revisão por número:** `--ajustar "sfx05 tira"`, `"sfx03 um frame antes"`, `"sfx03 2 frames depois"`, `"sfx07 troca"` (outro som do mesmo papel). Nível em dB não existe no shotlist: `--sfx-db`. `--aplicar` troca só o que veio da rodada anterior; `sfx` que já estava no shotlist fica e conta como fixo.
+- **Biblioteca do usuário:** `--indexar <pasta>` grava `audio/sfx/indice.json` (duração útil sem o silêncio inicial, tempo até o pico, forma seco/sino/crescendo). Escolher o arquivo por evento ainda não existe: o shotlist só aceita o nome canônico (um arquivo por nome). Com CLAP instalado, `--buscar "<descrição em inglês>"` ordena a biblioteca por semelhança (`ferramentas-audio.md`).
 
 ## BPM e batidas
 
@@ -63,6 +82,13 @@ Conferido em 2026-12-01 (`ai.google.dev/gemini-api/docs/music-generation`).
 - **Uso**: o Google não reivindica a propriedade do que é gerado (`ai.google.dev/gemini-api/terms`); antes de publicar comercialmente, e sempre antes de distribuir a música em si (Spotify, distribuidora), leia os termos vigentes.
 - **ElevenLabs Music** (alternativa paga): `POST https://api.elevenlabs.io/v1/music`, `xi-api-key`, `{"prompt": "...", "music_length_ms": 30000, "force_instrumental": true, "model_id": "music_v1"}`; uso comercial depende do plano. Não testado.
 - **Suno** não tem API pública: o usuário gera no site ou app, põe o arquivo em `brutos/audio/` e diz o plano dele (o gratuito não permite uso comercial). Entra pela mesma troca: `musica.py <projeto> --arquivo brutos/audio/<faixa> --licenca "Suno, plano <x> — suno.com"` (vale para qualquer faixa do usuário; nunca copie por cima de `audio/trilha.*`).
+
+## Epidemic Sound (opcional, assinatura paga)
+
+Só para quem já assina. Conector, planos e licença: `<skills>/acervo/references/fontes.md`; chave sempre em variável de ambiente, nunca no chat nem em arquivo. Pergunte o plano e o uso (canal próprio, cliente, anúncio) antes de baixar.
+- **Trilha:** busque por descrição ou por "parecido com" uma faixa de referência; peça o **recorte no tamanho exato do vídeo** (`duracao_s` do shotlist, até 5 min: começo, meio e fim fechados, sem loop). Salve o arquivo em `brutos/audio/` e entre pela troca de sempre: `python3 <skills>/video-audio/scripts/musica.py <projeto> --arquivo brutos/audio/<faixa> --licenca "Epidemic Sound, plano <x> — <url da faixa>"`. Stems (sem bateria, só base) servem para a trilha não competir com a fala.
+- **SFX:** busque pelo papel ("short bright whoosh", "deep cinematic hit") e salve como `audio/sfx/<nome canônico>.<ext>`; rode `mixar.py --sfx-licenca "Epidemic Sound, plano <x> — <url>"` (grava uma linha por arquivo em `licencas.md`). Um arquivo por nome: troque o arquivo para mudar o som.
+- Sem assinatura a conta grátis só busca e ouve: não baixe nem use prévia.
 
 ## Música livre e efeitos de banco
 

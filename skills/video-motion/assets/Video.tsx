@@ -1,6 +1,7 @@
 // Composição final `Video` (contratos.md): monta o shotlist inteiro. Lê os JSON do contrato, escolhe o componente de cada plano pela rota,
 // liga os planos com a regra de transição (plano de saída dura duracao_frames + T; o seguinte começa no seu inicio_frame),
-// toca SÓ audio/mix.wav e põe a legenda (palavras.json) por cima, menos durante a cartela final. Em src/Video.tsx.
+// desenha os itens de plano/mapa.json por cima dos planos (src/motion/mapa.tsx), toca SÓ audio/mix.wav e põe a legenda (palavras.json)
+// por cima, menos durante a cartela final e as ênfases do mapa. Em src/Video.tsx.
 import React, {useMemo} from 'react';
 import {AbsoluteFill, Freeze, Sequence, staticFile, useVideoConfig, type CalculateMetadataFunction} from 'remotion';
 import {Audio, Video as Clipe} from '@remotion/media';
@@ -17,6 +18,7 @@ import {Legenda, captionsDePalavras, type PalavrasJson} from './motion/legenda';
 import {Finishing} from './motion/efeitos';
 import {TextoTela} from './motion/texto';
 import {PLANOS} from './motion/planos';
+import {ItensMapa, semLegenda, type Mapa} from './motion/mapa';
 
 const EDL = 'plano/edl.json';
 const MARCA_3D = TEMA.cena3d ?? marcaDeTema(TEMA.cores); // cena 3D nas cores do tema; `cena3d` só para paleta própria
@@ -33,6 +35,7 @@ export type Dados = {
   batidas: Batidas | null;
   mix: boolean; // audio/mix.wav existe
   cube: string | null; // LUT da marca (TEMA.look.lut)
+  mapa?: Mapa | null; // plano/mapa.json (animações aprovadas); ausente = Video sem itens de mapa
 };
 export type VideoProps = {legenda: boolean; dados?: Dados};
 
@@ -40,19 +43,20 @@ export const calcularVideo: CalculateMetadataFunction<VideoProps> = async ({prop
   const shotlist = await lerJson<Shotlist>('plano/shotlist.json');
   // só pede o que o shotlist usa: sem plano `material` o EDL, sem plano `codigo` o elenco e os visemas (nada de 404 no log)
   const usa = (rota: string, midiaEdl = false) => !shotlist || shotlist.planos.some((p) => p.rota === rota && (!midiaEdl || (p.midia ?? EDL) === EDL));
-  const [palavras, visemas, elenco, batidas, mix, temEdl] = await Promise.all([
+  const [palavras, visemas, elenco, batidas, mix, temEdl, mapa] = await Promise.all([
     lerJson<PalavrasJson>('audio/palavras.json'),
     usa('codigo') ? lerJson<Visemas>('audio/visemas.json') : null,
     usa('codigo') ? lerJson<Elenco>('elenco/elenco.json') : null,
     lerJson<Batidas>('audio/batidas.json'),
     existe('audio/mix.wav'),
     usa('material', true) ? existe(EDL) : false,
+    lerJson<Mapa>('plano/mapa.json'),
   ]);
   const edl = temEdl ? await carregarEdl() : null;
   const lista: Shotlist | null = shotlist ?? (edl ? {fps: edl.fps, largura: edl.largura, altura: edl.altura, planos: [{id: 'p01', rota: 'material', midia: EDL}]} : null);
   if (!lista) throw new Error('Video: falta plano/shotlist.json (ou plano/edl.json). Rode o video-roteiro antes da montagem.');
   const cubeRes = TEMA.look.lut ? await fetch(staticFile(TEMA.look.lut)) : null;
-  const dados: Dados = {shotlist: lista, palavras, visemas, elenco, edl, batidas, mix, cube: cubeRes?.ok ? await cubeRes.text() : null};
+  const dados: Dados = {shotlist: lista, palavras, visemas, elenco, edl, batidas, mix, cube: cubeRes?.ok ? await cubeRes.text() : null, mapa};
   const planos = temporizar(lista, edl ? duracaoEmFrames(edl) : null);
   return {durationInFrames: duracaoTotal(planos), fps: lista.fps, width: lista.largura, height: lista.altura, props: {...props, dados}};
 };
@@ -124,7 +128,10 @@ const PlanoCompleto: React.FC<{p: PlanoT; d: Dados; ultimo: boolean; loop: React
 };
 
 export const Video: React.FC<VideoProps> = ({legenda = true, dados}) => {
-  const captions = useMemo(() => (dados?.palavras ? captionsDePalavras(dados.palavras) : []), [dados]);
+  const captions = useMemo(() => {
+    const fora = semLegenda(dados?.mapa ?? null);
+    return (dados?.palavras ? captionsDePalavras(dados.palavras) : []).filter((c) => !fora.some(([a, b]) => c.startMs >= a && c.startMs < b));
+  }, [dados]);
   if (!dados) return null;
   const planos = temporizar(dados.shotlist, dados.edl ? duracaoEmFrames(dados.edl) : null);
   const n = planos.length;
@@ -138,6 +145,7 @@ export const Video: React.FC<VideoProps> = ({legenda = true, dados}) => {
   return (
     <AbsoluteFill style={{backgroundColor: TEMA.cores.fundo}}>
       <Cenas cenas={planos.map((p, i) => ({duracao_frames: p.dur, saida: p.saida, children: <PlanoCompleto p={p} d={dados} ultimo={i === n - 1} loop={loop} />}))} />
+      {dados.mapa?.itens?.length ? <ItensMapa mapa={dados.mapa} palavras={dados.palavras} /> : null}
       {legenda && captions.length && fimLegenda > 0 ? (
         <Sequence layout="none" durationInFrames={fimLegenda}>
           <Legenda captions={captions} origem="composicao" />

@@ -1,6 +1,6 @@
 ---
 name: copy
-description: 'Escreve e revisa textos que vendem em pt-BR: anúncio (Meta, Google, TikTok), e-mail, SMS, WhatsApp, página de vendas e de produto, marketplace, headline e CTA, com voz do cliente, prova para cada promessa, limites por canal e checagem de "cara de IA" e de risco legal no Brasil (CDC, CONAR, sorteio, saúde). Use em "copy", "texto do anúncio", "headline", "e-mail marketing", "página de vendas", "descrição do produto", "revisa esse texto", "copywriting", "ad copy", "sales page".'
+description: 'Escreve e revisa textos que vendem em pt-BR: anúncio (Meta, Google, TikTok), e-mail, SMS, WhatsApp, página de vendas e de produto, marketplace, headline e CTA, com voz do cliente, prova para cada promessa, limites por canal e checagem de "cara de IA" e de risco legal no Brasil (CDC, CONAR, sorteio, saúde). Use em "copy", "texto do anúncio", "headline", "e-mail marketing", "página de vendas", "descrição do produto", "revisa esse texto", "tira a cara de IA", "humaniza", "copywriting", "humanize".'
 ---
 
 # Copy

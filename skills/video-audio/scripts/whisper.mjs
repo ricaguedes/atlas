@@ -7,14 +7,14 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { createRequire } from "node:module";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const AJUDA = `whisper.mjs: whisper.cpp único do pacote (fala gravada e alinhamento de TTS).
 
 Uso:
   node whisper.mjs instalar [--modelo large-v3-turbo|small]
   node whisper.mjs transcrever <arquivo> --saida <json> [--modelo large-v3-turbo|small]
-                               [--glossario <txt>] [--idioma pt] [--forcar]
+                               [--glossario <txt>] [--idioma pt] [--alinhar whisperx] [--forcar]
 
   instalar     npm + compilação do whisper.cpp + modelo (padrão large-v3-turbo, 1,6 GB). Idempotente.
   transcrever  qualquer áudio/vídeo -> Caption[] ({text, startMs, endMs, timestampMs, confidence}), palavra a palavra,
@@ -22,6 +22,8 @@ Uso:
   --glossario  arquivo .txt (um termo por linha ou separados por vírgula) ou o próprio texto "Marca X, Termo Y";
                vira dica de vocabulário. Termos que a transcrição quase acertou são avisados, nunca trocados.
   --modelo     large-v3-turbo (padrão, preciso) | small (rápido, serve para alinhar TTS)
+  --alinhar whisperx  refina o início e o fim de cada palavra por alinhamento forçado (WhisperX, wav2vec2 pt-BR; mesma saída).
+               Opcional: exige vfx_doctor.py --instalar whisperx (video-vfx); sem ele, avisa e entrega o tempo do whisper.cpp.
 
 Onde fica: ~/.cache/estudio/whisper/<versão>/ (Windows: %USERPROFILE%\\.cache\\estudio\\whisper\\<versão>); a variável
 WHISPER_DIR troca a pasta-base. Versão 1.9.6 (Windows 1.6.0, binário pronto). Nada é instalado dentro do projeto.
@@ -180,10 +182,26 @@ export async function transcreverArquivo(arquivo, { modelo = MODELO_PADRAO, idio
   }
 }
 
+/** Refina os tempos de `captions` (de transcreverArquivo) com o WhisperX do ambiente Python do pacote. Nunca lança: sem ambiente,
+ *  sem o pacote ou com qualquer falha devolve as mesmas captions com `usado: false` e o motivo. */
+export function alinharComWhisperx(arquivo, captions, { idioma = "pt" } = {}) {
+  const cache = process.env.ESTUDIO_CACHE ? resolve(process.env.ESTUDIO_CACHE) : join(homedir(), ".cache", "estudio");
+  const py = join(cache, "vfx-venv", WIN ? "Scripts/python.exe" : "bin/python");
+  if (!existsSync(py)) return { captions, usado: false, motivo: "ambiente Python do pacote não existe (vfx_doctor.py --instalar py, depois --instalar whisperx)" };
+  const tmp = mkdtempSync(join(tmpdir(), "wx-"));
+  try {
+    writeFileSync(join(tmp, "in.json"), JSON.stringify(captions));
+    const r = spawnSync(py, [join(dirname(fileURLToPath(import.meta.url)), "alinhar_whisperx.py"), resolve(arquivo), "--palavras", join(tmp, "in.json"), "--saida", join(tmp, "out.json"), "--idioma", idioma], { encoding: "utf8" });
+    if (r.status !== 0 || !existsSync(join(tmp, "out.json"))) return { captions, usado: false, motivo: (String(r.stderr).trim().split("\n").pop() || "falhou").slice(0, 200) };
+    const novas = JSON.parse(readFileSync(join(tmp, "out.json"), "utf8"));
+    return novas.length === captions.length ? { captions: novas, usado: true, motivo: String(r.stdout).trim() } : { captions, usado: false, motivo: "número de palavras mudou" };
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+
 async function main(argv) {
   const [cmd, ...resto] = argv;
   if (!cmd || cmd === "--help" || cmd === "-h") { console.log(AJUDA); return cmd ? 0 : 2; }
-  const o = { modelo: MODELO_PADRAO, idioma: "pt", glossario: "", saida: "", forcar: false };
+  const o = { modelo: MODELO_PADRAO, idioma: "pt", glossario: "", saida: "", forcar: false, alinhar: "" };
   const pos = [];
   for (let i = 0; i < resto.length; i++) {
     const x = resto[i];
@@ -192,6 +210,7 @@ async function main(argv) {
     else if (x === "--glossario") o.glossario = resto[++i] ?? "";
     else if (x === "--saida") o.saida = resto[++i];
     else if (x === "--forcar") o.forcar = true;
+    else if (x === "--alinhar") o.alinhar = resto[++i];
     else if (x === "--help" || x === "-h") { console.log(AJUDA); return 0; }
     else if (x.startsWith("--")) { log(`opção desconhecida: ${x}`); return 2; }
     else pos.push(x);
@@ -203,7 +222,13 @@ async function main(argv) {
   if (cmd === "transcrever") {
     if (pos.length !== 1 || !o.saida) { log("uso: whisper.mjs transcrever <arquivo> --saida <json> [opções]"); return 2; }
     const t0 = Date.now();
-    const { captions, cache, termos } = await transcreverArquivo(pos[0], o);
+    if (o.alinhar && o.alinhar !== "whisperx") { log(`--alinhar: só "whisperx" (recebi "${o.alinhar}")`); return 2; }
+    let { captions, cache, termos } = await transcreverArquivo(pos[0], o);
+    if (o.alinhar) {
+      const r = alinharComWhisperx(pos[0], captions, { idioma: o.idioma });
+      captions = r.captions;
+      log(r.usado ? `alinhamento WhisperX: ${r.motivo.replace(/ -> .*$/, "")}` : `AVISO: WhisperX indisponível (${r.motivo}); mantido o tempo do whisper.cpp`);
+    }
     const txt = JSON.stringify(captions, null, 2) + "\n", alvo = resolve(o.saida);
     mkdirSync(dirname(alvo), { recursive: true });
     if (!(existsSync(alvo) && readFileSync(alvo, "utf8") === txt)) writeFileSync(alvo, txt);   // saída igual não é reescrita (mtime fica)

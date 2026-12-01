@@ -5,4 +5,5 @@ export {Track, usarTrack} from './Track';
 export {Parallax} from './Parallax';
 export {MatchMove, cameraEm} from './MatchMove';
 export {ReenquadroRosto} from './ReenquadroRosto';
+export {MaoPalma, MaoDedos, MaoTraco, useMao} from './Mao';
 export * from './vfx';

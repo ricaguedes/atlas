@@ -29,10 +29,19 @@ Conferido em 2026-11-30: fontes abertas com chamada real; fontes com chave só p
 ## Não servem
 
 - Pixabay música/sfx: a API pública só tem foto e vídeo. Free Music Archive: API encerrada. Mixamo: sem API (só à mão, pela conta).
-- YouTube Audio Library, Mixkit, Freepik, Envato, Epidemic: sem API aberta, termos por conta. Unsplash+, Shutterstock, Adobe Stock, Getty: pagos.
+- YouTube Audio Library, Mixkit, Freepik, Envato: sem API aberta, termos por conta. Epidemic Sound: não passa pelo `acervo.py`; só pelo conector MCP do assinante (abaixo). Unsplash+, Shutterstock, Adobe Stock, Getty: pagos.
 - Jamendo direto: comercial exige acordo à parte (maioria CC NC); pelo Openverse vem filtrado.
 - Kenney, Quaternius, OpenGameArt: CC0 bom, mas só zip manual: baixe e use `registrar`.
 - Wallpaper e "free PNG" sem licença clara.
+
+## Epidemic Sound (conector MCP, só assinante)
+
+Música e efeitos sonoros pagos (mais de 55 mil faixas e 250 mil sfx, segundo a página de planos). Conferido em 2026-12-01 (`developers.epidemicsound.com/docs/mcp/`, `epidemicsound.com/our-plans`). Só se o usuário já assina: conta grátis busca e ouve, **baixar exige plano pago**; não recomende nem assine por ele.
+- **Chave:** gerada pelo usuário em Conta, Chaves de API (`epidemicsound.com/account/api-keys`), exportada em `EPIDEMIC_SOUND_MCP_API_KEY`; nunca no chat, em arquivo do projeto ou no `estudio`. O OAuth do conector ainda não vale para o Claude Code.
+- **Registrar (1x):** Claude Code `claude mcp add -s user --transport http epidemic-sound https://www.epidemicsound.com/a/mcp-service/mcp --header 'Authorization: Bearer ${EPIDEMIC_SOUND_MCP_API_KEY}'`. Codex: `codex mcp add epidemic-sound --url https://www.epidemicsound.com/a/mcp-service/mcp` e, no `~/.codex/config.toml`, `[mcp_servers.epidemic-sound]` com `bearer_token_env_var = "EPIDEMIC_SOUND_MCP_API_KEY"` (o Codex lê o token da variável). Reinicie a sessão para as ferramentas aparecerem.
+- **Ferramentas:** `SearchRecordings` (música por descrição), `SearchSimilarToRecording` e `SearchExternalReferences` ("parecido com" uma faixa ou referência), `SearchSoundEffects` e `SearchSimilarToSoundEffect`, `EditRecording` + `PollEditRecordingJob` + `DownloadRecordingEdit` (recorte no tamanho pedido, até 5 min), `DownloadRecording`, `DownloadSoundEffect`. Voiceover existe no conector; o pacote usa a narração da `video-audio`. `PollEditRecordingJob` pode faltar em conexão sem chave.
+- **Licença por plano** (nomes e preços mudam: leia a página no dia; fontes de terceiros ainda dizem Personal e Commercial): o plano individual (Creator) cobre redes e site **próprios**, 1 canal monetizado por plataforma, e **não** cobre anúncio digital nem trabalho para cliente; o Pro cobre cliente (sublicença) e campanha de anúncio online; Business e Enterprise são para equipes e receita grande. Peça ao usuário o plano e o uso antes de baixar e **bloqueie** o que o plano não cobre. A licença vale para o que foi publicado com assinatura ativa.
+- **Registro:** todo arquivo baixado entra em `licencas.md` com `Epidemic Sound, plano <x> — <url da faixa>`: trilha por `musica.py --arquivo ... --licenca` e sfx em `audio/sfx/<nome>.*` com `mixar.py --sfx-licenca` (comandos na skill `video-audio`). Preço do plano não vai para `custo.json` (assinatura do usuário, não gasto do vídeo).
 
 ## LUTs (sem API)
 

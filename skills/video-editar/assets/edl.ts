@@ -3,6 +3,7 @@
 // então a imagem e o audio/voz_editada.wav têm a mesma duração e as mesmas emendas.
 import {staticFile} from "remotion";
 import {z} from "zod";
+import {carregarCamera, type Camera} from "./cameraDados";
 
 export const edlSchema = z.object({
   versao: z.literal(1),
@@ -22,11 +23,19 @@ export const edlSchema = z.object({
   ),
   duracao_ms: z.number(),
 });
-export type Edl = z.infer<typeof edlSchema>;
+export type Edl = z.infer<typeof edlSchema> & {camera?: Camera | null}; // camera: plano/camera.json, se existir
 
-// Chame no calculateMetadata (nada de fetch dentro de componente).
-export const carregarEdl = async (caminho = "plano/edl.json"): Promise<Edl> =>
-  edlSchema.parse(await (await fetch(staticFile(caminho))).json());
+// Chame no calculateMetadata (nada de fetch dentro de componente). Carrega junto o plano/camera.json (câmera do material),
+// se houver; camera.json de outra edição (duração diferente) para o render com a instrução de refazer.
+export const carregarEdl = async (caminho = "plano/edl.json"): Promise<Edl> => {
+  const edl: Edl = edlSchema.parse(await (await fetch(staticFile(caminho))).json());
+  const caminhoCamera = caminho.replace(/edl\.json$/, "camera.json");
+  const camera = caminhoCamera === caminho ? null : await carregarCamera(caminhoCamera);
+  if (camera && camera.duracao_frames !== duracaoEmFrames(edl)) {
+    throw new Error(`camera.json desatualizado (${camera.duracao_frames} frames, o EDL tem ${duracaoEmFrames(edl)}): rode camera.py de novo`);
+  }
+  return {...edl, camera};
+};
 
 export type TrechoFrames = {
   id: string;

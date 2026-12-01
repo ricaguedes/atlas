@@ -11,7 +11,7 @@ Gera em `gerado/vfx/` os insumos (alpha, máscara, JSON de track/câmera, GLB, c
 
 ## Regras críticas
 
-1. Primeiro `python3 <skills>/video-vfx/scripts/vfx_doctor.py`: o que está instalado, técnicas disponíveis e como instalar o que falta (venv: `--instalar py`, ~3 GB, fora da skill).
+1. Primeiro `python3 <skills>/video-vfx/scripts/vfx_doctor.py`: o que está instalado, técnicas disponíveis e como instalar o que falta (venv: `--instalar py`, ~3 GB, fora da skill; `--instalar demucs|clap|whisperx` põem no mesmo venv as ferramentas de áudio da `video-audio`).
 2. **Local primeiro; API só quando o local é fraco ou não existe** (remoção de objeto em vídeo, foto→3D, qualidade de estúdio sem GPU).
 3. **Licença:** modelo não comercial é BLOQUEADO (erro 4); `--pesquisa` só se o usuário pedir explicitamente, para uso pessoal. Tabela: `references/licencas-apis.md`.
 4. **Pago:** `--simular` primeiro (estimativa em `plano/custo.json`, aprovada junto com o roteiro); após o OK, rode sem `--simular` sem perguntar de novo; o script **para em 1,5×** o estimado. Chave só em variável de ambiente. Detalhes: `references/licencas-apis.md`.
@@ -36,7 +36,7 @@ Gera em `gerado/vfx/` os insumos (alpha, máscara, JSON de track/câmera, GLB, c
 | objeto/produto isolado | `matte.py --motor birefnet`; `sam2.py` (clique) | máscara / alpha | camada |
 | chroma key | `ffx.py chroma` | WebM/ProRes alpha | camada |
 | ponto/objeto que se move | `track_caixa.py` (CSRT) | `_track-<alvo>` JSON | `track:<alvo>` |
-| rosto / pose / mão | `track_rosto.py` (MediaPipe) | `_track-rosto` JSON | `track:rosto` |
+| rosto / pose / mão | `track_rosto.py` (MediaPipe) | `_track-<modo>` JSON | `track:rosto`; mão: `mao-palma`, `mao-dedos`, `mao-traco` |
 | 16:9 → 9:16 por rosto | `reenquadrar.py` | `_reenquadro` JSON | `reenquadro-rosto` |
 | match-move | `colmap_camera.py` | `_camera` JSON | `match-move` |
 | captura 3D | `captura3d.py objcapture` (mac) → `glb`; `brush` (splat) | GLB | `match-move` ou video-3d |
@@ -50,14 +50,14 @@ Genéricos pagos: `fal_run.py` e `replicate_run.py` (`--listar`: modelos, preço
 
 ## Componentes (`assets/`, copiados para `remotion/src/vfx/` pelo `criar_projeto.py`)
 
-`index.ts` exporta cada efeito em PascalCase do token (`texto-atras` → `TextoAtras`); todos recebem `{plano, children}` (children = o plano renderizado) e usam `../tema` e `../motion`. `vfx.ts` (`useVfx`, `useVfxJson`, `useJson`, `PlanoVfx`, `cover`, `suavizar`: lê `gerado/vfx/manifesto.json`, erro claro se faltar arquivo, segura o render até o JSON chegar); `Recorte.tsx` (`RecortePessoa`, `TextoAtras`, `TrocaFundo`, `Sticker`, `Pessoa`); `Track.tsx`; `Parallax.tsx`; `MatchMove.tsx`; `ReenquadroRosto.tsx`.
+`index.ts` exporta cada efeito em PascalCase do token (`texto-atras` → `TextoAtras`); todos recebem `{plano, children}` (children = o plano renderizado) e usam `../tema` e `../motion`. `vfx.ts` (`useVfx`, `useVfxJson`, `useJson`, `PlanoVfx`, `cover`, `suavizar`: lê `gerado/vfx/manifesto.json`, erro claro se faltar arquivo, segura o render até o JSON chegar); `Recorte.tsx` (`RecortePessoa`, `TextoAtras`, `TrocaFundo`, `Sticker`, `Pessoa`); `Track.tsx`; `Parallax.tsx`; `MatchMove.tsx`; `ReenquadroRosto.tsx`; `Mao.tsx` (`MaoPalma`, `MaoDedos`, `MaoTraco`: receitas em `tracking-camera.md`).
 
 Vídeos entram mudos (som só em `audio/mix.wav`). Sem `useFrame`, sem `Math.random()`. Dependências: as do `criar_projeto.py` (`@remotion/video-matting` só para o motor `remotion`). Testado no Remotion 4.0.548.
 Tokens = coluna `vfx` da tabela (slow-mo, upscale, estabilizar e foco não têm); os scripts avisam token desconhecido. Combinável: `["troca-fundo", "texto-atras"]`.
 
 ## Quando ler cada reference
 
-`recorte-alpha.md` (motor, alpha, chroma, camadas), `tracking-camera.md` (track, reenquadro, COLMAP), `captura-3d.md` (Object Capture, splat, foto→3D), `profundidade-pos.md` (profundidade, parallax, remoção, slow-mo, upscale, estabilização), `licencas-apis.md` (licenças, preços, custo, instalação).
+`recorte-alpha.md` (motor, alpha, chroma, camadas), `tracking-camera.md` (track, mão, reenquadro, COLMAP), `captura-3d.md` (Object Capture, splat, foto→3D), `profundidade-pos.md` (profundidade, parallax, remoção, slow-mo, upscale, estabilização), `licencas-apis.md` (licenças, preços, custo, instalação).
 
 ## Armadilhas
 

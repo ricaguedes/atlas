@@ -2,6 +2,19 @@
 
 Uma linha por mudança. A versão sobe em `VERSION` a cada release.
 
+## 1.5.0 - 2026-12-01
+- 31 skills. Nova `sabatina`: testa um plano antes de fazer respondendo sozinho quase tudo (fatos descobertos, decisões óbvias mostradas com o motivo para veto por número) e perguntando só a dúvida real do usuário.
+- Vídeo, cortes: o 1º corte sai sozinho com o que é seguro (pausa, silêncio, vício isolado, "nota de edição … fim da nota" falada na gravação) e marca o resto para o usuário decidir; acha fala que a transcrição engoliu e retranscreve só o trecho.
+- Vídeo, mapa de animação (`plano/mapa.json`): cada animação numerada com um conceito nascido da fala, palavra-gatilho e intenção de câmera, storyboard obrigatório no gancho, checagem de fórmula repetida e de repetição entre vídeos do cliente; aprovado antes de animar, revisado por número.
+- Vídeo, câmera do material gravado (`plano/camera.json`): troca de enquadramento a cada corte, aproximação lenta, punch, câmera que segue o rosto e casada com a entrada e saída das animações; nunca mostra a borda nem salta no meio da fala.
+- Vídeo, som por evento: efeitos propostos a partir do que acontece na tela, em até 3 camadas, com escalada até o ápice, pico do whoosh no evento e aviso de som repetido em menos de 20 s; densidade por momento (gancho 1,2 s, corpo 2,5 s).
+- Ferramentas grátis: Demucs (separa voz e música), CLAP (busca efeito sonoro pela descrição), WhisperX opcional (alinhamento fino), receitas de mão (elemento na palma, números nos dedos, traço no ar) e `video/scripts/preparar.py`, que confere e instala o que falta no computador, um item por vez com o OK do usuário.
+- Epidemic Sound (para assinantes) pelo conector oficial: música e efeitos com recorte no tamanho exato do vídeo; ordem da trilha: arquivo do usuário, Epidemic, Lyria, banco grátis. VoiceStudio como opção local para narrar com a própria voz ou dublar.
+- Sites: modo site imersivo na `planejamento-projeto-web` (jornada com um pico, 8 estilos de página, movimento-assinatura, portão contra repetição, motor de rolagem próprio e verificação rolando no computador e no celular).
+- `copy`: lista de "cara de IA" ampliada (encenação, ritmo por regra, inflação, sobras de chat) e conferência de que nenhum fato sumiu na reescrita.
+- Corrigido: a proposta de efeitos sonoros arredondava as emendas do corte diferente do vídeo (erro de 1 quadro em meio quadro).
+- Créditos de ideias estudadas (MIT): fluxo-de-edicao e o vídeo das ferramentas de edição de Lucas Leite, humanizer (blader), grill-me (Matt Pocock), scroll-craft (Nate Herk). Nada copiado literalmente.
+
 ## 1.4.1 - 2026-12-01
 - Música original por IA na `video-audio`: `musica.py` gera a trilha instrumental com o Lyria do Google AI Studio (mesma chave da `video-ia`; clipe de 30 s ou faixa com fim de até 3 min), mostra o preço antes, respeita o orçamento do brief e registra custo e licença. Faixa do Suno ou de outro lugar entra pelo mesmo comando (`--arquivo`, com a licença).
 - Trocar a trilha nunca perde a anterior: ela vai para `audio/trilhas/vNN` com a licença, o prompt e sem crédito de autor sobrando na entrega; vale para Lyria, arquivo do usuário e banco do `acervo`.

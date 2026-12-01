@@ -36,6 +36,8 @@ if command -v vercel >/dev/null 2>&1; then ok "vercel" "$(vercel --version 2>/de
 if command -v python3 >/dev/null 2>&1 && python3 --version >/dev/null 2>&1; then ok "python3" "$(python3 --version)"; else falta "python3" "não instalado (usado pelo estúdio)"; fi
 if command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1; then ok "ffmpeg" "$(ffmpeg -version | head -1 | cut -d' ' -f1-3)"; else aviso "ffmpeg" "não instalado (só para vídeo: preparar-mac.sh --video)"; fi
 
+if [ -d "/Applications/Google Chrome.app" ] || command -v google-chrome >/dev/null 2>&1 || command -v google-chrome-stable >/dev/null 2>&1; then ok "chrome" "instalado (rolar.mjs: vídeo H.264 no teste)"; else aviso "chrome" "não instalado (só site imersivo: o rolar.mjs precisa do Chrome para pintar vídeo)"; fi
+
 echo "Agentes (pelo menos um):"
 if command -v claude >/dev/null 2>&1; then ok "claude" "$(claude --version 2>/dev/null | head -1)"; else aviso "claude" "CLI não instalado (opcional: preparar-mac.sh --claude)"; fi
 if command -v codex >/dev/null 2>&1; then ok "codex" "$(codex --version 2>/dev/null | head -1)"; else aviso "codex" "CLI não instalado (opcional: preparar-mac.sh --codex)"; fi

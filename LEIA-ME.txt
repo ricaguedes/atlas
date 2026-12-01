@@ -2,9 +2,9 @@ ATLAS - vídeo, design e sites com a ajuda do seu assistente de IA
 ==================================================================
 Versão completa, com exemplos e links: README.pt-BR.md (ou github.com/ricaguedes/atlas)
 
-O QUE VEM (30 skills)
+O QUE VEM (31 skills)
 ---------------------
- Base (8)
+ Base (9)
  Atlas      A porta de entrada: em qualquer pedido de criar ou melhorar algo para um negócio,
             encaminha para a skill certa. Comece por ela.
  Estúdio    Guarda seus clientes, a marca de cada um (cores, fontes, logo, jeito de falar),
@@ -19,6 +19,8 @@ O QUE VEM (30 skills)
  Professor  Ensina um assunto passo a passo (por exemplo, Remotion, motion design, design system).
  Criar skill Cria uma skill sua ("automatiza isso que eu sempre faço") ou instala uma de fora,
             lendo o código antes; ela passa a ser usada sozinha junto com as do Atlas.
+ Sabatina   Testa um plano antes de fazer: responde sozinho o que dá, decide o óbvio mostrando
+            o motivo e só pergunta o que é seu e continua em dúvida.
  Vídeo (9)  Reels, stories, shorts, anúncios. Edita seus vídeos e fotos, faz animação gráfica,
             roteiro, narração e trilha, personagens 3D, vídeo e imagem por IA, efeitos visuais
             e a revisão final antes de entregar. (A porta de entrada se chama "video".)

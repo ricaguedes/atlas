@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Monta e valida a timeline de cortes (plano/edl.json) a partir dos cortes aprovados. Não altera nenhum vídeo.
 
-Montar (uma fonte por chamada; fontes seguintes entram com --acrescentar, na ordem da chamada):
-  montar_edl.py <projeto> --fonte brutos/video/x.mp4 --proposta plano/cortes-proposta-x.json --aprovar c01,c03
+Montar (uma fonte por chamada; fontes seguintes entram com --acrescentar, na ordem da chamada; refazer uma fonte que já
+está no EDL troca só os trechos dela, no mesmo lugar; o EDL anterior fica em plano/edl.json.bak):
+  montar_edl.py <projeto> --fonte brutos/video/x.mp4 --auto                      (1º corte: aplica os de risco baixo da proposta)
+  montar_edl.py <projeto> --fonte brutos/video/x.mp4 --auto --aprovar c05         (... e mais o c05, que estava marcado)
+  montar_edl.py <projeto> --fonte brutos/video/x.mp4 --proposta plano/cortes-proposta-x.json --aprovar c01,c03   (modo lista: só o aprovado)
   montar_edl.py <projeto> --fonte brutos/video/x.mp4 --aprovar todos --cortar 12.3-14.1 --cortar 30-31.5
   montar_edl.py <projeto> --fonte brutos/video/y.mp4 --usar 4.0-9.5 --acrescentar     (só esse trecho da fonte)
 Validar: montar_edl.py <projeto> --validar [plano/edl.json]
-Tempos de --cortar/--usar em segundos da fonte. Cada corte é ajustado para não cair dentro de palavra e para
+Sem --proposta, usa plano/cortes-proposta-<nome>.json. Com proposta, imprime o relatório: o que foi cortado, os marcadores
+(tempo da fonte e no vídeo final) e as notas de edição. Tempos de --cortar/--usar em segundos da fonte. Cada corte é ajustado para não cair dentro de palavra e para
 ter folga (30 a 200 ms). Transcrição = Caption[] em _organizacao/transcricoes/. Formato do arquivo: references/corte-transcricao.md.
 """
 import argparse
@@ -34,6 +38,47 @@ def caminhos(projeto, fonte):
         proxy if os.path.exists(os.path.join(projeto, proxy)) else None
 
 
+def tempo(ms):
+    return ("%d:%04.1f" % (ms // 60000, (ms % 60000) / 1000.0)).replace(".", ",")
+
+
+def para_final(ms, trechos, base):
+    """Posição (ms) no vídeo final de um tempo da fonte; segundo valor True se esse ponto foi cortado (devolve a emenda)."""
+    acum = base
+    for t in trechos:
+        if ms < t["inicio_ms"]:
+            return acum, True
+        if ms <= t["fim_ms"]:
+            return acum + ms - t["inicio_ms"], False
+        acum += t["fim_ms"] - t["inicio_ms"]
+    return acum, True
+
+
+def relatorio(prop, ids, trechos, base, dur):
+    """Lista curta: o que saiu, o que ficou marcado para o usuário decidir (tempos da fonte e do vídeo final), notas."""
+    cand = {c["id"]: c for c in prop["candidatos"]}
+    cortados = sorted((cand[i] for i in ids), key=lambda c: c["inicio_ms"])
+    tira = dur - sum(t["fim_ms"] - t["inicio_ms"] for t in trechos)
+    print("\nCortado (%d corte(s), tira %s s; fonte %s s -> %s s):" % (len(cortados), C.segundos(tira), C.segundos(dur), C.segundos(dur - tira)))
+    for c in cortados:
+        print("  %s %s [%s] fonte %s -> vídeo %s" % (c["id"], c["motivo"], c["tipo"], tempo(c["inicio_ms"]), tempo(para_final(c["inicio_ms"], trechos, base)[0])))
+    if not cortados:
+        print("  nada")
+    marcas = prop.get("marcadores", [])
+    print("\nMarcado para você decidir (%d; o que tem \"para cortar\" continua no vídeo):" % len(marcas))
+    for m in marcas:
+        pf, cort = para_final(m["ms"], trechos, base)
+        dica = "  | para cortar: --auto --aprovar " + m["candidato"] if m.get("candidato") and m["candidato"] not in ids else ""
+        onde = ("já cortado, emenda em vídeo " if cort else "vídeo ") + tempo(pf)
+        print("  %s [%s] fonte %s -> %s: %s%s%s" % (m["id"], m["tipo"], tempo(m["ms"]), onde, m["texto"], dica,
+                                                     ("\n      " + m["comando"]) if m.get("comando") else ""))
+    if not marcas:
+        print("  nenhum")
+    for n in prop.get("notas", []):
+        print("\nNota %s [%s, confiança %s] fonte %s -> emenda em vídeo %s: \"%s\" (%s)" % (n["id"], n["etapa"], n["confianca"], tempo(n["inicio_ms"]),
+              tempo(para_final(n["inicio_ms"], trechos, base)[0]), n["texto"], n["interpretacao"]))
+
+
 def montar(a):
     C.checar_folga(a.folga_ms)
     cand_f = a.fonte if os.path.isabs(a.fonte) else (os.path.join(a.projeto, a.fonte) if os.path.exists(os.path.join(a.projeto, a.fonte)) else a.fonte)
@@ -48,12 +93,20 @@ def montar(a):
     dur = C.duracao_midia_ms(cand_f)
     if not dur:
         raise SystemExit("ERRO: ffprobe não mediu a duração de " + cand_f)
-    cortes = []
-    if a.aprovar:
-        if not a.proposta:
-            raise SystemExit("ERRO: --aprovar precisa de --proposta <cortes-proposta.json>.")
-        cand = C.ler_json(os.path.join(a.projeto, a.proposta))["candidatos"]
-        ids = [c["id"] for c in cand] if a.aprovar == "todos" else [x.strip() for x in a.aprovar.split(",") if x.strip()]
+    cortes, prop, ids = [], None, []
+    if a.aprovar or a.auto:
+        pj = a.proposta or os.path.join("plano", "cortes-proposta-%s.json" % sid)
+        if not os.path.exists(os.path.join(a.projeto, pj)):
+            raise SystemExit("ERRO: --aprovar/--auto precisa da proposta (%s): rode propor_cortes.py ou use --proposta." % pj)
+        prop = C.ler_json(os.path.join(a.projeto, pj))
+        if prop.get("fonte") not in (None, sid):
+            raise SystemExit("ERRO: a proposta é de '%s', não de '%s'." % (prop["fonte"], sid))
+        cand = prop["candidatos"]
+        if a.auto:  # 1º corte: só risco baixo; o que é médio/alto fica marcado até o usuário aprovar
+            ids = [c["id"] for c in cand if c.get("risco", "baixo") == "baixo"]
+        if a.aprovar:
+            ids += [c["id"] for c in cand] if a.aprovar == "todos" else [x.strip() for x in a.aprovar.split(",") if x.strip()]
+        ids = list(dict.fromkeys(ids))
         faltam = [i for i in ids if i not in [c["id"] for c in cand]]
         if faltam:
             raise SystemExit("ERRO: ids que não existem na proposta: " + ", ".join(faltam))
@@ -93,18 +146,27 @@ def montar(a):
         ec = C.classe_emenda(c["inicio_ms"], sils) if c["inicio_ms"] > 0 else "ok"
         ed = C.classe_emenda(c["fim_ms"], sils) if c["fim_ms"] < dur else "ok"
         c["emenda"] = C.pior(ec, ed)
-    edl = C.ler_json(os.path.join(a.projeto, a.saida)) if a.acrescentar and os.path.exists(os.path.join(a.projeto, a.saida)) else \
+    atual = os.path.join(a.projeto, a.saida)
+    existente = C.ler_json(atual) if os.path.exists(atual) else None
+    # --acrescentar soma uma fonte; refazer uma fonte que já está no EDL troca só os trechos dela, no mesmo lugar
+    edl = existente if existente and (a.acrescentar or sid in existente.get("fontes", {})) else \
         {"versao": 1, "fps": a.fps, "largura": a.largura, "altura": a.altura, "fontes": {}, "trechos": [], "cortes": []}
     edl["fontes"][sid] = {"arquivo": fonte.replace(os.sep, "/"), "proxy": proxy.replace(os.sep, "/") if proxy else None,
                           "transcricao": rel_tr.replace(os.sep, "/"), "duracao_ms": dur}
-    edl["trechos"] = [t for t in edl["trechos"] if t["fonte"] != sid] + trechos
+    pos = next((i for i, t in enumerate(edl["trechos"]) if t["fonte"] == sid), len(edl["trechos"]))
+    resto = [t for t in edl["trechos"] if t["fonte"] != sid]
+    edl["trechos"] = resto[:pos] + trechos + resto[pos:]
     edl["cortes"] = [c for c in edl["cortes"] if c["fonte"] != sid] + ajustados
     for n, t in enumerate(edl["trechos"], 1):
         t["id"] = "t%02d" % n
     edl["duracao_ms"] = sum(t["fim_ms"] - t["inicio_ms"] for t in edl["trechos"])
-    C.gravar_json(os.path.join(a.projeto, a.saida), edl)
+    if existente:
+        C.gravar_json(atual + ".bak", existente)  # versão anterior do corte, para voltar
+    C.gravar_json(atual, edl)
     n_ruins = sum(1 for c in ajustados if c["emenda"] != "ok")
     print("%s: %d trechos, %d cortes; timeline total %s s -> %s" % (sid, len(trechos), len(ajustados), C.segundos(edl["duracao_ms"]), a.saida))
+    if prop:
+        relatorio(prop, ids, trechos, edl["duracao_ms"] - sum(t["fim_ms"] - t["inicio_ms"] for t in trechos), dur)
     if n_ruins:
         print("atenção: %d emenda(s) fora de silêncio longo (checar/inseguro); a video-revisao precisa olhar essas." % n_ruins)
 
@@ -154,7 +216,8 @@ def main():
     ap.add_argument("projeto")
     ap.add_argument("--fonte", help="vídeo (em brutos/video/) que entra na timeline")
     ap.add_argument("--proposta", help="cortes-proposta-<nome>.json (relativo ao projeto)")
-    ap.add_argument("--aprovar", help="ids aprovados (c01,c03) ou 'todos'")
+    ap.add_argument("--auto", action="store_true", help="1º corte automático: aplica os candidatos de risco baixo da proposta")
+    ap.add_argument("--aprovar", help="ids aprovados (c01,c03) ou 'todos'; sem --auto vale só o que for listado, com --auto soma ao automático")
     ap.add_argument("--cortar", action="append", help="INI-FIM em s da fonte; pode repetir")
     ap.add_argument("--usar", action="append", help="INI-FIM em s: usar só esta faixa da fonte; pode repetir")
     ap.add_argument("--acrescentar", action="store_true", help="soma ao edl.json existente em vez de recomeçar")

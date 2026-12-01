@@ -1,6 +1,6 @@
 # Atlas
 
-**30 skills for Claude Code and Codex: video production, visual identity and design systems, licensed media, social content, product photos, business documents, websites, mobile and desktop apps, and zero-downtime migrations.**
+**31 skills for Claude Code and Codex: video production, visual identity and design systems, licensed media, social content, product photos, business documents, websites, mobile and desktop apps, and zero-downtime migrations.**
 
 [Leia em português](README.pt-BR.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · MIT
 
@@ -28,7 +28,7 @@ Then open a **new** conversation. Start with the `atlas` skill: for any request 
 
 | Family | Skills | What they do |
 |---|---|---|
-| **Base** (8) | `atlas` (portal), `estudio`, `identidade`, `design`, `acervo`, `migrar`, `professor`, `criar-skill` | Routing; clients, brands and seasons; logo, palette and brand guide; design system and tokens from the brand; stock photo/video/music/SFX/3D with the license recorded; migrate what works without stopping it; learn a topic step by step; create or add your own skills, registered in Atlas |
+| **Base** (9) | `atlas` (portal), `estudio`, `identidade`, `design`, `acervo`, `migrar`, `professor`, `criar-skill`, `sabatina` | Routing; clients, brands and seasons; logo, palette and brand guide; design system and tokens from the brand; stock photo/video/music/SFX/3D with the license recorded; migrate what works without stopping it; learn a topic step by step; create or add your own skills, registered in Atlas; stress-test a plan (answers most questions itself, asks only real doubts) |
 | **Video** (9) | `video` (entry point), `video-editar`, `video-roteiro`, `video-audio`, `video-motion`, `video-3d`, `video-ia`, `video-vfx`, `video-revisao` | Reels, stories, shorts and ads, from raw footage or from scratch, edited only with Remotion |
 | **Sites and apps** (4) | `planejamento-projeto-web`, `web-escalar`, `app`, `programar` | Plan and build sites, stores and systems; later move from Supabase/Vercel to your own server without downtime; mobile apps (Expo, app stores, OTA) and desktop apps (Electron); every coding task fixed at the source, no patches, smallest diff, with proof |
 | **Business** (3) | `conteudo`, `documentos`, `fotos-produto` | Social posts and carousels; proposals, quotes, contracts and decks; clean, consistent product photos |
@@ -45,7 +45,8 @@ request ──> atlas (portal) ──> estudio (who is the client? brand, season
               ├─ conteudo · documentos · fotos-produto (use the client's brand)
               ├─ migrar (any "swap X for Y without stopping")
               ├─ professor (learn a topic)
-              └─ criar-skill (create or add your own skills)
+              ├─ criar-skill (create or add your own skills)
+              └─ sabatina (stress-test a plan before doing it)
 ```
 
 The agent asks only what matters, shows the script for your approval, and only then produces. Before spending on paid AI it shows the cost.

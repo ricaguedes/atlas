@@ -1,6 +1,6 @@
 ---
 name: video-motion
-description: 'Acabamento, transição, texto cinético e montagem num projeto Remotion: monta a composição final `Video` (planos por rota, transições, legenda, mix.wav) e aplica motion design (legenda pop, whip, zoom-through, câmera 2.5D, glow, grão, LUT, cartela de CTA). Use na montagem do vídeo ou para "dar acabamento", "deixar profissional", "motion graphics". Also: kinetic typography, transitions, color grade, Remotion effects.'
+description: 'Motion design e montagem num projeto Remotion: planeja o mapa de animação sobre a fala (onde entra cada animação, conceito, gatilho, câmera), monta a composição final `Video` (planos, transições, legenda, mix.wav) e aplica texto cinético, câmera virtual, whip, glow, grão, LUT e cartela de CTA. Use na montagem ou para "mapa de animação", "onde entra animação", "dar acabamento", "deixar profissional", "motion graphics". Also: animation plan, kinetic typography, transitions, Remotion effects.'
 ---
 
 # Vídeo — motion e montagem
@@ -11,12 +11,12 @@ Pastas, JSON, rotas, transição, zona segura, `mix.wav`: `<skills>/video/refere
 
 ## Regras numéricas (30 fps; valem sempre)
 
-- **Duração (frames):** micro 4–7 · pop de CTA/sticker 8–12 · entrada de texto/card 12–18 · hero/logo 20–30 · saída ≈ 70% da entrada (10–13) · transição 8–15 (whip 8–14) · stagger 2–4 f, total ≤ 12 f (`staggerFor`).
-- **Curvas:** nada linear (só loop, rotação contínua, Ken Burns). Entrada `outExpo`; saída `inExpo`; A→B e câmera `inOutCubic`; opacidade `outCubic`. "Easy Ease" do AE = ease-out do CSS.
+- **Duração (frames):** micro 4–7 · pop de CTA/sticker 8–12 · entrada de texto/card 12–18 · hero/logo 20–30 · saída ≈ 70% da entrada (10–13), num movimento só · câmera 45–105 (entrada rápida sobre câmera lenta) · transição 8–15 (whip 8–14) · stagger 2–4 f, total ≤ 12 f (`staggerFor`).
+- **Curvas:** nada linear (só deriva de câmera, o que segue um progresso, loop, rotação contínua). Entrada `outExpo`; saída `inExpo`; A→B e câmera `inOutCubic`; opacidade `outCubic`. "Easy Ease" do AE = ease-out do CSS.
 - **Springs** (`SPRING` de `motion.ts`): `liso` damping 200 leva 23 f, então SEMPRE com `durationInFrames` 16–24 (damping ≥ 100 sem ele passa de 20 f); `snap` 8 f sem quique; `vida` 4% de overshoot (botão); `pop` 9%; `sticker` 13% (só elemento pequeno e lúdico). Texto corrido: overshoot ≤ 5%.
 - **Escala:** `interpolate(..., {output: 'perceptual-scale'})` (helper `escala`). Propriedades CSS `scale`, `translate`, `rotate` (não `transform:` em string).
 - **Orçamento:** 1 elemento grande + 1 secundário em movimento ao mesmo tempo. Destaque de cor só na palavra ativa, no CTA ou no dado-chave. Máx. 2 famílias de fonte.
-- **Cara de gerado** (cada um = corrigir): loop de respiração ou pulso no lugar de movimento (plano longo ganha revelação nova na palavra da fala); título que segue deslizando depois de pousar; toda cena entrando igual; brilho ou partícula decorativos; o mesmo som em todo corte.
+- **Cara de gerado** (cada um = corrigir): loop de respiração ou pulso no lugar de movimento (plano longo ganha revelação nova na palavra da fala); título que segue deslizando depois de pousar; toda cena entrando igual; câmera que para e recomeça; flash de quadro inteiro sobre o apresentador; card genérico onde dava para mostrar a coisa de verdade; brilho ou partícula decorativos; o mesmo som em todo corte.
 - **Medidas da marca:** tamanhos, grade de 8 px e zona segura de `tema.ts` (`TEMA.tipo`, `g()`, `zonaSegura`). Legenda e CTA terminam em y 1400 no 9:16 (`useZona().yTexto`), a base mais baixa permitida. Gancho, texto na tela e leitura: `video-roteiro`. Batidas: `video-audio` (`audio/batidas.json`).
 - **Som:** nenhum componente toca áudio; só a `Video` toca `audio/mix.wav`; vídeo e clipe entram `muted`.
 - **API atual:** a skill oficial `remotion-best-practices` (no projeto) vence em conflito. `<Video>`/`<Audio>` de `@remotion/media`, `objectFit` por prop, `volume` número ou `interpolate` inline (nunca callback), imagem com `<CanvasImage>`.
@@ -34,6 +34,7 @@ Lê em `calculateMetadata` o shotlist e só o que ele usa (palavras, batidas, `e
 | `motion` | componente de `src/motion/planos.tsx` pelo id do plano; senão fundo da marca + `texto_tela` |
 | `vfx` (lista) | componente de `src/vfx` por nome (contrato), envolvendo o plano. Nome sem componente ou rota desconhecida = erro, nunca vídeo sem o efeito |
 
+- **Mapa** (`plano/mapa.json`, se existir): cada item por cima dos planos, no tempo dele, pelo `componente` registrado em `MAPA` de `src/motion/mapa.tsx` (sem `componente` = genérico do formato; nome não registrado = erro); a legenda some nas `enfase`. Sem o arquivo, a `Video` não muda.
 - **Transição:** `Cenas` (`transicoes.tsx`) soma o T do contrato por dentro: passe `duracao_frames`, nunca encurte à mão. Nomes e T: `TRANSICAO`. Mesma direção no vídeo todo.
 - **`texto_tela`**: entra pelo `TEMA.perfil` depois da transição que traz o plano e sai (≈ 70% da entrada) antes de um corte. `*palavra*` vira destaque. Sobre `material`, `ia` e `codigo`: no alto da zona segura, com scrim.
 - **Último plano `motion` com `texto_tela`** (sem componente em `planos.tsx`) = `CtaFinal`: logo (ou `TEMA.nome` em texto) + CTA pelo perfil, push-in lento (não congela no QA); os 12 f finais dissolvem no 1º quadro (loop). Sem legenda durante a cartela.
@@ -57,9 +58,11 @@ No máximo 2 famílias de transição por vídeo; corte seco na batida é o padr
 
 1. **Tokens.** `python3 <skills>/design/scripts/tokens.py <tokens.json> --tema-ts src/tema.ts` (sem design system aprovado, a skill `design` o gera). À mão, só `nome` (marca sem logo), `tipo`, `legenda` e `look`. Nunca hex solto nos componentes.
 2. **Styleframes** (caminho `motion`; opcional nos outros; pode ir com a aprovação do roteiro): `node <skills>/video-motion/scripts/styleframes.mjs` (em `remotion/`) grava 3 stills (gancho, meio, CTA) num render só em `saidas/styleframes/sf_vNN_*.png` (nunca sobrescreve). Confira cor, fonte, logo, contraste e zona segura; ajuste o `tema.ts` antes de animar.
-3. **Montar.** Com `plano/shotlist.json` cronometrado e `audio/mix.wav`, a `Video` monta tudo; `planos.tsx` só para o que o padrão não cobre.
-4. **Acabamento.** Uma grade só (`Graded` ou `Finishing`); imagem reagindo ao som: `references/som-no-tempo.md`.
-5. **Ver.** `npx tsc --noEmit`; 1 still por frame-chave: hook, `inicio_frame` e meio de cada transição, uma palavra da legenda no instante do `palavras.json`, CTA e último quadro (igual ao primeiro). Corrija texto cortado ou fora da zona segura; depois prévia `--scale=0.5` e `ffprobe`.
+3. **Mapa** (todo vídeo com fala, gravada ou narrada; antes de animar): siga `references/mapa.md`. Leia a fala no tempo final (`python3 <skills>/video-motion/scripts/mapa.py falas <projeto>`), defina gancho, fechamento e densidade, proponha os itens `mo01…` (onde entra e onde não, formato, conceito nascido da fala, gatilho com ms, duração, borda no corte, câmera em palavras; storyboard no gancho), faça as 3 perguntas, `mapa.py validar <projeto>` e mostre uma linha por item. Grave `plano/mapa.json` e espere aprovar, ajustar ou riscar por número.
+4. **Construir os itens aprovados** (`references/mapa.md` §11): componente próprio em `src/motion/mapa.tsx` para o conceito que o genérico não conta; stills na entrada, no gatilho e na saída de cada um; `status: feito`.
+5. **Montar.** Com `plano/shotlist.json` cronometrado e `audio/mix.wav`, a `Video` monta tudo; `planos.tsx` só para o que o padrão não cobre.
+6. **Acabamento.** Uma grade só (`Graded` ou `Finishing`); imagem reagindo ao som: `references/transicoes-e-camera.md` §Ritmo e som.
+7. **Ver.** `npx tsc --noEmit`; 1 still por frame-chave: hook, `inicio_frame` e meio de cada transição, uma palavra da legenda no instante do `palavras.json`, CTA e último quadro (igual ao primeiro); `mapa.py validar <projeto> --final`. Corrija texto cortado ou fora da zona segura; depois prévia `--scale=0.5` e `ffprobe`.
 
 ## Componentes (`assets/`, testados no Remotion 4.0.548, todos os `@remotion/*` na mesma versão)
 
@@ -70,11 +73,12 @@ No máximo 2 famílias de transição por vídeo; corte seco na batida é o padr
 - `formas.tsx`: `trimPath` `LogoReveal` `MorphShape` `FollowPath` · `graficos.tsx`: `useZona` `SafeArea` `Scrim` `LowerThird` `PopSticker` `KenBurns`
 - `movimento.tsx`: `PunchIn`/`useBeatPulse` `Shake` `useWiggle` `AnticipateMove` `MotionBlur` `Camera25D`/`Layer25D`
 - `efeitos.tsx`: `Gpu` `Finishing` `GlitchHit` `Graded` `ShinySweep` `LightLeak` `RackFocus` `TextBehind`
+- `mapa.tsx`: `ItensMapa` `MAPA` `PADRAO` `Enfase` `Card` `TelaCheia` + blocos `CameraVirtual` `grupoCentrado` `chegada` `saidaEstilo` `Faltando` `largura`
 - `transicoes.tsx`: `Cenas` `WhipScenes` `PairScenes` `CutWithLeak` `TRANSICAO` `zoomThrough()` `PRESET` · `som.tsx`: `useBass`
 
 ## Quando ler cada reference
 
-`references/`: `curvas-e-tempo.md` (curva, spring, graph editor do AE, 12 princípios) · `tipografia-e-legenda.md` (texto por letra/palavra, `fitText`, legenda, fontes) · `efeitos-e-acabamento.md` (`@remotion/effects`, grade, LUT, glow, grão, motion blur, texto atrás, custo de render) · `transicoes-e-camera.md` (transições, Overlay, 2.5D, shake, gl-transitions) · `som-no-tempo.md` (grave e batidas).
+`references/`: `mapa.md` (etapa Mapa e construção dos itens: onde entra, formato, tempo, câmera em volta, storyboard, revisão, assets, repertório do cliente) · `curvas-e-tempo.md` (hierarquia de velocidade, curva, spring, graph editor do AE, 12 princípios) · `tipografia-e-legenda.md` (texto por letra/palavra, grupos e linhas que recentram, `fitText`, legenda, fontes) · `efeitos-e-acabamento.md` (`@remotion/effects`, grade, LUT, glow, grão, motion blur, texto atrás, custo de render) · `transicoes-e-camera.md` (transições, speed ramp, câmera virtual, 2.5D, shake, gl-transitions, ritmo e som).
 
 ## Armadilhas
 

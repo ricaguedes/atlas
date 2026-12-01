@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { juntarPalavras, whisperPronto, parecidosComGlossario } from "./whisper.mjs";
+import { juntarPalavras, whisperPronto, parecidosComGlossario, alinharComWhisperx } from "./whisper.mjs";
 
 let falhas = 0;
 const confere = (ok, msg) => { console.log((ok ? "ok   " : "FALHOU ") + msg); if (!ok) falhas++; };
@@ -18,6 +18,11 @@ confere(j[1].endMs === 620 && j[2].startMs === 700 && j[2].endMs === 950, "iníc
 confere(j[1].confidence === 0.2 && j[2].confidence === 0.5, "confiança da palavra = menor entre as partes");
 confere(j[0].timestampMs === 200 && j[1].timestampMs === 450, "timestampMs: DTW ou meio da palavra, nunca null");
 confere(parecidosComGlossario([tk(" Whatsapp", 0, 1), tk(" casa", 1, 2)], ["WhatsApp"]).length === 0 && parecidosComGlossario([tk(" Watsap", 0, 1)], ["WhatsApp"]).length === 1, "glossário: só avisa o que quase casa");
+
+process.env.ESTUDIO_CACHE = join(tmpdir(), "atlas-sem-ambiente");
+const fb = alinharComWhisperx("qualquer.wav", [tk(" a", 0, 10)]);
+confere(fb.usado === false && fb.captions.length === 1 && /ambiente Python/.test(fb.motivo), "--alinhar whisperx sem ambiente: devolve as mesmas palavras e o motivo");
+delete process.env.ESTUDIO_CACHE;
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 if (whisperPronto("small") && spawnSync("say", ["-v", "?"]).status === 0) {

@@ -1,0 +1,1 @@
+{"fps": 30, "planos": [{"id": "p01", "rota": "material", "midia": "plano/edl.json", "inicio_frame": 0, "duracao_frames": 600, "sfx": [], "transicao_saida": "whip"}, {"id": "p02", "rota": "motion", "inicio_frame": 600, "duracao_frames": 150, "sfx": [], "transicao_saida": "corte"}]}

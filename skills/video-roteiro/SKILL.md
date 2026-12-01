@@ -7,7 +7,7 @@ description: 'Etapa do pacote `video`. Transforma o brief em roteiro e shotlist 
 
 Etapa do pacote `video`. Pedido de vídeo completo? Siga a skill `video`. `<skills>` = pasta-mãe da pasta desta skill; `estudio.py` = `python3 <skills>/estudio/scripts/estudio.py`. Chamada direta: `estudio.py mostrar`, se ainda não rodou nesta conversa.
 
-Entrada: `plano/brief.json` e, em `editar` e `vfx`, a fase A da `video-editar` (transcrito, cortes propostos). Saída: `plano/roteiro.json`, `plano/shotlist.json` e, com rota paga, `plano/custo.json`. Formatos: `<skills>/video/references/contratos.md` (nunca de memória).
+Entrada: `plano/brief.json` e, em `editar` e `vfx`, a fase A da `video-editar` (transcrito, 1º corte com prévia e marcados). Saída: `plano/roteiro.json`, `plano/shotlist.json` e, com rota paga, `plano/custo.json`. Formatos: `<skills>/video/references/contratos.md` (nunca de memória).
 
 ## Regras críticas
 
@@ -51,7 +51,7 @@ Entrada: `plano/brief.json` e, em `editar` e `vfx`, a fase A da `video-editar` (
 Uma mensagem só, nesta ordem:
 
 1. `logline` e arquétipo (1 linha cada).
-2. Tabela por plano `# | tempo (acumulado de 0:00) | o que se vê | fala ou texto na tela | rota | custo`; no `editar`, com os cortes propostos.
+2. Tabela por plano `# | tempo (acumulado de 0:00) | o que se vê | fala ou texto na tela | rota | custo`; no `editar`, com o 1º corte (prévia, o que saiu, o que ficou marcado para decidir).
 3. Resumo: duração total vs alvo, planos por rota, custo vs orçamento (ou "grátis") e o que a chave de API melhoraria se algum plano caiu para a rota grátis.
 4. Opções: aprovar, ajustar (o quê), encurtar.
 

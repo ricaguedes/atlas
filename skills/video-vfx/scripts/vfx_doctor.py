@@ -7,6 +7,9 @@ swift (Vision/Object Capture), colmap, RIFE, Brush, node e pacotes do Remotion, 
   vfx_doctor.py --instalar py    cria o ambiente isolado em ~/.cache/estudio/vfx-venv (~3 GB; use a fila de comandos pesados do ambiente, se houver)
   vfx_doctor.py --instalar rife  baixa o RIFE (câmera lenta) para ~/.cache/estudio/vfx-bin
   vfx_doctor.py --instalar brush baixa o Brush (Gaussian splat) para ~/.cache/estudio/vfx-bin
+  vfx_doctor.py --instalar demucs   separar voz/música (video-audio/separar.py): pacote MIT no mesmo ambiente; pesos baixam no 1º uso
+  vfx_doctor.py --instalar clap     busca de efeito sonoro por descrição (video-audio/clap_sfx.py): baixa o modelo CLAP (Apache-2.0, ~0,8 GB)
+  vfx_doctor.py --instalar whisperx alinhamento de palavras (opcional, ver video-audio/references/ferramentas-audio.md): pacote sem torch fixo
   vfx_doctor.py --licencas       tabela de licenças bloqueadas (não comerciais) e condicionais
 Windows: use `python` no lugar de `python3`. Nada é instalado sem --instalar."""
 from __future__ import annotations
@@ -27,6 +30,8 @@ import _vfx as V  # noqa: E402
 MAC = sys.platform == "darwin"
 PY_PACOTES = ["torch", "torchvision", "transformers>=5", "opencv-contrib-python", "mediapipe", "spandrel", "av", "pims",
               "pillow", "numpy", "timm", "kornia", "einops", "requests", "usd2gltf"]
+# Extras do mesmo ambiente (nome -> pacotes pip). O whisperx entra com --no-deps: ele fixa torch 2.8 e quebraria o resto do ambiente.
+EXTRAS = {"demucs": ["demucs", "soundfile"], "clap": ["soundfile"], "whisperx": ["torchaudio", "pandas", "nltk"]}
 RIFE_URL = "https://github.com/TNTwise/rife-ncnn-vulkan/releases/download/20250112/{so}.zip"
 BRUSH = {"darwin": "https://github.com/ArthurBrussee/brush/releases/download/v0.3.0/brush-app-aarch64-apple-darwin.tar.xz",
          "win32": "https://github.com/ArthurBrussee/brush/releases/download/v0.3.0/brush-app-x86_64-pc-windows-msvc.zip",
@@ -41,6 +46,9 @@ COMO = {  # nome -> (mac, windows)
     "swift": ("xcode-select --install", "não existe: use rvm no lugar do Vision; sem Object Capture (use COLMAP+Brush ou API image-to-3D)"),
     "node": ("brew install node  (22+)", "winget install OpenJS.NodeJS.LTS"),
     "py": ("python3 vfx_doctor.py --instalar py", "python vfx_doctor.py --instalar py  (no Windows com NVIDIA, depois: uv pip install torch --index-url https://download.pytorch.org/whl/cu124)"),
+    "demucs": ("python3 vfx_doctor.py --instalar demucs  (1º uso baixa ~80 MB de pesos)", "python vfx_doctor.py --instalar demucs"),
+    "clap": ("python3 vfx_doctor.py --instalar clap  (~0,8 GB, 1 vez)", "python vfx_doctor.py --instalar clap"),
+    "whisperx": ("python3 vfx_doctor.py --instalar whisperx  (opcional)", "python vfx_doctor.py --instalar whisperx"),
     "rife": ("python3 vfx_doctor.py --instalar rife", "python vfx_doctor.py --instalar rife"),
     "brush": ("python3 vfx_doctor.py --instalar brush", "python vfx_doctor.py --instalar brush"),
 }
@@ -80,8 +88,12 @@ def sondar() -> dict:
     venv = {"existe": V.PY_VENV.exists()}
     if venv["existe"]:
         code = ("import json,importlib;o={};import torch;o['torch']=torch.__version__;o['mps']=torch.backends.mps.is_available();"
-                "o['cuda']=torch.cuda.is_available();\nfor m in ['transformers','cv2','mediapipe','spandrel','timm','av']:\n"
-                " try: o[m]=getattr(importlib.import_module(m),'__version__','ok')\n except Exception: o[m]=None\nprint(json.dumps(o))")
+                "o['cuda']=torch.cuda.is_available()\nfor m in ['transformers','cv2','mediapipe','spandrel','timm','av']:\n"
+                " try: o[m]=getattr(importlib.import_module(m),'__version__','ok')\n except Exception: o[m]=None\n"
+                "from importlib import metadata as M\nfor m in ['demucs','soundfile','whisperx']:\n"
+                " try: o[m]=M.version(m)\n except Exception: o[m]=None\n"
+                "try:\n from huggingface_hub import try_to_load_from_cache as T\n o['clap']=isinstance(T(%r,'config.json'),str)\n"
+                "except Exception: o['clap']=False\nprint(json.dumps(o))" % V.CLAP_MODELO)
         try:
             r = subprocess.run([str(V.PY_VENV), "-c", code], capture_output=True, text=True, timeout=120)
             venv.update(json.loads(r.stdout.strip().splitlines()[-1]))
@@ -112,6 +124,9 @@ def rotas(d: dict) -> list[tuple[str, bool, str]]:
         ("image-to-3D / remoção de objeto (API)", bool(api), "fal_run.py / replicate_run.py" if api else "FAL_KEY"),
         ("câmera lenta RIFE", bool(d["rife"]), "slowmo.py" if d["rife"] else "rife"),
         ("câmera lenta (minterpolate, sem instalar)", bool(ff["caminho"]), "slowmo.py --motor ffmpeg"),
+        ("separar voz e música (Demucs)", bool(py and vn.get("demucs")), "video-audio/separar.py" if vn.get("demucs") else "demucs"),
+        ("busca de sfx por descrição (CLAP)", bool(py and vn.get("clap")), "video-audio/clap_sfx.py" if vn.get("clap") else "clap"),
+        ("alinhamento de palavras (WhisperX, opcional)", bool(py and vn.get("whisperx")), "video-audio/alinhar_whisperx.py" if vn.get("whisperx") else "whisperx"),
         ("upscale IA (spandrel)", bool(py), "upscale.py" if py else "py"),
         ("estabilização vidstab", ff["vidstab"], "ffx.py estabilizar" if ff["vidstab"] else "ffmpeg-full"),
         ("estabilização deshake (sem instalar)", ff["deshake"], "ffx.py estabilizar --motor deshake"),
@@ -166,6 +181,19 @@ def instalar(que: str):
         subprocess.run([uv, "venv", "--python", "3.12", str(V.VENV)], check=True)
         subprocess.run([uv, "pip", "install", "--python", str(V.PY_VENV), *PY_PACOTES], check=True)
         print("Ambiente pronto. Rode de novo o doctor para conferir.")
+    elif que in EXTRAS:
+        uv = V.exe("uv")
+        if not uv or not V.PY_VENV.exists():
+            V.sair("Falta o ambiente base: python3 vfx_doctor.py --instalar py", 2)
+        pip = [uv, "pip", "install", "--python", str(V.PY_VENV)]
+        subprocess.run([*pip, *EXTRAS[que]], check=True)
+        pos = {"clap": "from huggingface_hub import snapshot_download as s;print(s(%r))" % V.CLAP_MODELO,
+               "whisperx": "import nltk;from huggingface_hub import snapshot_download as s;nltk.download('punkt_tab');print(s(%r, allow_patterns=['*.json', '*.txt', '*.safetensors']))" % V.WAV2VEC_PT}
+        if que == "whisperx":
+            subprocess.run([*pip, "--no-deps", "whisperx"], check=True)
+        if que in pos:
+            subprocess.run([str(V.PY_VENV), "-c", pos[que]], check=True)
+        print(f"{que} pronto. Rode de novo o doctor para conferir.")
     elif que == "rife":
         so = {"darwin": "macos", "win32": "windows"}.get(sys.platform, "ubuntu")
         baixar_extrair(RIFE_URL.format(so=so), V.BIN, ["rife-ncnn-vulkan", "rife-v4.15/", "rife-v4.6/"])
@@ -184,7 +212,7 @@ def instalar(que: str):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--instalar", choices=["py", "rife", "brush"])
+    ap.add_argument("--instalar", choices=["py", "rife", "brush", *EXTRAS])
     ap.add_argument("--licencas", action="store_true")
     a = ap.parse_args()
     if a.licencas:

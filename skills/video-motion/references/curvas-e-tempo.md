@@ -8,6 +8,24 @@ Leia ao escolher easing/spring ou duração, ou ao converter do graph editor do 
 - Propriedade que muda sem deslocar (opacidade, cor): outCubic ou in-out suave, nunca expo.
 - Distância maior pede duração um pouco maior (não proporcional): 1080 px ≈ 15–20 f com expo.
 
+## Hierarquia de velocidade
+
+O contraste é o que dá fluidez: **entrada rápida sobre câmera lenta**.
+
+| camada | tempo | curva |
+|---|---|---|
+| elemento entrando | ~15 f; opacidade e foco antes, 6–10 f | posição/escala ease-out; opacidade `outExpo` curto |
+| elemento saindo | ≈ 70% da entrada, **um movimento só** (cai ou encolhe + desfoque + fade) | `inExpo`/`power3.in`; ou carregado pela câmera/troca de cena |
+| texto | 6–12 f por palavra | — |
+| grupo se reorganizando | palavras 15 f; cards 21 f | `power3.out`; `power2.out` |
+| câmera | 1,5–3,5 s | aproximação ease-out; deriva linear |
+| escurecer/desfocar o fundo | ~14 f | `power1.inOut` |
+| punch num detalhe | 1–1,7 s, pico em ~30% | in-out assimétrico (`expo.in` curto + `expo.out` longo) |
+| passo de carrossel | 13 f + ~7 f parado | `power4.inOut` |
+| secundário | contínuo, com propósito | linear |
+
+Cascata de 2–4 f entre irmãos, e o próximo começa antes de o anterior assentar: vira um movimento contínuo. Cursor anda em arco; clique afunda e volta com mola.
+
 ## Graph editor do AE → bezier
 
 `cubic-bezier(x1,y1,x2,y2)`: x = influência, y/x = velocidade relativa à média; x1 = influência de saída do 1º keyframe, 1−x2 = de entrada do 2º (`outExpo` 0.16,1,0.3,1 = saída 16% a 6× a média, chegada 70% a velocidade 0).

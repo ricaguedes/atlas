@@ -19,8 +19,17 @@ EXTS = (".wav", ".mp3", ".ogg", ".m4a", ".flac")
 CANONICOS = ("whoosh", "whip", "hit", "riser", "pop", "ding", "click", "sub-drop")
 # nível relativo a --sfx-db (impactos pesam mais, cliques menos)
 NIVEL_REL: Dict[str, float] = {"whoosh": 0, "whip": 0, "hit": 3, "riser": -2, "pop": -2, "ding": -2, "click": -4, "sub-drop": 3}
-# `nome@fim`: estes TERMINAM no fim do plano (som que leva ao corte); os demais têm o ataque no fim do plano
-TERMINAM_NO_FIM = ("whoosh", "whip", "riser")
+# Alinhamento pelo papel: o instante do evento (início do plano, `@s` ou `@fim`) é onde cai o PICO de energia do whoosh/whip,
+# o FIM do riser e o ATAQUE (1ª amostra audível) dos demais (impacto, pop, clique, ding).
+ALINHA = {"whoosh": "pico", "whip": "pico", "riser": "fim"}
+PICO_SINTETICO = {"whoosh": 0.5, "whip": 0.371}   # pico dos sintéticos, em fração da duração (pela receita: sino e t^0,7)
+# Regra única de densidade: conta MOMENTOS (sfx a até JANELA_MOMENTO_FRAMES quadros entre si = camadas do mesmo evento)
+LIMITE_CORPO_S = 2.5                  # corpo: no máximo 1 momento a cada 2,5 s
+LIMITE_GANCHO_S = 1.2                 # gancho (até mapa.gancho_fim_ms): no máximo 1 a cada 1,2 s
+GANCHO_PADRAO_MS = 4000               # sem plano/mapa.json
+JANELA_MOMENTO_FRAMES = 4
+MAX_CAMADAS = 3
+REPETE_S = 20.0                       # o mesmo arquivo não volta antes disso
 IMPACTOS = ("hit", "sub-drop")        # a trilha recua antes deles
 VERSAO = "v2"                         # mudou a receita: troque aqui para refazer o cache
 # (tom, duração) de cada tomada em relação à receita base: tom ±8%, duração ±10%
@@ -112,6 +121,61 @@ def ataque(arq: Path) -> float:
         return 0.0
     lim = max(abs(v) for v in a) * 10 ** (ATAQUE_DB / 20.0)
     return next(i for i, v in enumerate(a) if abs(v) >= lim) / 48000.0
+
+
+def pcm_mono(arq: Path, sr: int = 48000, seg: float = 10.0) -> array.array:
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(arq), "-t", "%.2f" % seg, "-ac", "1", "-ar", str(sr), "-f", "f32le", "pipe:1"], capture_output=True).stdout
+    a = array.array("f")
+    a.frombytes(raw[: len(raw) // 4 * 4])
+    return a
+
+
+def pico(arq: Path) -> float:
+    """Segundos até o PICO de energia (centro da região a 1,5 dB do máximo do RMS em quadros de 10 ms, suavizado): serve ao whoosh,
+    que não tem ataque. Olha os 10 primeiros segundos."""
+    a = pcm_mono(arq)
+    n = 480
+    env = [math.sqrt(sum(v * v for v in a[i:i + n]) / n) for i in range(0, len(a) - n + 1, n)]
+    if not env:
+        return 0.0
+    env = [sum(env[max(0, k - 1):k + 2]) / len(env[max(0, k - 1):k + 2]) for k in range(len(env))]
+    m = max(range(len(env)), key=lambda k: env[k])
+    lim = env[m] * 10 ** (-1.5 / 20)
+    i = j = m
+    while i > 0 and env[i - 1] >= lim:
+        i -= 1
+    while j < len(env) - 1 and env[j + 1] >= lim:
+        j += 1
+    return (i + j + 1) / 2 * n / 48000.0
+
+
+_DESLOC: Dict[Tuple[str, str], float] = {}
+
+
+def deslocamento(nome: str, arq: Path, externo: bool) -> float:
+    """Quanto o som precisa começar ANTES do evento (s), pelo papel: pico (whoosh/whip), duração (riser, termina no evento), ataque (os demais)."""
+    chave = (str(arq), nome)
+    if chave not in _DESLOC:
+        papel = ALINHA.get(nome, "ataque")
+        if papel == "fim":
+            v = duracao(arq)
+        elif papel == "pico":
+            v = pico(arq) if externo or nome not in PICO_SINTETICO else PICO_SINTETICO[nome] * duracao(arq)
+        else:
+            v = ataque(arq)
+        _DESLOC[chave] = v
+    return _DESLOC[chave]
+
+
+def momentos(ancoras: List[float], fps: float) -> List[List[float]]:
+    """Agrupa instantes (s) que ficam a até JANELA_MOMENTO_FRAMES quadros do 1º do grupo: cada grupo é 1 momento (camadas do mesmo evento)."""
+    grupos: List[List[float]] = []
+    for t in sorted(ancoras):
+        if grupos and t - grupos[-1][0] <= JANELA_MOMENTO_FRAMES / fps + 1e-9:
+            grupos[-1].append(t)
+        else:
+            grupos.append([t])
+    return grupos
 
 
 def obter(nome: str, sfx_dir: Path, cache_dir: Path, tomada: int = 0) -> Tuple[Path, bool]:

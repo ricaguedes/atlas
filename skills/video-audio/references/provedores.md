@@ -31,6 +31,12 @@ Conferido em 2026-11-30. Preço e nome de modelo mudam: confira antes de gastar.
 - `scripts/whisper.mjs` (`instalar`, `transcrever`): `@remotion/install-whisper-cpp` instala em `~/.cache/estudio/whisper/<versão>/` (Windows `%USERPROFILE%\.cache\estudio\whisper`; `WHISPER_DIR` troca a base; nada no projeto) o whisper.cpp 1.9.6 (Windows 1.6.0, binário pronto) e os modelos `large-v3-turbo` (1,6 GB) e `small` (466 MB). Mac/Linux compilam com cmake na 1ª vez (testado no Apple Silicon, Metal). Binário `build/bin/whisper-cli`: caminho perguntado ao helper, nunca fixo.
 - Voz sem tempo nativo (Gemini, Kokoro, `say`): o `narrar.mjs` transcreve **cada fala**, casa com o roteiro (tolerante a "3" × "três"), interpola o resto e ajusta as bordas pelo sinal (pausa ≥ 120 ms, ou ≥ 50 ms em vírgula/ponto, encerra a palavra; silêncio curto antes de p/t/k é o fecho da próxima). `--whisper-modelo large-v3-turbo` alinha melhor, mais lento.
 
+## VoiceStudio (grátis, local, opcional; não integrado ao `narrar.mjs`)
+
+App aberto (AGPL-3.0, `github.com/debpalash/VoiceStudio`, conferido em 2026-12-01) que roda no computador: clonar a própria voz, desenhar voz, **dublar um vídeo** para outro idioma no tempo da fala original, transcrever; tem API local e MCP. Use quando o usuário quer narrar com a voz dele sem pagar, ou dublar um vídeo pronto. A faixa gerada entra como `audio/narracao.wav` (o `narrar.mjs` alinha os tempos com o whisper) ou, na dublagem, como voz nova do vídeo.
+- **Licença do modelo, não do app:** o modelo padrão (OmniVoice) é **não comercial** (CC BY-NC). Para vídeo de negócio, escolha no gerenciador de modelos um com licença comercial (ex.: Apache-2.0) e anote modelo e licença em `licencas.md`.
+- Clonar voz só da própria pessoa ou com consentimento por escrito dela.
+
 ## say (macOS)
 
 `say -v Luciana` (outras pt_BR: `Reed`, `Sandy`, `Flo`, `Eddy`…). Robótica, só rascunho.

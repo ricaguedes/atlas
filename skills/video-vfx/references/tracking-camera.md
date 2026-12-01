@@ -23,6 +23,15 @@ Todos aceitam `arquivo#ini-fim`, `--prever` (folha com 3 quadros marcados: **olh
 - Esquema da caixa + `rot` (graus, linha dos olhos/ombros) + `ancoras`: rosto = testa nariz queixo olho_e olho_d boca; pose = nariz ombro_e ombro_d punho_e punho_d quadril_e quadril_d; mao = punho polegar indicador meio. `e` = esquerda da IMAGEM.
 - Vários rostos: o maior. Sem detecção: `ok:false`. Modelos em `~/.cache/estudio/vfx-modelos` (Apache-2.0).
 
+## Receitas de mão (`--modo mao` + `Mao.tsx`)
+
+- O track da mão grava, além das âncoras `punho polegar indicador meio anelar mindinho palma`: `dedos` = `[polegar, indicador, meio, anelar, mindinho]` (1 = levantado), `n_dedos` e `rot` (0 = dedos para cima, horário positivo). Dedo longo levantado = ponta mais longe do punho que a 2ª articulação; polegar = ponta > 1,3 × largura da palma da base do mindinho. Um só alvo por quadro (a maior mão). Track gerado antes dessa versão não tem `dedos`: regere.
+- Medido: foto real com 2 dedos → `[0,1,1,0,0]`, mão aberta → 5. Palma de frente, dedos separados e ≥ 0,3 s estáveis; mão de lado, segurando objeto ou dedos colados erram. **Olhe `--prever`** (número amarelo sobre a mão) antes de montar.
+- `MaoPalma` (token `mao-palma`): elemento preso na palma, segue posição, tamanho e inclinação; entra e sai pela presença da mão. `grafico`, `escala`, `offset`, `seguirRotacao`.
+- `MaoDedos` (`mao-dedos`): `modo="ordem"` põe 1, 2, 3… sobre cada dedo levantado (estoura por `spring` no quadro em que o dedo sobe; voto em 5 quadros contra tremor); `modo="total"` mostra só a soma sobre a palma.
+- `MaoTraco` (`mao-traco`): linha desenhada no ar pela ponta do indicador. `gatilho="indicador"` só risca apontando (só o indicador levantado); `cauda` = quadros até sumir; `inicio`, `cor`, `espessura`.
+- Todos leem `track-mao` do manifesto; vídeo da mão = `children`.
+
 ## `Track` (componente)
 
 `<Track plano alvo? grafico? ancora? offset? escala? seguirRotacao? suavizacao?>`. Alvo pela prop ou pelo token `track:<alvo>` (`track:rosto` lê `track-rosto` do manifesto). Converte para pixels da composição (cover), média móvel de ±2 quadros. Sem `grafico`, caixa na cor de destaque do tema. Âncoras: `centro`, `topo`, `base` ou âncora do rosto. Acima da cabeça: `ancora="testa"` + `offset.y` negativo.

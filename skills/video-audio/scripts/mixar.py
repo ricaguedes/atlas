@@ -5,12 +5,14 @@ Uso: mixar.py [--projeto DIR] [--narracao audio/narracao.wav] [--trilha ARQ] [--
               [--shotlist plano/shotlist.json] [--saida audio/mix.wav] [--lufs -14] [--tp -1] [--duck-db 12]
               [--trilha-lufs -22] [--sfx-db -12] [--recuo-db 6] [--limpar-voz] [--duracao-s S] [--relatorio ARQ.json]
               [--trilha-licenca "<licença> — <url>"] [--sfx-licenca "<licença> — <url>"]
-SFX do shotlist: "nome" (entra no início do plano), "nome@fim" (ancorado no fim do plano), "nome@2.5" (2,5 s depois
-do início). Nomes canônicos: whoosh whip hit riser pop ding click sub-drop; outro nome é erro. Sem arquivo em
-<sfx-dir>/nome.* o som é sintetizado (audio/.cache/sfx). Whoosh em transicao_saida whip/zoom é automático, centrado
-na emenda (início do plano seguinte + T/2, T=10). A trilha recua 6 dB nos 5 frames antes de cada hit/sub-drop.
-Os sintéticos têm 3 tomadas por nome, reveladas em ordem (a n-ésima vez que o nome aparece usa a tomada n mod 3). O
-ataque de cada som de impacto é medido (1ª amostra a -30 dB do pico) e o transiente cai no instante do evento.
+SFX do shotlist: "nome" (evento no início do plano), "nome@fim" (no fim do plano), "nome@2.5" (2,5 s depois do início).
+Nomes canônicos: whoosh whip hit riser pop ding click sub-drop; outro nome é erro. Sem arquivo em <sfx-dir>/nome.* o som
+é sintetizado (audio/.cache/sfx). Alinhamento pelo papel no instante do evento: whoosh/whip com o PICO de energia
+(medido), riser terminando, os demais com o ATAQUE (1ª amostra a -30 dB do pico). Whoosh em transicao_saida whip/zoom é
+automático, com o pico na emenda (início do plano seguinte + T/2, T=10). A trilha recua 6 dB nos 5 frames antes de cada
+hit/sub-drop. Os sintéticos têm 3 tomadas por nome, reveladas em ordem (a n-ésima vez que o nome aparece usa a n mod 3).
+Avisos de sfx: densidade (momentos, não sfx: corpo 1 a cada 2,5 s, gancho 1 a cada 1,2 s), mesmo arquivo em menos de 20 s,
+mais de 3 sfx no mesmo instante, sfx mais alto que a voz, som que não cabe antes do evento.
 Sem audio/narracao.wav usa audio/voz_editada.wav (caminho editar); sem nenhuma o mix sai só com trilha e sfx.
 Requer ffmpeg e Python 3.9+ (só stdlib). Saída: medidas no terminal (e JSON com --relatorio).
 """
@@ -32,7 +34,6 @@ from typing import Dict, List, Optional, Tuple
 import _sfx
 
 EXTS = _sfx.EXTS
-LIMITE_SFX_S = 2.5        # mais de 1 sfx a cada 2,5 s soa genérico (o whoosh automático conta): aviso
 RECUO_FRAMES = 5          # a trilha recua nos 5 frames antes de cada impacto (hit, sub-drop)
 T_TRANSICAO = 10          # frames de whip/zoom (contrato do shotlist)
 ff, duracao = _sfx.ffmpeg, _sfx.duracao
@@ -74,16 +75,21 @@ def medir_final(arq: Path) -> Dict[str, float]:
 
 
 def eventos_sfx(shot: dict, sfx_dir: Path, cache_dir: Path, t_trans: int, avisos: List[str]) -> List[dict]:
-    """Eventos de som do shotlist: {nome, arquivo, t (s, início da reprodução), externo, auto, plano}."""
+    """Eventos de som do shotlist: {nome, arquivo, t (s, início da reprodução), ancora (s, o evento), externo, auto, plano}."""
     fps = float(shot["fps"])
     planos = shot["planos"]
     ev: List[dict] = []
     vez: Dict[str, int] = {}                 # quantas vezes cada nome já apareceu: escolhe a tomada sintética
-    atq: Dict[Path, float] = {}
 
     def som(nome: str) -> Tuple[Path, bool]:
         vez[nome] = vez.get(nome, 0) + 1
         return _sfx.obter(nome, sfx_dir, cache_dir, (vez[nome] - 1) % _sfx.VARIACOES)
+
+    def poe(nome: str, arq: Path, externo: bool, ancora: float, auto: bool, plano: str) -> None:
+        t = ancora - _sfx.deslocamento(nome, arq, externo)
+        if t < -0.001:
+            avisos.append("sfx %s (plano %s): o %s do som cai %.2f s antes do início do vídeo; começa em 0 e o evento sai fora do tempo" % (nome, plano, "pico" if _sfx.ALINHA.get(nome) == "pico" else "ataque", -t))
+        ev.append({"nome": nome, "arquivo": arq, "t": max(0.0, t), "ancora": ancora, "externo": externo, "auto": auto, "plano": plano})
     for i, p in enumerate(planos):
         if p.get("inicio_frame") is None:
             avisos.append("plano %s sem inicio_frame (rode cronometrar.py); sfx ignorados" % p["id"])
@@ -93,25 +99,55 @@ def eventos_sfx(shot: dict, sfx_dir: Path, cache_dir: Path, t_trans: int, avisos
             nome, _, quando = item.partition("@")
             arq, externo = som(nome)
             if quando == "fim":
-                t = fim - (duracao(arq) if nome in _sfx.TERMINAM_NO_FIM else 0.0)
+                ancora = fim
             elif quando:
                 try:
-                    t = ini + float(quando)
+                    ancora = ini + float(quando)
                 except ValueError:
                     sys.exit("erro: sfx '%s' (plano %s): depois de @ use 'fim' ou segundos (ex.: 2.5)" % (item, p["id"]))
             else:
-                t = ini
-            if nome not in _sfx.TERMINAM_NO_FIM:     # impacto/ponto: o transiente (não o início do arquivo) cai no instante pedido
-                t -= atq.setdefault(arq, _sfx.ataque(arq))
-            ev.append({"nome": nome, "arquivo": arq, "t": max(0.0, t), "externo": externo, "auto": False, "plano": p["id"]})
+                ancora = ini
+            poe(nome, arq, externo, ancora, False, p["id"])
         seguinte = planos[i + 1] if i + 1 < len(planos) else None
         if p.get("transicao_saida") in ("whip", "zoom") and seguinte is not None:
             if seguinte.get("inicio_frame") is None:
                 continue
             arq, externo = som("whoosh")
-            centro = (seguinte["inicio_frame"] + t_trans / 2.0) / fps       # a emenda: o plano seguinte começa em inicio_frame
-            ev.append({"nome": "whoosh", "arquivo": arq, "t": max(0.0, centro - duracao(arq) / 2), "externo": externo, "auto": True, "plano": p["id"]})
+            poe("whoosh", arq, externo, (seguinte["inicio_frame"] + t_trans / 2.0) / fps, True, p["id"])   # a emenda: o plano seguinte começa em inicio_frame
     return ev
+
+
+def avisar_sfx(ev: List[dict], fps: float, dur: float, gancho_s: float, avisos: List[str]) -> None:
+    """Densidade por momentos (corpo x gancho), arquivo repetido em menos de REPETE_S e camadas demais no mesmo instante."""
+    grupos = _sfx.momentos([e["ancora"] for e in ev], fps)
+    g = min(gancho_s, dur)
+    n_g = sum(1 for m in grupos if m[0] < g)
+    for nome, n, trecho, lim in (("gancho", n_g, g, _sfx.LIMITE_GANCHO_S), ("corpo", len(grupos) - n_g, max(0.0, dur - g), _sfx.LIMITE_CORPO_S)):
+        if n > trecho / lim + 1e-9:
+            avisos.append("%s: %d momentos de sfx em %.1f s (mais de 1 a cada %.1f s soa genérico); tire os que não têm causa na tela" % (nome, n, trecho, lim))
+    for m in grupos:
+        if len(m) > _sfx.MAX_CAMADAS:
+            avisos.append("%d sfx no mesmo instante (%.2f s): no máximo %d camadas por evento" % (len(m), m[0], _sfx.MAX_CAMADAS))
+    por: Dict[Path, List[float]] = {}
+    for e in ev:
+        por.setdefault(e["arquivo"], []).append(e["ancora"])
+    for arq, ts in sorted(por.items()):
+        ts.sort()
+        if any(b - a < _sfx.REPETE_S for a, b in zip(ts, ts[1:])):
+            avisos.append("%s repetido em %s s (menos de %.0f s entre usos): troque por outro som ou tire" % (arq.name, ", ".join("%.1f" % t for t in ts), _sfx.REPETE_S))
+
+
+def avisar_mais_alto_que_voz(ev: List[dict], voz: Path, sfx: Path, avisos: List[str]) -> None:
+    """Compara, em janelas de 0,4 s em volta de cada evento, o RMS do bus de sfx com o da voz (só onde há fala)."""
+    sr = 8000
+    v, s = _sfx.pcm_mono(voz, sr, 1e5), _sfx.pcm_mono(sfx, sr, 1e5)
+    def db(a: array.array, t: float) -> float:
+        seg = a[max(0, int((t - 0.2) * sr)):int((t + 0.2) * sr)]
+        return 10 * math.log10(sum(x * x for x in seg) / max(1, len(seg)) + 1e-12)
+    for e in sorted(ev, key=lambda x: x["ancora"]):
+        dv, ds = db(v, e["ancora"]), db(s, e["ancora"])
+        if dv > -45.0 and ds > dv:
+            avisos.append("sfx %s em %.2f s está %.1f dB acima da voz: baixe --sfx-db ou tire" % (e["nome"], e["ancora"], ds - dv))
 
 
 def janelas_recuo(ev: List[dict], fps: float) -> List[Tuple[float, float]]:
@@ -213,8 +249,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     dur = a.duracao_s or dur
     trilha = achar_trilha(base, a.trilha)
     ev = eventos_sfx(shot, base / a.sfx_dir, base / "audio" / ".cache" / "sfx", T_TRANSICAO, avisos) if shot else []
-    if ev and dur / len(ev) < LIMITE_SFX_S:
-        avisos.append("%d sfx em %.0f s (1 a cada %.1f s): mais de 1 a cada %.1f s soa genérico; tire os que não têm causa na tela" % (len(ev), dur, dur / len(ev), LIMITE_SFX_S))
+    if ev:
+        mapa = base / "plano" / "mapa.json"
+        gancho_ms = json.loads(mapa.read_text(encoding="utf-8")).get("gancho_fim_ms") if mapa.exists() else None
+        avisar_sfx(ev, fps, dur, (gancho_ms if gancho_ms is not None else _sfx.GANCHO_PADRAO_MS) / 1000.0, avisos)
     if not narr.exists():
         avisos.append("sem narração (%s): mix só de trilha e sfx" % narr.name)
     if dur <= 0 or not (narr.exists() or trilha or ev):
@@ -275,7 +313,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             filtros.append("%samix=inputs=%d:normalize=0:duration=longest,apad=whole_dur=%.3f[o]" % ("".join(rots), len(ev), dur))
             ff(ins + ["-filter_complex", ";".join(filtros), "-map", "[o]", "-t", "%.3f" % dur, "-c:a", "pcm_f32le", str(T / "sfx.wav")])
             entradas.append(T / "sfx.wav")
-            rel["sfx"] = [{"nome": e["nome"], "inicio_s": round(e["t"], 3), "plano": e["plano"], "origem": "automático" if e["auto"] else "shotlist",
+            if narr.exists():
+                avisar_mais_alto_que_voz(ev, T / "voz.wav", T / "sfx.wav", avisos)
+            rel["sfx"] = [{"nome": e["nome"], "inicio_s": round(e["t"], 3), "ancora_s": round(e["ancora"], 3), "plano": e["plano"], "origem": "automático" if e["auto"] else "shotlist",
                            "som": "arquivo" if e["externo"] else "sintético"} for e in sorted(ev, key=lambda x: x["t"])]
             for arq in sorted({e["arquivo"] for e in ev if e["externo"]}):
                 if registrar_licenca(base, arq, a.sfx_licenca, "A CONFIRMAR — sfx do usuário sem licença registrada (use --sfx-licenca)", avisos):
@@ -318,7 +358,7 @@ def imprimir(rel: dict, a: argparse.Namespace, saida: Path) -> None:
         duck = "; ducking pedido %.0f dB, medido %s dB" % (t["ducking_pedido_db"], t["ducking_medido_db"]) if "ducking_pedido_db" in t else ""
         print("trilha: %.1f LUFS -> %+.1f dB -> %.1f LUFS sem voz%s; %d recuo(s) antes de impactos" % (t["lufs_original"], t["ganho_db"], t["lufs_sem_voz"], duck, len(t.get("recuos", []))))
     for s in rel.get("sfx", []):
-        print("sfx: %-9s em %.3fs (plano %s, %s, %s)" % (s["nome"], s["inicio_s"], s["plano"], s["origem"], s["som"]))
+        print("sfx: %-9s evento em %.3fs, toca desde %.3fs (plano %s, %s, %s)" % (s["nome"], s["ancora_s"], s["inicio_s"], s["plano"], s["origem"], s["som"]))
     p = rel["passe1"]
     if "limitador_db" in rel:
         print("limitador: ganho de %+.1f dB com teto em %.1f dBTP (os picos não deixavam chegar ao alvo)" % (rel["limitador_db"], a.tp - 0.7))

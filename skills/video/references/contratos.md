@@ -13,20 +13,19 @@ Fonte única da pasta do projeto e dos arquivos entre skills: todas leem e escre
   brutos/           video/ audio/ imagem/ — original, nunca apagado nem sobrescrito
   acervo/           mídia de banco da skill `acervo` (imagem/ video/ musica/ sfx/ icones/ fontes/ 3d/ texturas/ luts/ lottie/, _fontes.json)
   marca/            logo, fontes
-  plano/            brief.json, roteiro.json, shotlist.json, custo.json, edl.json, cortes-proposta-<nome>.json,
+  plano/            brief.json, roteiro.json, shotlist.json, custo.json, edl.json, mapa.json, camera.json, cortes-proposta-<nome>.json,
                     faltas.md, ajustes.md (`- [ ] 0:12 — pedido (v01)` → `- [x] … resolvido em v02`), referencia.md
   audio/            narracao.wav | voz_editada.wav, palavras.json, visemas.json, batidas.json,
-                    pronuncias.json, trilha.* (+ trilha.json se gerada por IA), trilhas/ (anteriores vNN, com licença), sfx/, mix.wav, .cache/
+                    pronuncias.json, trilha.* (+ trilha.json se gerada por IA), trilhas/ (anteriores vNN, com licença), sfx/ (+ indice.json da biblioteca), mix.wav, .cache/
   elenco/           elenco.json, modelos/, referencias/
-  gerado/           ia/ (video-ia), vfx/ (video-vfx), blender/
+  gerado/           ia/ (video-ia), vfx/ (video-vfx), audio/ (separar.py: voz, sem voz, faixas), blender/
   proxies/          cópias H.264 leves
   remotion/         projeto Remotion (único lugar onde se edita)
   saidas/           revisao/, styleframes/sf_vNN_*.png, preview_vNN.mp4, AAAA-MM-DD_<projeto>_<formato>_vNN.mp4 (+ _sem-legenda), capa_vNN.png, entrega.md, publicacao_vNN.md, <final>.srt
 ```
 
 - A pasta do projeto é **a pasta do vídeo** (nome do vídeo, todo o material dentro), indicada e confirmada pelo usuário; sem ela, `~/Videos/<nome-do-video>` (Windows: `%USERPROFILE%\Videos\<nome-do-video>`). `_organizacao/inventario.md` tem, por arquivo, **o que tem** e **uso no vídeo**.
-- Versões nunca sobrescrevem (`v01`, `v02`…). Etapa idempotente: saída existe e entrada não mudou → não refaz (nem paga API de novo).
-- Quem grava um arquivo de `plano/`, `audio/` ou `elenco/` valida o formato antes.
+- Versões nunca sobrescrevem (`v01`, `v02`…). Etapa idempotente: saída existe e entrada não mudou → não refaz (nem paga API de novo). Quem grava um arquivo de `plano/`, `audio/` ou `elenco/` valida o formato antes.
 
 ## Projeto Remotion
 
@@ -41,19 +40,12 @@ Fonte única da pasta do projeto e dos arquivos entre skills: todas leem e escre
   | `motion` | componentes de `src/motion/` | `src/motion/` |
   | `vfx` (lista do plano) | nome válido = export de `src/vfx/index.ts[x]` em PascalCase (`texto-atras` → `TextoAtras`; `track:<alvo>` → `Track`, que lê o alvo do nome), props `{ plano, children }`, envolvendo o plano; o `validar_plano.py` reprova nome desconhecido | `src/vfx/` |
 - Transcrição (fala gravada e alinhamento de TTS): só `node <skills>/video-audio/scripts/whisper.mjs transcrever <arquivo> --saida <json> [--modelo large-v3-turbo|small] [--glossario <txt>]`, saída `Caption[]` do `@remotion/captions`. Instalação única em `~/.cache/estudio/whisper/`.
-- Comandos rodam dentro de `remotion/` e gravam em `../saidas/`.
-- Tema da marca: um só `src/tema.ts` (modelo em `video-motion/assets`), gerado por `python3 <skills>/design/scripts/tokens.py <tokens.json> --tema-ts remotion/src/tema.ts` (tokens do projeto ou `marca/tokens.json` do cliente no estúdio). À mão, só `tipo`, `legenda` e `look`. `nome` (da marca) é o que a cartela final mostra sem logo. Legenda: um só componente, em `src/motion/`.
+- Comandos rodam dentro de `remotion/` e gravam em `../saidas/`. Tema da marca: um só `src/tema.ts` (modelo em `video-motion/assets`), gerado por `python3 <skills>/design/scripts/tokens.py <tokens.json> --tema-ts remotion/src/tema.ts` (tokens do projeto ou `marca/tokens.json` do cliente no estúdio). À mão, só `tipo`, `legenda` e `look`. `nome` (da marca) é o que a cartela final mostra sem logo. Legenda: um só componente, em `src/motion/`.
 - Zona segura 1080×1920: texto e elementos importantes em x 60–940, y 220–1500; legenda e CTA com a base em y ≤ 1400. O grid do perfil mostra só o recorte 4:5 (y 285–1635): texto da capa em y ≥ 285, ou a entrega escolhe um frame com ele dentro do recorte. Outros formatos: mesma proporção.
 
 ## projeto.md
 
-```
-caminho: editar | motion | 3d | vfx
-etapa: brief | material | roteiro | aprovado | audio | elenco | cenas | producao | montagem | revisao | entregue
-versao_atual: v01
-decisoes:
-- 2026-11-30 roteiro aprovado pelo usuário
-```
+Linhas `caminho: editar | motion | 3d | vfx`, `etapa: brief | material | roteiro | aprovado | audio | elenco | cenas | producao | montagem | revisao | entregue`, `versao_atual: v01` e `decisoes:` (uma por linha: `- 2026-11-30 roteiro aprovado pelo usuário`).
 
 ## plano/brief.json
 
@@ -122,7 +114,7 @@ decisoes:
   - sem fala: `round(duracao_s_estimada × fps)`, encaixado na batida mais próxima se houver `batidas.json`;
   - `midia: "plano/edl.json"`: é o 1º plano (a voz editada começa no frame 0) e dura `round(duracao_ms do edl × fps / 1000)`, travado (não escala nem vai para a batida); os planos seguintes começam depois dele.
 - **Transição de saída de T frames:** o plano dura na tela `duracao_frames + T` e o seguinte começa exatamente no seu `inicio_frame`, sem adiantar a timeline (whip/zoom T=10, fade T=12; corte T=0).
-- `sfx`: nomes canônicos `whoosh whip hit riser pop ding click sub-drop`. `nome` = início do plano, `nome@2.5` = 2,5 s depois do início, `nome@fim` = fim do plano. Ali cai o ataque medido do som; whoosh/whip/riser terminam ali. 3 tomadas por nome, em revezamento. Whoosh em `whip`/`zoom` é automático (não liste). Mais de 1 sfx a cada 2,5 s soa desenhado (o validador avisa).
+- `sfx`: nomes canônicos `whoosh whip hit riser pop ding click sub-drop`. `nome` = início do plano, `nome@2.5` = 2,5 s depois do início, `nome@fim` = fim do plano. Ali cai o transiente (impacto) ou o pico (whoosh, whip); pop, clique e ding começam ali; o riser termina ali. 3 tomadas por nome, em revezamento. Whoosh em `whip`/`zoom` é automático (não liste). Densidade por **momento** (sons a ≤ 4 frames = 1 momento, ≤ 3 camadas): 1 a cada 2,5 s no corpo, 1 a cada 1,2 s no gancho (`mapa.gancho_fim_ms`, padrão 4 s); o `mixar.py` confere e avisa. Proposta pelos eventos da tela: `video-audio/scripts/eventos_sfx.py`.
 - **Som:** `audio/mix.wav` é a única fonte de som do vídeo final; vídeos entram mudos e nenhum componente toca sfx ou trilha.
 
 ## audio/palavras.json
@@ -141,22 +133,13 @@ decisoes:
 
 ## audio/visemas.json
 
-```json
-{ "fps": 30, "conjunto": "oculus15",
-  "falas": [ { "id": "f01", "personagem": "ana", "quadros": [ { "frame": 4, "visema": "aa", "peso": 1.0 } ] } ] }
-```
-
-Oculus 15: `sil PP FF TH DD kk CH SS nn RR aa E I O U`. Só grava mudança; `frame` absoluto; quem renderiza converte para o que o modelo tem.
+`{ "fps": 30, "conjunto": "oculus15", "falas": [ { "id": "f01", "personagem": "ana", "quadros": [ { "frame": 4, "visema": "aa", "peso": 1.0 } ] } ] }`. Oculus 15: `sil PP FF TH DD kk CH SS nn RR aa E I O U`. Só grava mudança; `frame` absoluto; quem renderiza converte para o que o modelo tem.
 
 ## elenco/elenco.json
 
 ```json
-{ "personagens": [ {
-  "id": "ana", "formato": "glb | vrm",
-  "modelo": "elenco/modelos/ana.glb", "referencia": "elenco/referencias/ana.png",
-  "animacoes": { "parado": "Idle", "falar": "Talk", "acenar": "Wave" },
-  "boca": "morph | mandibula | nenhuma", "boca_alvo": "opcional: nome do morph/osso"
-} ] }
+{ "personagens": [ { "id": "ana", "formato": "glb | vrm", "modelo": "elenco/modelos/ana.glb", "referencia": "elenco/referencias/ana.png",
+  "animacoes": { "parado": "Idle", "falar": "Talk", "acenar": "Wave" }, "boca": "morph | mandibula | nenhuma", "boca_alvo": "opcional: morph/osso" } ] }
 ```
 
 A rota é do plano, não do personagem. Personagem só de planos `ia` pode ter só `id` e `referencia`. Licença de cada arquivo em `licencas.md`.
@@ -172,6 +155,25 @@ Uma linha por arquivo externo, gravada por quem o trouxe: `- <caminho>: <licenç
 ## plano/edl.json
 
 Timeline de corte do material gravado (`trechos[]` com `focos` opcional para reenquadrar). Formato e regras de corte: `<skills>/video-editar/references/corte-transcricao.md`. Plano com `midia: "plano/edl.json"` usa a timeline inteira.
+
+## plano/mapa.json
+
+Plano das animações (video-motion), aprovado **antes** de animar; ids estáveis para revisão por número ("mo04 mais lento"). Tempos em ms na linha do tempo do vídeo final.
+
+```json
+{ "versao": 1, "edl_duracao_ms": 61230, "gancho_fim_ms": 4200, "fechamento_ms": 52000,
+  "itens": [ { "id": "mo01", "inicio_ms": 800, "fim_ms": 4100, "formato": "tela-cheia | sobreposicao | lateral-esq | lateral-dir | enfase",
+               "conceito": "ideia visual em 1 frase, nascida desta fala", "componente": "Mo01", "gatilhos": [ { "palavra": "triplicou", "ms": 2350 } ],
+               "saida": "corte | cima | baixo | esq | dir", "camera": "intenção (antes/durante/depois)", "status": "proposto | aprovado | feito",
+               "storyboard": { "camadas": "…", "camera": "…", "batidas": [ { "ms": 2350, "evento": "trava", "forca": "forte" } ], "heroi": "…", "vida": "…", "saida": "…" } } ],
+  "camera": [ { "id": "cam01", "tipo": "punch | trava | zoom", "ms": 6100, "fim_ms": 7000, "palavra": "nunca" } ] }
+```
+
+`lateral-esq`: animação à esquerda, rosto no terço direito enquanto ela está na tela. `tela-cheia` esconde a câmera (nada de movimento embaixo). Item que começa ou termina num corte usa o tempo **do corte** (EDL), não o da palavra. `edl_duracao_ms` (com EDL) = `duracao_ms` do edl de onde o mapa saiu: `mapa.py`, `camera.py` e `eventos_sfx.py` recusam se o corte mudou. `storyboard` obrigatório nos itens do gancho (`inicio_ms` < `gancho_fim_ms`). `componente` vazio = genérico do formato (`Enfase`, `Card`, `TelaCheia`); `status: feito` exige componente registrado. Som: o item chega em `inicio_ms`, bate em cada gatilho e batida, sai em `fim_ms`; a legenda some durante `enfase`. Lido por `camera.py` (video-editar) e `eventos_sfx.py` (video-audio); a `Video` desenha cada item pelo `componente` (`src/motion/mapa.tsx`).
+
+## plano/camera.json
+
+Câmera do material gravado, gerada por `<skills>/video-editar/scripts/camera.py` (base automática + `mapa.json` + rosto); formato das chaves: `<skills>/video-editar/references/camera.md`. `eventos[]` = movimentos visíveis para o som: `{ "id": "cam03", "ms": 6100, "tipo": "punch | chegada | rampa | alternancia | trava", "forca": "leve | media | forte" }`.
 
 ## plano/custo.json
 

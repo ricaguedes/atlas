@@ -22,6 +22,8 @@ MODELOS = CACHE / "vfx-modelos"
 WIN = os.name == "nt"
 PY_VENV = VENV / ("Scripts/python.exe" if WIN else "bin/python")
 ETAPA = "video-vfx"
+CLAP_MODELO = "laion/larger_clap_general"      # busca de sfx por descrição (video-audio/clap_sfx.py); Apache-2.0
+WAV2VEC_PT = "jonatasgrosman/wav2vec2-large-xlsr-53-portuguese"   # alinhamento forçado pt-BR (video-audio/alinhar_whisperx.py); Apache-2.0
 
 
 def sair(msg: str, codigo: int = 1):
@@ -166,7 +168,8 @@ def gravar_json(p, dado):
 
 
 # Efeitos que o `src/vfx/index.ts` exporta (token do campo `vfx` do plano; `track:<alvo>` vale para qualquer alvo).
-EFEITOS = ("recorte-pessoa", "texto-atras", "troca-fundo", "sticker", "track", "parallax", "match-move", "reenquadro-rosto")
+EFEITOS = ("recorte-pessoa", "texto-atras", "troca-fundo", "sticker", "track", "parallax", "match-move", "reenquadro-rosto",
+           "mao-palma", "mao-dedos", "mao-traco")
 
 
 def avisar_efeitos(proj: Path, plano: str):

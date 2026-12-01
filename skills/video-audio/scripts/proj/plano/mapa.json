@@ -1,0 +1,1 @@
+{"versao": 1, "gancho_fim_ms": 4200, "itens": [{"id": "mo01", "inicio_ms": 9000, "fim_ms": 11000, "formato": "tela-cheia", "saida": "corte", "gatilhos": [{"palavra": "triplicou", "ms": 9800}]}, {"id": "mo02", "inicio_ms": 13000, "fim_ms": 15000, "formato": "lateral-dir", "saida": "dir", "gatilhos": []}]}

@@ -1,6 +1,6 @@
 ---
 name: planejamento-projeto-web
-description: 'Planeja e constrói projetos web: site, landing page (inclusive de campanha), loja/e-commerce, SaaS, sistema, painel admin, app web. Use ao iniciar projeto web ou em "novo projeto", "quero criar um site/loja/sistema", "landing page", "create a website / web app / online store". Usa a marca do cliente do estúdio e a temporada ativa; exige Design System antes de codar e termos/privacidade antes de publicar. Não use para vídeo nem para app de loja (skill app).'
+description: 'Planeja e constrói projetos web: site, landing page (de campanha ou imersiva, com rolagem cinematográfica), loja/e-commerce, SaaS, sistema, painel admin, app web. Use ao iniciar projeto web ou em "novo projeto", "quero criar um site/loja/sistema", "landing page", "site imersivo", "vídeo que anda com a rolagem", "parallax", "create a website / online store", "scrollytelling", "scroll animation site". Usa a marca do cliente do estúdio. Não use para vídeo nem para app de loja (skill app).'
 ---
 
 # Projeto web
@@ -13,7 +13,7 @@ Fluxo: `0 estúdio e computador → 1 ideia → 2 Design System (portão) → 3 
 2. Com usuário externo (cadastro, login, formulário, compra, cookies de analytics/pixel), não vai ao ar sem `/termos`, `/privacidade`, aceite registrado e banner de cookies. Deploy de produção só com OK explícito do usuário.
 3. Segredo só em variável de ambiente ou secrets do provedor; nunca no repositório, no chat nem em arquivo de exemplo.
 4. UI só com tokens do `DESIGN.md`; cor crua é erro.
-5. Não diga "pronto" sem build e `scripts/olhar.mjs` verde, com as imagens olhadas.
+5. Não diga "pronto" sem build e `scripts/olhar.mjs` verde, com as imagens olhadas (site imersivo: também `scripts/rolar.mjs` verde e as folhas de contato olhadas).
 6. Nenhuma skill edita a própria pasta; o que é do usuário e do cliente fica no estúdio.
 7. Stack padrão (`references/stack-e-regras.md`) muda só com motivo claro e aviso.
 
@@ -29,7 +29,7 @@ Computador: `bash <skills>/planejamento-projeto-web/scripts/verificar.sh` (Windo
 
 `metodo.md` §Perguntar, pulando o que o estúdio ou o pedido já respondem; seja sócio (riscos, esquecimentos, ideias melhores). Cubra: negócio, objetivo e público; páginas, funcionalidades, MVP × fase 2, papéis e o que o admin gerencia; "vai precisar de app nas lojas ou desktop?"; pagamento, frete, estoque, cupom, NF; marketing e SEO (pixels, WhatsApp, blog); marca que o estúdio não trouxe; prazo e orçamento. Campanha: datas no ar e oferta; sem temporada ativa, `estudio.py temporada criar "<nome sem o ano>" --inicio AAAA-MM-DD --fim AAAA-MM-DD`.
 
-Grave `docs/IDEIA.md` (negócio, público, MVP, fase 2, decisões) e peça OK.
+Grave `docs/IDEIA.md` (negócio, público, MVP, fase 2, decisões) e peça OK. Rolagem que conta a história (site imersivo): siga também o **Modo site imersivo**, abaixo.
 
 ## 2. Design System (portão)
 
@@ -67,6 +67,14 @@ Seção "Aprender" da `estudio` (chaves `web.*`, ex.: `web.admin`, `web.pagament
 **Escalar depois do MVP** (limite de plano, robô derrubando produção, tempo real pesando, controle de dados, e alguém para operar servidor): skill `web-escalar`; economia sozinha não justifica.
 
 Mensagem final: `metodo.md` §Resumo final (pendências: deploy, domínio, revisão jurídica, logins).
+
+## Modo site imersivo
+
+Landing ou site de marca em que a rolagem conta a história (hero em camadas, vídeo que anda com a rolagem, trechos que grudam, trilho lateral). Mesmo fluxo e mesmos portões, com quatro acréscimos:
+- **Fase 1:** `references/imersivo-roteiro.md`: perguntas próprias, jornada, curva de sentimento com um pico, gramática, assinatura e partitura em `docs/IMERSIVO.md`, mostrados ao usuário. Nada de mídia gerada, baixada ou paga antes.
+- **Portão de impressão digital:** `python3 <skills>/planejamento-projeto-web/scripts/impressao.py checar docs/impressao.json` aprovado antes de escrever marcação (o site difere dos anteriores do estúdio em 4 de 6 dimensões).
+- **Fase 4:** `references/imersivo-construir.md`: motor `assets/rolagem.js` + `assets/rolagem.css`, rosto em planos, mídia pelas skills `fotos-produto`, `acervo` e `video-ia` (custo antes), vídeo por `scripts/codificar-scrub.mjs`, direção de arte própria no celular, prova com `scripts/rolar.mjs` e folhas olhadas; diga que celular de verdade não foi coberto.
+- **Fase 6:** `impressao.py registrar` e o registro guardado no estúdio (`estudio.py cliente peca`).
 
 ## Armadilhas
 

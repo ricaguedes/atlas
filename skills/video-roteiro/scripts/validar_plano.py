@@ -43,7 +43,6 @@ MAX_PALAVRAS_FALA = 25
 LIMITE_REAL = 1.5         # total_real acima de 1,5x o estimado: parar e perguntar
 MAX_PALAVRAS_GANCHO = 8
 MAX_PLANO_S = 6.0
-SFX_POR_S = 1 / 2.5       # mais de 1 sfx a cada 2,5 s (whoosh automático conta) soa desenhado
 
 
 class Rel:
@@ -358,7 +357,7 @@ def v_shotlist(rel, s, brief, pers, falas, wps, edl=None, elenco=None, vfx=None)
     if planos is not None and not planos:
         rel.erro(A, "planos", "lista vazia")
     ids, usadas, total, rotas = set(), {}, 0.0, set()
-    usa_vfx, n_edl, n_sfx = False, 0, 0
+    usa_vfx, n_edl = False, 0
     ordem_ant = -1
     lista_falas = list(falas.keys()) if falas else []
     for i, p in enumerate(planos or []):
@@ -461,15 +460,12 @@ def v_shotlist(rel, s, brief, pers, falas, wps, edl=None, elenco=None, vfx=None)
             n_edl += 1
             if i:
                 rel.erro(A, cam + ".midia", "o plano com midia %s tem que ser o 1º (a voz editada começa no frame 0)" % MIDIA_EDL)
-        n_sfx += len(p.get("sfx") or []) + (p.get("transicao_saida") in ("whip", "zoom"))
         if rota in ("codigo", "ia") and not p.get("cenario"):
             rel.erro(A, cam + ".cenario", "rota %s precisa de cenario" % rota)
         if rota == "motion" and not tt and not fl:
             rel.aviso(A, cam, "plano motion sem texto_tela nem fala: o que aparece?")
         if rota == "codigo" and brief and brief.get("caminho") not in (None, "3d"):
             rel.aviso(A, cam + ".rota", "rota codigo (3D) em projeto de caminho %s" % brief.get("caminho"))
-    if total and n_sfx > total * SFX_POR_S + 1e-9:
-        rel.aviso(A, "planos", "%d sfx em %.1f s (whoosh automático conta): mais de 1 a cada 2,5 s soa desenhado" % (n_sfx, total))
     if n_edl > 1:
         rel.aviso(A, "planos", "%d planos com midia %s: a timeline inteira se repetiria" % (n_edl, MIDIA_EDL))
     if brief and brief.get("caminho") == "vfx" and not usa_vfx:

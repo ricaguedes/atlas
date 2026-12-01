@@ -1,0 +1,1 @@
+{"versao": 1, "fps": 30, "trechos": [{"id": "t0", "fonte": "v", "inicio_ms": 0, "fim_ms": 4000}, {"id": "t1", "fonte": "v", "inicio_ms": 5000, "fim_ms": 9000}, {"id": "t2", "fonte": "v", "inicio_ms": 10000, "fim_ms": 14000}, {"id": "t3", "fonte": "v", "inicio_ms": 15000, "fim_ms": 19000}, {"id": "t4", "fonte": "v", "inicio_ms": 20000, "fim_ms": 24000}], "duracao_ms": 20000}

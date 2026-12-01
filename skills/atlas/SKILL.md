@@ -16,7 +16,7 @@ Você encaminha: não faça o trabalho aqui; leia o `SKILL.md` da skill certa e 
 | pedido | skill |
 |---|---|
 | vídeo de qualquer tipo (reels, anúncio, animação, editar gravação, efeito) | `video` |
-| site, landing page (inclusive de campanha), loja, sistema, app web | `planejamento-projeto-web` → `web-escalar` quando for escalar |
+| site, landing page (de campanha ou imersiva, com rolagem), loja, sistema, app web | `planejamento-projeto-web` → `web-escalar` quando for escalar |
 | tarefa de código num projeto: corrigir bug, adicionar feature, mudar tela, API ou banco | `programar` |
 | app de celular (Google Play, App Store), atualização OTA, app desktop | `app` |
 | identidade visual, logo, cores e fontes da marca, manual de marca | `identidade` (antes do `design`) |
@@ -35,6 +35,7 @@ Você encaminha: não faça o trabalho aqui; leia o `SKILL.md` da skill certa e 
 | aprender ou entender um assunto, explicar o que foi feito | `professor` |
 | cliente novo, marca do cliente, datas de temporada/campanha, "esquece isso" | `estudio` |
 | criar uma skill nova, adicionar/instalar uma skill, "automatiza isso que eu sempre faço" | `criar-skill` |
+| testar um plano ou ideia antes de fazer: "me sabatina", "grill me", "o que estou esquecendo?" | `sabatina` |
 | pedido que casa com uma **skill extra do usuário** (listadas no `mostrar`) | essa skill |
 
 Pedido com várias partes (site + reels + posts): plano curto com a ordem (identidade e design primeiro, se faltarem), mostre e siga uma skill por vez. Skill ausente: diga o que falta e faça o melhor sem ela.

@@ -9,16 +9,30 @@ Leia ao editar fala. Tempos em ms **relativos ao início da fonte** (até B3); o
 - O glossário ajuda, não garante: corrija à mão no JSON (mantenha o espaço antes da palavra).
 - Música sem fala gera alucinação (poucas palavras, `confidence` baixíssima, tempos enormes): não corte por transcrição de clipe sem voz.
 - Transcreva o **original** (o proxy tem os mesmos tempos); nunca um arquivo já cortado.
+- **Fala engolida:** o modelo às vezes pula takes repetidos ou inventa frase quando recebe o contexto inicial (o glossário). `transcrever.py <arquivo> --trecho 12.3-15.8` (segundos da fonte) corta só esse trecho com ffmpeg e o transcreve **sem glossário**, pelo mesmo comando. O resultado cru fica em `_organizacao/transcricoes/<nome>.trecho-<ini_ms>-<fim_ms>.json`; as palavras (tempos deslocados) substituem as da fonte nessa faixa, com `<nome>.json.bak` ao lado. Nomes e marcas saem sem a ajuda do glossário: releia. Depois, rode `propor_cortes.py` de novo.
 
 ## 2. Silêncio adaptativo
 
 Limiar medido no próprio arquivo (`loudnorm` → `silencedetect`), então serve em sala quieta ou barulhenta. Saída em `_organizacao/silencios/<arquivo>.json` (mínimo 150 ms; o corte só usa os de 400 ms ou mais).
 
-## 3. Propor cortes (o usuário decide)
+## 3. Propor cortes (o que corta sozinho, o que fica marcado)
 
-Candidatos `c01…`: pausa longa (fica 150 ms), silêncio no começo/fim, vício de fala, palavra ou trecho repetido, **refação** (frase dita de novo; mantém a última). Duração: do arquivo de `brutos/` de mesmo nome.
+Leia a transcrição **por frase** (seção "Falas" da proposta), não palavra a palavra. `propor_cortes.py` grava candidatos `c01…` com risco, `marcadores[]` e `notas[]`:
 
-**Lista curta em português simples** ("Tirar o 'ahn' aos 0:12"), na mesma mensagem de aprovação do roteiro, com quanto o vídeo encolhe. Recomende os de risco baixo; peça decisão nos de risco alto (refação). **Só corte o que ele aprovar.**
+| risco | o quê | no 1º corte |
+|---|---|---|
+| baixo | pausa longa (fica 150 ms), silêncio de ponta, vício **isolado** por silêncio nos dois lados, nota de edição, take escolhido por nota | aplica sozinho |
+| médio | palavra ou trecho repetido em seguida ("vou vou") | marca |
+| alto | refação (mesma frase dita de novo), dúvida de take | marca |
+
+- **Vício** ("ahn", "hum", "é" com 350 ms ou mais): sai só se há silêncio dos dois lados. Colado na fala **fica** e vira marcador `hesitacao`: pelo texto não dá para saber se o corte soaria estranho. Quem julga é a pessoa.
+- **Escolha do take**, nesta ordem: (1) nota de edição sobre o trecho; (2) o último take **completo** (frase abandonada não conta); (3) se o último tropeçou (vício, palavra repetida, recomeço dentro dele), o anterior limpo. Dois takes bons: escolhe um e marca o outro (`duvida-take`, com os dois tempos). Pelo texto, não pela entrega.
+- **Nota de edição** ("nota de edição … fim da nota", frase combinada na gravação, `gravacao.md`): o trecho inteiro, expressões incluídas, é corte de risco baixo; a instrução vai para `notas[]` (texto, interpretação curta, etapa provável `cortes|motion|camera|som|outra`, tempo da fonte). Vale para o que acabou de ser dito, salvo se disser outra coisa. Nota que diz qual take usar vence a regra de refação (corte de risco baixo). Sem fechamento: termina na próxima pausa de 1 s ou mais, confiança baixa, vira marcador `nota`; nota não entendida (etapa `outra`) também.
+- **Fala engolida:** som fora dos silêncios, 0,8 s ou mais, sem palavra nenhuma, vira marcador `alerta` com o comando de §1 (`--trecho`). Cortes que cobrem esse trecho avisam "retranscreva antes de aprovar": antes de descartar uma frase incompleta, procure o outro take dela.
+- **Marcadores** (`marcadores[]`: id `k01…`, `ms` e `ate_ms` no tempo da **fonte**, tipo, texto curto, `candidato`, `comando`): `duvida-take`, `hesitacao`, `nota`, `sugestao` (repetição), `alerta`. Ancorados na fonte, sobrevivem a novas versões do corte; nenhum corta sozinho.
+- **Na dúvida, não corta e marca.** Reordenar só como sugestão no resumo, e só se for forte.
+
+**Lista curta em português simples** ("Tirei o 'ahn' aos 0:12"; "Marquei: frase repetida aos 0:05, fiquei com a de 0:12"), com quanto o vídeo encolhe. O usuário vê a prévia + essa lista; o que está marcado só sai com OK dele (§5).
 
 ## 4. Regras duras (para quem propõe e quem monta)
 
@@ -30,7 +44,18 @@ Candidatos `c01…`: pausa longa (fica 150 ms), silêncio no começo/fim, vício
 
 ## 5. Gravar a timeline (`plano/edl.json`)
 
-Chamada básica: B2 do `SKILL.md`. Extras de `montar_edl.py`: `--cortar 12.3-14.1` (segundos da fonte), `--usar 4.0-9.5` (só esta faixa), `--aprovar todos`; 2ª fonte: `--fonte outro.mp4 --acrescentar`. `--validar` confere as regras e lista o frame de cada emenda (código 1 se houver erro). Reedite refazendo a chamada (sem `--acrescentar` recomeça); edição à mão no `edl.json` exige `--validar`.
+Chamada básica: B2 do `SKILL.md`. Dois modos, nunca sobre o bruto:
+- **`--auto`** (padrão): aplica os candidatos de risco baixo da proposta (`--proposta` opcional: usa `plano/cortes-proposta-<nome>.json`). `--auto --aprovar c05,c07` soma o que o usuário aceitou entre os marcados.
+- **Modo lista** (preferência do estúdio "cortes: mostrar a lista antes"): mostre a proposta, espere o OK e rode `--aprovar c01,c03` (só o aprovado; `todos` aceita tudo).
+
+Extras: `--cortar 12.3-14.1` (segundos da fonte), `--usar 4.0-9.5` (só esta faixa), 2ª fonte: `--fonte outro.mp4 --acrescentar`. O **relatório** impresso lista o que foi cortado, os marcadores e as notas, cada um com o tempo da fonte e o do vídeo final (ou "já cortado, emenda em vídeo …"); cortes que se tocam são juntos. `--validar` confere as regras e lista o frame de cada emenda (código 1 se houver erro). Refazer a chamada de uma fonte recomeça aquela fonte do bruto e troca só os trechos dela, no mesmo lugar (as outras fontes ficam; o anterior vai para `plano/edl.json.bak`): é assim que se reverte ou se aprova mais um marcado. Recomeçar o EDL inteiro: apague o `edl.json` e monte as fontes na ordem. Edição à mão no `edl.json` exige `--validar`.
+
+**Prévia do corte** (dentro de `remotion/`; depende de B3, `audio/voz_editada.wav`):
+
+```bash
+npx remotion render PreviaEdicao ../_organizacao/previa-imagem.mp4 --scale=0.5
+ffmpeg -y -i ../_organizacao/previa-imagem.mp4 -i ../audio/voz_editada.wav -c:v copy -c:a aac -shortest ../_organizacao/previa-corte.mp4
+```
 
 ## 6. Formato do `plano/edl.json`
 
@@ -45,7 +70,7 @@ Chamada básica: B2 do `SKILL.md`. Extras de `montar_edl.py`: `--cortar 12.3-14.
     { "id": "t01", "fonte": "video_005", "inicio_ms": 0, "fim_ms": 1810, "fade_ms": 30, "texto": "Bom dia, tudo bem?" }
   ],
   "cortes": [
-    { "id": "c01", "fonte": "video_005", "inicio_ms": 1810, "fim_ms": 7913, "tipo": "silencio|vicio|repeticao|refacao|manual",
+    { "id": "c01", "fonte": "video_005", "inicio_ms": 1810, "fim_ms": 7913, "tipo": "silencio|vicio|repeticao|refacao|nota|manual",
       "motivo": "…", "emenda": "ok|checar|inseguro" }
   ],
   "duracao_ms": 15500
@@ -54,7 +79,7 @@ Chamada básica: B2 do `SKILL.md`. Extras de `montar_edl.py`: `--cortar 12.3-14.
 
 - `fontes`: chave = nome do arquivo sem extensão. `proxy` é `null` se não houver; a composição usa `proxy ?? arquivo`.
 - `trechos` é a timeline, em ordem; `inicio_ms/fim_ms` são tempos da **fonte**. Opcional por trecho: `focos` (reenquadro de fonte horizontal).
-- `cortes` é só registro (o que saiu e por quê); `duracao_ms` = soma dos trechos.
+- `cortes` é só registro (o que saiu e por quê; `nota` = nota de edição falada); `duracao_ms` = soma dos trechos.
 - Frames: `trimBefore = round(inicio_ms·fps/1000)`; a duração sai da diferença entre posições acumuladas e arredondadas (sem deriva). `PlanoMaterial` e `VozEditada` usam a mesma conta (`assets/edl.ts`) e duram igual.
 
 ## 7. Legenda: `audio/palavras.json`
