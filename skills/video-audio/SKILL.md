@@ -1,6 +1,6 @@
 ---
 name: video-audio
-description: 'Etapa do pacote `video`. Áudio do vídeo: narração TTS pt-BR (paga ou grátis) com tempo por palavra, transcrever a fala do vídeo, visemas para a boca do personagem, trilha, efeitos sonoros e mix -14 LUFS. Use após o roteiro aprovado ou ao pedir narração, voz, locução, trilha, sfx, mixagem, loudness, limpar voz de celular. Also: TTS, voiceover, lip sync, audio mix, video transcription, beat detection.'
+description: 'Etapa do pacote `video`. Áudio do vídeo: narração TTS pt-BR (paga ou grátis) com tempo por palavra, transcrever a fala do vídeo, visemas para a boca do personagem, trilha (inclusive música original gerada por IA), efeitos sonoros e mix -14 LUFS. Use após o roteiro aprovado ou ao pedir narração, voz, locução, trilha, gerar música, sfx, mixagem, loudness, limpar voz de celular. Also: TTS, voiceover, lip sync, AI music, Lyria, Suno track, audio mix, beat detection.'
 ---
 
 # Vídeo — áudio
@@ -14,7 +14,7 @@ Formatos e pastas: `<skills>/video/references/contratos.md` (`palavras.json`, `b
 1. **O áudio é o relógio.** Narre antes de montar cenas; nenhum plano tem tempo sem `cronometrar.py` (sem narração também: estimativa encaixada nas batidas).
 2. **`audio/mix.wav` é a única fonte de som**: `mixar.py` põe voz, trilha, sfx e o whoosh das transições; nenhum componente toca `<Audio>` (sfx dobrado).
 3. Provedor pago só com chave (variável de ambiente) **e** `orcamento_usd > 0`. Antes de gastar, `--simular` grava a estimativa em `plano/custo.json` (`real: false`; tudo grátis não grava); a narração paga grava o gasto (`real: true`). Sem chave/orçamento cai sozinho para Kokoro e depois `say`; diga no final o que a chave melhoraria.
-4. Mix final −14 LUFS / −1 dBTP (níveis, cadeia e BPM: `references/mix-musica-sfx.md`). Saída 3 = fora do alvo: refaça o mix, nunca ganho depois (normalizar duas vezes estraga o alvo).
+4. Mix final −14 LUFS / −1 dBTP (níveis, cadeia e BPM: `references/mix-musica-sfx.md`). Saída 3 do `mixar.py` = fora do alvo: refaça o mix, nunca ganho depois (normalizar duas vezes estraga o alvo).
 5. Trilha, sfx de arquivo e modelos de voz em `<projeto>/licencas.md`; sem licença clara, não use. Chave de API nunca em arquivo do projeto nem no chat.
 
 ## Fluxo
@@ -25,6 +25,7 @@ node $S/narrar.mjs --instalar          # 1x: Kokoro em ~/.cache/estudio/kokoro e
 node $S/narrar.mjs --simular           # provedor, requisição, custo estimado (nada é chamado)
 node $S/narrar.mjs [--pausas f02=900]  # audio/narracao.wav + audio/palavras.json
 python3 $S/visemas.py                  # audio/visemas.json (só se há personagem com boca animada)
+python3 $S/musica.py <projeto> --descricao "..."  # audio/trilha.mp3 pelo Lyria (--simular: sem custo)
 python3 $S/batidas.py                  # audio/batidas.json a partir de audio/trilha.*
 python3 $S/cronometrar.py              # inicio_frame/duracao_frames em plano/shotlist.json
 python3 $S/mixar.py [--limpar-voz]     # audio/mix.wav + relatório de medidas
@@ -61,7 +62,7 @@ Escrita para voz: `video-roteiro`. `audio/pronuncias.json` vale antes do TTS; `p
 
 ## Trilha e SFX
 
-- Trilha instrumental, sem vocal, em `audio/trilha.wav|mp3` (o mix repete em loop e faz fade). Do `acervo`, já vem com a linha em `licencas.md` (o mix não a troca); de fora, `--trilha-licenca "<licença> — <url>"` (sem ela fica "A CONFIRMAR" e o mix avisa). Sem música (`brief.musica`): nada de `trilha.*` em `audio/`.
+- Trilha instrumental, sem vocal, em `audio/trilha.wav|mp3` (o mix repete em loop e faz fade). De onde vem, nesta ordem: (1) faixa do usuário, inclusive do Suno: `python3 $S/musica.py <projeto> --arquivo <faixa> --licenca "<plano ou licença> — <fonte>"`; (2) **Lyria** com chave Gemini: `musica.py <projeto> --descricao "<estilo, instrumentos, clima>" [--bpm N]` (centavos por faixa; `--simular` mostra o preço e grava a estimativa; saída 3 = sem orçamento no brief: pergunte; ouça antes de seguir); (3) banco grátis do `acervo`. Os três trocam a trilha do mesmo jeito: a anterior vai para `audio/trilhas/` com a licença, e a nova já entra com a linha em `licencas.md`. Nunca copie por cima de `audio/trilha.*`. Prompt, modelos e termos: `references/mix-musica-sfx.md`. Sem música (`brief.musica`): nada de `trilha.*` em `audio/`.
 - SFX: sintaxe no contrato; sons, posição, variação e teto em `references/mix-musica-sfx.md`. Sem arquivo em `audio/sfx/<nome>.*` é sintetizado (sem rede, sem licença); arquivo seu vence e vai para `licencas.md` (`--sfx-licenca`). Um sfx por evento com causa na tela, nunca um por palavra.
 
 ## Armadilhas

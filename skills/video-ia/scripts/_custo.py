@@ -70,8 +70,8 @@ def clipes_reais(proj, plano_id):
     return achados
 
 
-def _item(servico, qtd, unidade, total, real=False):
-    return {"etapa": ETAPA, "servico": servico, "quantidade": qtd, "unidade": unidade,
+def _item(servico, qtd, unidade, total, real=False, etapa=None):  # None = ETAPA lido na hora (a fotos-produto troca o global)
+    return {"etapa": etapa or ETAPA, "servico": servico, "quantidade": qtd, "unidade": unidade,
             "preco_unit": round(total / qtd, 4) if qtd else 0, "total": round(total, 4), "real": real}
 
 
@@ -94,14 +94,15 @@ def _gravar_custo(proj, c):
     gravar_json(proj.raiz / "plano/custo.json", c)
 
 
-def _meus(c, real):
-    return [i for i in c["itens"] if i.get("etapa") == ETAPA and bool(i.get("real")) == real]
+def _meus(c, real, etapa=None):
+    return [i for i in c["itens"] if i.get("etapa") == (etapa or ETAPA) and bool(i.get("real")) == real]
 
 
-def gravar_estimativa(proj, itens):
-    """Troca a estimativa da video-ia (itens real false) em custo.json; o gasto real já registrado fica."""
+def gravar_estimativa(proj, itens, etapa=None, unidade=None):
+    """Troca a estimativa da etapa (itens real false; com unidade, só os dessa unidade) em custo.json; o gasto real fica."""
     c = _custo_atual(proj)
-    c["itens"] = [i for i in c["itens"] if not (i.get("etapa") == ETAPA and not i.get("real"))] + itens
+    c["itens"] = [i for i in c["itens"] if not (i.get("etapa") == (etapa or ETAPA) and not i.get("real")
+                                                 and unidade in (None, i.get("unidade")))] + itens
     _gravar_custo(proj, c)
     return c
 
@@ -110,17 +111,17 @@ def gasto_real(proj):
     return total(_meus(_custo_atual(proj), True))
 
 
-def registrar_gasto(proj, servico, quantidade, unidade, valor):
-    """Soma o gasto efetivo como item real true (um por serviço); a estimativa fica intacta."""
+def registrar_gasto(proj, servico, quantidade, unidade, valor, etapa=None):
+    """Soma o gasto efetivo como item real true (um por serviço e etapa); a estimativa fica intacta."""
     c = _custo_atual(proj)
-    for i in _meus(c, True):
+    for i in _meus(c, True, etapa):
         if i["servico"] == servico:
             i["quantidade"] += quantidade
             i["total"] = round(i["total"] + valor, 4)
             i["preco_unit"] = round(i["total"] / i["quantidade"], 4)
             break
     else:
-        c["itens"].append(_item(servico, quantidade, unidade, valor, real=True))
+        c["itens"].append(_item(servico, quantidade, unidade, valor, real=True, etapa=etapa))
     _gravar_custo(proj, c)
 
 
@@ -143,11 +144,14 @@ def parar_se_estourar(proj, proximo, teto):
 
 
 def barrar_por_orcamento(proj, estimado, ignorar=False):
-    """Sai com código 3 se o brief não autoriza gasto (orcamento_usd 0) ou se a execução estoura o orçamento."""
+    """Sai com código 3 se o brief não autoriza gasto (orcamento_usd 0) ou se a execução estoura o orçamento.
+    O orçamento é do vídeo: conta o gasto real de todas as etapas (video-ia, música da video-audio...)."""
     orc = proj.brief.get("orcamento_usd")
     if ignorar or orc is None:
         return
-    previsto = round(estimado + gasto_real(proj), 4)
+    previsto = round(estimado + total([i for i in _custo_atual(proj)["itens"] if i.get("real")]), 4)
     if orc == 0 or previsto > orc:
-        raise SystemExit(f"parado: previsto US$ {previsto:.2f} (gasto real + esta execução) contra orcamento_usd "
-                         f"{orc} do brief. Pergunte ao usuário; se ele autorizar, atualize o brief ou use --ignorar-orcamento.")
+        print(f"parado: previsto US$ {previsto:.2f} (gasto real + esta execução) contra orcamento_usd "
+              f"{orc} do brief. Pergunte ao usuário; se ele autorizar, atualize o brief ou use --ignorar-orcamento.",
+              file=sys.stderr)
+        sys.exit(3)

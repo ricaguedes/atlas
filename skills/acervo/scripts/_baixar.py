@@ -133,6 +133,9 @@ def baixar(tipo: str, ref: str, proj: Path, f: Filtros, como: str = "", elenco: 
         ext = a.get("ext", ".bin")
         bruto = proj / (rel + ".dl" + ext)
         baixar_arquivo(a["url"], bruto, a.get("headers"))
+        if como == "trilha":
+            for x in L.arquivar_trilha(proj):
+                aviso("trilha anterior guardada em %s" % x)
         arq = proj / (rel + ext)
         if tipo == "sfx":
             arq = proj / (rel + ".wav")
@@ -154,12 +157,6 @@ def baixar(tipo: str, ref: str, proj: Path, f: Filtros, como: str = "", elenco: 
             bruto.replace(arq)
         caminho = arq.relative_to(proj).as_posix()
         principal = caminho
-        if como == "trilha":  # uma trilha só: tira a de outra extensão (o mixer lê audio/trilha.wav|mp3)
-            for e in (".wav", ".mp3"):
-                velho = proj / ("audio/trilha" + e)
-                if velho != arq and velho.exists():
-                    velho.unlink()
-                    L.remover_linha(proj, "audio/trilha" + e)
     lic = it["licenca"]
     extra = "[%s]" % it["extra"]["aviso"] if it["extra"].get("aviso") else ""
     estado = L.gravar_linha(proj, caminho, L.linha(caminho, lic, it["url"], it["autor"], extra))

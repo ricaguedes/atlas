@@ -53,7 +53,7 @@ Use a `video-roteiro`. **Usuário trouxe roteiro** (arquivo na pasta ou colado):
 ## 5. Produção (autônoma)
 
 Siga a ordem do caminho; atualize `etapa` em `projeto.md` ao fim de cada etapa.
-- Falta mídia (foto, vídeo de apoio, música, sfx, ícone, fonte, textura): skill `acervo`, só licença comercial, registrada em `licencas.md`.
+- Falta mídia (foto, vídeo de apoio, música, sfx, ícone, fonte, textura): skill `acervo`, só licença comercial, registrada em `licencas.md`. Música com orçamento e chave Gemini: trilha original pela `video-audio` (Lyria).
 - Sem chave para algo pago: alternativa grátis da sub-skill; diga no final o que a chave melhoraria.
 - Quando parar e perguntar (gasto acima do estimado, leituras opostas do roteiro) e o registro em `projeto.md`: `metodo.md` §Decidir. Tarefa grande: `metodo.md` §Frentes e §Papéis.
 

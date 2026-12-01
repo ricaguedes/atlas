@@ -42,6 +42,15 @@
       }
     }
   },
+  "musica": {
+    "conferido_em": "2026-12-01",
+    "fonte": "modelos: ai.google.dev/gemini-api/docs/music-generation; preço NÃO está na página oficial em 2026-12-01 (valores de terceiros): confira no faturamento do Google AI Studio",
+    "oficial": false,
+    "modelos": {
+      "lyria-3-clip-preview": { "usd_por_faixa": 0.04, "duracao_s": 30 },
+      "lyria-3.5": { "usd_por_faixa": 0.08, "duracao_max_s": 180 }
+    }
+  },
   "alternativas": [
     { "servico": "fal.ai Kling 3.0 Pro (fal-ai/kling-video/v3/pro/image-to-video)", "usd_por_s": "0,112 sem áudio / 0,168 com", "duracao_s": "3-15", "conferido_em": "2026-11-30" },
     { "servico": "fal.ai Seedance 2.0 (bytedance/seedance-2.0/image-to-video)", "usd_por_s": "0,30 (720p) / 0,68 (1080p)", "duracao_s": "4-15", "conferido_em": "2026-11-30" },

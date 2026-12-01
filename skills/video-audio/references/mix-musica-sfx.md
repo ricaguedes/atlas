@@ -54,9 +54,15 @@ Outro nome é erro. Sem arquivo em `audio/sfx/<nome>.*`, o `mixar.py` sintetiza 
 - Entradas grandes e trocas de cena nos `fortes_ms`; detalhes nas batidas comuns.
 - `--bpm N` mede só a fase. Trilha curta, sem percussão ou ambiente: "grade pouco nítida".
 
-## Música gerada (ElevenLabs Music, opcional e paga)
+## Música gerada por IA
 
-`POST https://api.elevenlabs.io/v1/music`, cabeçalho `xi-api-key`, corpo `{"prompt": "...", "music_length_ms": 30000, "force_instrumental": true, "model_id": "music_v1"}` (3 s a 10 min; há `music_v2`, `music_v2_5`). Resposta = o áudio (`audio/trilha.mp3`). Peça a duração do vídeo + 3 s. Uso comercial depende do plano. **Não testado** (sem chave).
+Conferido em 2026-12-01 (`ai.google.dev/gemini-api/docs/music-generation`).
+- **Lyria (Google AI Studio, padrão)**: `musica.py`, mesma `GEMINI_API_KEY` da `video-ia`. `lyria-3-clip-preview` = 30 s fixos (vídeo curto: o mix faz o loop); `lyria-3.5` = faixa com começo, meio e fim, duração pedida no prompt (até ~3 min; vídeo mais longo, o mix repete). MP3 44,1 kHz estéreo com SynthID inaudível. Preço por faixa em `<skills>/video-ia/assets/precos.json`: em 2026-12-01 ainda não está na página oficial (valor de terceiros); confira no faturamento depois da 1ª geração.
+- **Prompt que funciona**: gênero, 2–3 instrumentos, clima, BPM (o vídeo tem ritmo de corte: 90–110 calmo, 120–128 animado), estrutura ("intro curta, cresce aos 0:15, final limpo"). Nome de artista e letra protegida são bloqueados: descreva o som ("violão dedilhado estilo MPB"). Sempre instrumental (o script acrescenta).
+- **Cada geração sai diferente**, mesmo com o mesmo prompt: gere, ouça e regenere (a anterior vai para `audio/trilhas/vNN` com licença e prompt; a mesma troca vale para a trilha do `acervo`). Teste o estilo no clip e só então gere a faixa longa.
+- **Uso**: o Google não reivindica a propriedade do que é gerado (`ai.google.dev/gemini-api/terms`); antes de publicar comercialmente, e sempre antes de distribuir a música em si (Spotify, distribuidora), leia os termos vigentes.
+- **ElevenLabs Music** (alternativa paga): `POST https://api.elevenlabs.io/v1/music`, `xi-api-key`, `{"prompt": "...", "music_length_ms": 30000, "force_instrumental": true, "model_id": "music_v1"}`; uso comercial depende do plano. Não testado.
+- **Suno** não tem API pública: o usuário gera no site ou app, põe o arquivo em `brutos/audio/` e diz o plano dele (o gratuito não permite uso comercial). Entra pela mesma troca: `musica.py <projeto> --arquivo brutos/audio/<faixa> --licenca "Suno, plano <x> — suno.com"` (vale para qualquer faixa do usuário; nunca copie por cima de `audio/trilha.*`).
 
 ## Música livre e efeitos de banco
 

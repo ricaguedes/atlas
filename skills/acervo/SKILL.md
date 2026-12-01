@@ -34,7 +34,7 @@ Licença, chave e limite de cada fonte: `references/fontes.md`; chaves presentes
 |---|---|---|
 | `imagem` | pexels, pixabay, unsplash (chave); **openverse**, **wikimedia** | `acervo/imagem/` |
 | `video` | pexels, pixabay (chave); **wikimedia** (webm vira mp4) | `acervo/video/` |
-| `musica` | **incompetech**, **ccmixter**, **openverse**, **wikimedia**, freesound (chave) | `acervo/musica/`; `--como trilha` → `audio/trilha.mp3` |
+| `musica` | **incompetech**, **ccmixter**, **openverse**, **wikimedia**, freesound (chave) | `acervo/musica/`; `--como trilha` → `audio/trilha.mp3` (a anterior vai para `audio/trilhas/`) |
 | `sfx` | freesound (chave), **openverse**, **wikimedia** | `acervo/sfx/`; nome canônico → `audio/sfx/<nome>.wav` |
 | `icones` | **iconify** (`--prefixos lucide,tabler,ph`, `--cor "#hex"`) | `acervo/icones/*.svg` |
 | `fontes` | **googlefonts** (`--pesos 400,700`, `--italico`) | `acervo/fontes/<Familia>/` com `fonte.css` e a licença |
@@ -42,6 +42,8 @@ Licença, chave e limite de cada fonte: `references/fontes.md`; chaves presentes
 | `texturas`, `hdri` | **polyhaven**, **ambientcg** (`--resolucao 1k|2k|4k`) | `acervo/texturas/` |
 | `lottie` | **lottiefiles** (endpoint sem garantia; experimental) | `acervo/lottie/*.json` |
 | `luts` | sem API: baixe o pacote e use `registrar --tipo luts` | `acervo/luts/` |
+
+Música original sob medida (paga, centavos por faixa, Lyria): `video-audio` (`musica.py`); o banco grátis é a alternativa.
 
 - **SFX canônicos** (lista em `contratos.md`): `--como <nome>` gera wav 48 kHz, sem silêncio no começo, pico −3 dBFS, e o mixer da `video-audio` usa no lugar do sintético. Fora dos nomes canônicos não entra em `planos[].sfx`. Outro `baixar` com o mesmo `--como` substitui.
 - **Personagem 3D: único caminho de banco** (a `video-3d` só tem o catálogo de teste). `baixar 3d sketchfab:<uid> --elenco --como ana` grava em `elenco/modelos/ana/` e em `licencas.md`; depois `node <skills>/video-3d/scripts/elenco.mjs registrar <arquivo principal impresso> --id ana --projeto <pasta>` preenche o `elenco.json` (sem `--licenca`: a linha já existe).

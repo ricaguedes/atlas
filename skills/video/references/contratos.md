@@ -16,7 +16,7 @@ Fonte única da pasta do projeto e dos arquivos entre skills: todas leem e escre
   plano/            brief.json, roteiro.json, shotlist.json, custo.json, edl.json, cortes-proposta-<nome>.json,
                     faltas.md, ajustes.md (`- [ ] 0:12 — pedido (v01)` → `- [x] … resolvido em v02`), referencia.md
   audio/            narracao.wav | voz_editada.wav, palavras.json, visemas.json, batidas.json,
-                    pronuncias.json, trilha.*, sfx/, mix.wav, .cache/
+                    pronuncias.json, trilha.* (+ trilha.json se gerada por IA), trilhas/ (anteriores vNN, com licença), sfx/, mix.wav, .cache/
   elenco/           elenco.json, modelos/, referencias/
   gerado/           ia/ (video-ia), vfx/ (video-vfx), blender/
   proxies/          cópias H.264 leves

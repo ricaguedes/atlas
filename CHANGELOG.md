@@ -2,6 +2,11 @@
 
 Uma linha por mudança. A versão sobe em `VERSION` a cada release.
 
+## 1.4.1 - 2026-12-01
+- Música original por IA na `video-audio`: `musica.py` gera a trilha instrumental com o Lyria do Google AI Studio (mesma chave da `video-ia`; clipe de 30 s ou faixa com fim de até 3 min), mostra o preço antes, respeita o orçamento do brief e registra custo e licença. Faixa do Suno ou de outro lugar entra pelo mesmo comando (`--arquivo`, com a licença).
+- Trocar a trilha nunca perde a anterior: ela vai para `audio/trilhas/vNN` com a licença, o prompt e sem crédito de autor sobrando na entrega; vale para Lyria, arquivo do usuário e banco do `acervo`.
+- Corrigido: a trava de orçamento da `video-ia` sai com código 3 como documentado e soma o gasto de todas as etapas do vídeo.
+
 ## 1.4.0 - 2026-12-01
 - 30 skills. Nova `artes`: designer gráfico profissional para folder, flyer, cartão de visita, banner, cardápio, convite e anúncio estático. Três rascunhos em estruturas diferentes, escolha, PDF pronto para gráfica (sangria, TrimBox, vincos do folder, CMYK aproximado) e prova automática que reprova texto fora da área segura, letra pequena, contraste fraco, foto sem dpi e mais de 3 níveis de texto; avisa painel de folder vazio.
 - Nova `thumbnail`: capa de vídeo para YouTube, Shorts, Reels e TikTok, pensada junto com o título (3 conceitos com título casado), conferida no tamanho pequeno e testada no A/B do YouTube (Test & Compare).

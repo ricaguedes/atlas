@@ -181,10 +181,43 @@ def gravar_indice(projeto: Path, idx: dict):
     f.write_text(json.dumps(idx, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
 
 
+def arquivar_trilha(projeto: Path) -> list:
+    """Fonte única da troca de trilha (acervo --como trilha e video-audio/musica.py): a atual audio/trilha.* vai para
+    audio/trilhas/vNN.<ext> (NN = maior + 1: nunca sobrescreve) levando junto a linha de licencas.md, a entrada do
+    _fontes.json (marcada "arquivada": sai dos créditos) e o audio/trilha.json da IA. Devolve os caminhos novos."""
+    proj = Path(projeto)
+    audio, pasta = proj / "audio", proj / "audio" / "trilhas"
+    atuais = sorted(p for p in audio.glob("trilha.*") if p.stem == "trilha" and p.suffix != ".json")
+    if not atuais:
+        return []
+    pasta.mkdir(parents=True, exist_ok=True)
+    n = max([int(m.group(1)) for m in (re.match(r"v(\d+)\.", x.name) for x in pasta.iterdir()) if m], default=0) + 1
+    idx, lic = indice(proj), proj / "licencas.md"
+    linhas = lic.read_text(encoding="utf-8").splitlines(keepends=True) if lic.exists() else []
+    novos = []
+    for p in atuais:
+        destino = pasta / ("v%02d%s" % (n, p.suffix))
+        p.replace(destino)
+        velho, novo = "- audio/%s:" % p.name, destino.relative_to(proj).as_posix()
+        linhas = ["- %s:%s" % (novo, l[len(velho):]) if l.startswith(velho) else l for l in linhas]
+        if "audio/" + p.name in idx:
+            idx[novo] = dict(idx.pop("audio/" + p.name), como="arquivada")
+        novos.append(novo)
+    if (audio / "trilha.json").exists():
+        (audio / "trilha.json").replace(pasta / ("v%02d.json" % n))
+    if linhas:
+        lic.write_text("".join(linhas), encoding="utf-8")
+    if idx:
+        gravar_indice(proj, idx)
+    return novos
+
+
 def creditos(projeto: Path) -> list:
-    """Linhas de crédito para entrega.md e legenda do post: só o que exige atribuição."""
+    """Linhas de crédito para entrega.md e legenda do post: só o que exige atribuição e está em uso."""
     saida = []
     for caminho, d in sorted(indice(projeto).items()):
+        if d.get("como") == "arquivada":
+            continue
         if d.get("atribuicao") == "obrigatoria" and (Path(projeto) / caminho.rstrip("/")).exists():  # arquivo apagado não gera crédito
             saida.append('"%s" por %s — %s — %s' % (d.get("titulo") or caminho, d.get("autor") or "autor desconhecido",
                                                     d.get("licenca"), d.get("url")))

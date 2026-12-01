@@ -1,5 +1,7 @@
 # API Gemini (Google AI Studio): vídeo e imagem
 
+Música (Lyria) usa a mesma chave, o mesmo endpoint `/interactions` e esta base (`_api.py`): script na `video-audio` (`musica.py`), preço em `assets/precos.json` (`musica`).
+
 Conferido na documentação oficial (`ai.google.dev/gemini-api/docs`) em **2026-11-30**. Preços em `assets/precos.json`. Releia a página oficial antes de gastar muito: modelos e preços mudam a cada poucas semanas.
 
 ## O que mudou (por isso a skill não usa Veo)

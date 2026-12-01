@@ -27,7 +27,7 @@ function gravarCusto(f, c) {
 export function registrarEstimativa(projeto, { etapa, servico, quantidade, unidade, total }) {
   const { f, c } = lerCusto(projeto);
   if (!(total > 0) && !existsSync(f)) return c;
-  c.itens = c.itens.filter((i) => !(i.real !== true && i.etapa === etapa));
+  c.itens = c.itens.filter((i) => !(i.real !== true && i.etapa === etapa && i.unidade === unidade)); // narração (caracteres) e música (faixa) convivem
   if (total > 0) c.itens.push({ etapa, servico, quantidade, unidade, preco_unit: quantidade ? arred(total / quantidade) : 0, total: arred(total), real: false });
   return gravarCusto(f, c);
 }

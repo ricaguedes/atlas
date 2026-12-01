@@ -225,7 +225,7 @@ class DownloadFalso(unittest.TestCase):
         t = self.t
 
         class Falsa(F.Fonte):
-            nome, tipos = "falsa", ("sfx", "imagem")
+            nome, tipos = "falsa", ("sfx", "imagem", "musica")
 
             def obter(self, tipo, id_, f):
                 lic = "cc0" if id_ == "ok" else "by-nc"
@@ -250,6 +250,21 @@ class DownloadFalso(unittest.TestCase):
         self.assertIn("CC0 1.0", txt)
         pico = B.pico_para(self.p / "audio/sfx/whoosh.wav", -3.0)
         self.assertLess(abs(pico), 0.6)  # pico já está em -3 dBFS
+
+    def test_trilha_nova_guarda_a_anterior(self):
+        """Troca de trilha pela fonte única (L.arquivar_trilha): a da IA vai para audio/trilhas/ com licença e prompt."""
+        (self.p / "audio").mkdir()
+        (self.p / "audio/trilha.mp3").write_bytes(b"da-ia")
+        (self.p / "audio/trilha.json").write_text('{"prompt": "piano"}')
+        (self.p / "licencas.md").write_text("- audio/trilha.mp3: IA generativa — gerado por lyria-3.5\n")
+        r = B.baixar("musica", "falsa:ok", self.p, F.Filtros(), como="trilha")
+        self.assertEqual(r["caminho"], "audio/trilha.mp3")
+        self.assertEqual((self.p / "audio/trilhas/v01.mp3").read_bytes(), b"da-ia")
+        self.assertTrue((self.p / "audio/trilhas/v01.json").exists())
+        self.assertFalse((self.p / "audio/trilha.json").exists())  # o prompt da IA não fica colado na faixa do banco
+        txt = (self.p / "licencas.md").read_text()
+        self.assertIn("- audio/trilhas/v01.mp3: IA generativa", txt)
+        self.assertIn("- audio/trilha.mp3: CC0", txt)
 
     def test_nc_bloqueado_nao_baixa(self):
         with self.assertRaises(U.ErroAcervo):
