@@ -2,7 +2,7 @@ ATLAS - vídeo, design e sites com a ajuda do seu assistente de IA
 ==================================================================
 Versão completa, com exemplos e links: README.pt-BR.md (ou github.com/ricaguedes/atlas)
 
-O QUE VEM (28 skills)
+O QUE VEM (30 skills)
 ---------------------
  Base (8)
  Atlas      A porta de entrada: em qualquer pedido de criar ou melhorar algo para um negócio,
@@ -33,7 +33,9 @@ O QUE VEM (28 skills)
  Conteúdo   Posts, legendas de post, carrosséis e calendário para as redes sociais do cliente.
  Documentos Propostas, orçamentos, contratos, recibos e apresentações com a marca do cliente.
  Fotos de produto  Tira o fundo, padroniza enquadramento e luz, monta o catálogo.
- Criação (4)
+ Criação (6)
+ Artes      Designer gráfico: folder, flyer, cartão de visita, banner, cardápio, anúncio — PDF para gráfica.
+ Thumbnail  Capas de YouTube, Shorts, Reels e TikTok que fazem clicar, testadas no tamanho pequeno.
  Criatividade  Ideias e conceitos de campanha fora do óbvio (3 caminhos: seguro, meio, ousado).
  Copy       Textos que vendem: anúncio, página de vendas, e-mail, descrição de produto, dentro da lei.
  Roteiro viral  Roteiros de Reels/TikTok/Shorts com ganchos fortes e ajuste pelas métricas.

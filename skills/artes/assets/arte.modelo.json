@@ -1,0 +1,30 @@
+{
+  "$comentario": "MODELO do arte.json. peca = id de references/formatos.md (prova.py --listar). Apague o que não usar; vazio some da arte. **negrito** e quebra de linha (\\n) valem nos textos. Caminhos relativos ao --projeto.",
+  "peca": "flyer-a5",
+  "layout": "foto",
+  "modo": "claro",
+  "grafica": { "$comentario": "produto vai para o entrega.md; sangria e segurança só se o gabarito for diferente da tabela", "produto": "Gráfica X · couché 150 g · 1.000 un.", "sangria_mm": 3, "seguranca_mm": 5 },
+  "marca": { "nome": "Nome da marca", "logo": "marca/logo.svg" },
+  "imagem": { "arquivo": "acervo/imagem/foto.jpg", "alt": "descrição da foto", "foco": "50% 40%", "propria": false },
+  "texto": {
+    "chamada": "Nível 1: até 7 palavras",
+    "apoio": "Nível 2: subtítulo, data ou condição",
+    "destaque": "Oferta ou preço (acento; vira nível 1 no layout oferta)",
+    "detalhes": ["Nível 3: endereço", "horário", "letra miúda"],
+    "cta": "Verbo + canal (Peça pelo WhatsApp)"
+  },
+  "verso": {
+    "$comentario": "só cartao-9x5: face de contato",
+    "nome": "Nome da pessoa", "detalhes": ["Cargo", "(00) 00000-0000", "email@dominio.com.br"], "qr": "marca/qr.png"
+  },
+  "folder": {
+    "$comentario": "só folder-a4-3dobras. A capa usa texto + imagem + layout acima. escuro: painel na cor da marca.",
+    "aba": { "titulo": "Gancho de quem abre a capa", "texto": "", "itens": [] },
+    "contracapa": { "escuro": true, "titulo": "Nome da marca", "texto": "Endereço\nHorário", "cta": "Contato" },
+    "internos": [
+      { "titulo": "Painel 1", "texto": "", "itens": [], "imagem": { "arquivo": "acervo/imagem/foto2.jpg", "alt": "" } },
+      { "titulo": "Painel 2", "texto": "", "itens": [] },
+      { "titulo": "Painel 3", "texto": "", "itens": [], "cta": "" }
+    ]
+  }
+}

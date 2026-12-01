@@ -26,5 +26,7 @@
   {"skill": "copy", "deve": ["escreve o texto do anúncio da promoção", "melhora a headline da minha página de vendas", "write a sales email for my product"], "nao_deve": ["faz um carrossel de 5 cards", "escreve o roteiro do reels"]},
   {"skill": "roteiro-viral", "deve": ["faz um roteiro de reels que viralize sobre congelar pão de queijo", "me dá 10 ganchos pra esse vídeo", "viral TikTok script for my bakery"], "nao_deve": ["roteiro de um vídeo institucional de 3 minutos", "edita esse vídeo que eu gravei"]},
   {"skill": "roteiro", "deve": ["escreve o roteiro de um vídeo institucional de 1 minuto", "roteiro de uma VSL de 5 minutos", "write a YouTube video script about my product"], "nao_deve": ["roteiro de reels viral de 20 segundos", "escreve o texto do anúncio do Instagram"]},
-  {"skill": "criatividade", "deve": ["me ajuda a ter ideias para a campanha de Dia das Mães", "não sei o que postar essa semana, me dá ideias", "brainstorm campaign concepts for my shop"], "nao_deve": ["escreve a legenda desse post", "cria o logo da padaria"]}
+  {"skill": "criatividade", "deve": ["me ajuda a ter ideias para a campanha de Dia das Mães", "não sei o que postar essa semana, me dá ideias", "brainstorm campaign concepts for my shop"], "nao_deve": ["escreve a legenda desse post", "cria o logo da padaria"]},
+  {"skill": "artes", "deve": ["faz um folder de 3 dobras para a padaria", "cria um cartão de visita com a minha marca", "design a flyer for my store"], "nao_deve": ["faz um carrossel para o Instagram", "cria o logo da padaria"]},
+  {"skill": "thumbnail", "deve": ["faz a thumbnail do meu vídeo do YouTube", "3 opções de capa para esse vídeo", "design a YouTube thumbnail"], "nao_deve": ["faz um banner para o site", "edita esse vídeo"]}
 ]

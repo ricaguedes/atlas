@@ -1,0 +1,89 @@
+/* Base das peças da skill artes. Lê tokens.css (design). Variáveis de medida vêm do arte.py em :root:
+   --W --H (final), --S (sangria), --MC (área das marcas de corte), --mt --mr --mb --ml (segurança),
+   --n1 --n2 --n3 (3 níveis de texto, salto >= 1,5x), --faixa (altura da faixa de texto no layout foto).
+   Quadro = face ou painel; --pt --pr --pb --pl = distância da borda do quadro até a área segura. */
+@page { margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--background); }
+body { font-family: var(--fonte-corpo); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html.so .pagina { display: none; }
+html.so .pagina.on { display: block; }
+.pagina { position: relative; overflow: hidden; break-after: page;
+  width: calc(var(--W) + 2 * var(--S) + 2 * var(--MC)); height: calc(var(--H) + 2 * var(--S) + 2 * var(--MC)); }
+.pagina.com-marcas { background: #fff; } /* papel: marca técnica de gráfica, não cor de marca */
+.face { position: absolute; left: var(--MC); top: var(--MC); overflow: hidden;
+  width: calc(var(--W) + 2 * var(--S)); height: calc(var(--H) + 2 * var(--S)); }
+.quadro { position: absolute; overflow: hidden; background: var(--bg); color: var(--fg);
+  --bg: var(--background); --fg: var(--foreground); --acento: var(--destaque, var(--primary)); --acento-fg: var(--destaque-foreground, var(--primary-foreground)); }
+.face > .quadro.inteiro { inset: 0; --pt: calc(var(--S) + var(--mt)); --pr: calc(var(--S) + var(--mr));
+  --pb: calc(var(--S) + var(--mb)); --pl: calc(var(--S) + var(--ml)); }
+.escuro, .layout-foto .bloco, .layout-foto .texto, .layout-oferta .bloco, .layout-oferta .texto { --bg: var(--primary); --fg: var(--primary-foreground); --acento: var(--destaque, var(--background)); --acento-fg: var(--destaque-foreground, var(--primary)); }
+
+/* camadas */
+.foto { position: absolute; background: var(--foto) var(--foco, 50% 50%) / cover no-repeat; }
+.bloco { position: absolute; background: var(--bg); color: var(--fg); }
+.texto { position: absolute; display: flex; flex-direction: column; gap: calc(var(--n3) * .55); color: var(--fg); }
+.texto .fim { margin-top: auto; display: flex; flex-direction: column; gap: calc(var(--n3) * .5); align-items: flex-start; }
+
+/* tipografia: 3 níveis */
+.chamada { font-family: var(--fonte-titulo); font-size: var(--n1); line-height: 1.02; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+.apoio { font-family: var(--fonte-titulo); font-size: var(--n2); line-height: 1.15; font-weight: 600; text-wrap: balance; }
+.destaque { align-self: flex-start; font-family: var(--fonte-titulo); font-size: var(--n2); font-weight: 800; line-height: 1.1;
+  background: var(--acento); color: var(--acento-fg); padding: .18em .45em; border-radius: var(--radius); }
+.detalhes { list-style: none; font-size: var(--n3); line-height: 1.35; }
+.cta { display: inline-block; font-size: var(--n3); font-weight: 700; line-height: 1.2; background: var(--acento); color: var(--acento-fg);
+  padding: .55em 1em; border-radius: var(--radius); }
+.marca { position: absolute; top: var(--pt); left: var(--pl); display: flex; align-items: center; gap: .4em;
+  font-family: var(--fonte-titulo); font-size: var(--n3); font-weight: 700; background: var(--background); color: var(--foreground);
+  padding: .35em .6em; border-radius: var(--radius); }
+.marca img { height: calc(var(--n3) * 1.8); width: auto; display: block; }
+.marca:empty, .chamada:empty, .apoio:empty, .destaque:empty, .detalhes:empty, .cta:empty, .foto[data-vazia] { display: none; }
+
+/* 3 estruturas (references/layouts.md). Retrato: empilha; paisagem: lado a lado. --g = respiro entre camada e texto. */
+.quadro { --g: calc(var(--n3) * 1.4); }
+.layout-foto .foto { inset: 0; }
+.layout-foto .bloco { left: 0; right: 0; bottom: 0; height: var(--faixa); }
+.layout-foto .texto { left: var(--pl); right: var(--pr); bottom: var(--pb); top: calc(100% - var(--faixa) + var(--g)); }
+.paisagem.layout-foto .bloco { top: 0; height: auto; right: auto; width: 50%; }
+.paisagem.layout-foto .texto { top: var(--pt); right: calc(50% + var(--g)); }
+.paisagem.layout-foto .marca { left: auto; right: var(--pr); }
+
+.layout-tipo .foto { left: 0; right: 0; bottom: 0; height: 32%; }
+.layout-tipo .bloco { display: none; }
+.layout-tipo .texto { left: var(--pl); right: var(--pr); top: calc(var(--pt) + var(--n3) * 3); bottom: calc(32% + var(--g)); }
+.layout-tipo .marca { padding: 0; background: none; color: var(--primary); }
+.layout-tipo .chamada { color: var(--primary); }
+.layout-tipo .foto[data-vazia] ~ .texto { bottom: var(--pb); }
+.paisagem.layout-tipo .foto { top: 0; left: auto; width: 38%; height: auto; }
+.paisagem.layout-tipo .texto { bottom: var(--pb); right: calc(38% + var(--g)); }
+
+.layout-oferta .foto { left: 0; right: 0; top: 0; height: 48%; }
+.layout-oferta .bloco { left: 0; right: 0; bottom: 0; top: 48%; }
+.layout-oferta .texto { left: var(--pl); right: var(--pr); bottom: var(--pb); top: calc(48% + var(--g)); }
+.layout-oferta.com-destaque .destaque { order: -1; font-size: var(--n1); }
+.layout-oferta.com-destaque .chamada { font-size: var(--n2); }
+.layout-oferta.com-destaque .apoio { font-size: var(--n3); font-family: var(--fonte-corpo); }
+.paisagem.layout-oferta .foto { bottom: 0; height: auto; right: 50%; }
+.paisagem.layout-oferta .bloco { top: 0; left: 50%; }
+.paisagem.layout-oferta .texto { top: var(--pt); left: calc(50% + var(--g)); }
+
+/* guias (só rascunho) e marcas de corte: fora da medição */
+.guia { position: absolute; pointer-events: none; z-index: 9; }
+.guia.corte { inset: var(--S); outline: .3mm dashed var(--destructive); }
+.guia.seguro { top: calc(var(--S) + var(--mt)); right: calc(var(--S) + var(--mr)); bottom: calc(var(--S) + var(--mb));
+  left: calc(var(--S) + var(--ml)); outline: .3mm dotted var(--destructive); }
+.guia.vinco { top: 0; bottom: 0; width: 0; border-left: .3mm dashed var(--destructive); }
+.marca-corte { position: absolute; background: #000; } /* registro: marca técnica de gráfica */
+
+/* contato (verso do cartão) e coluna (painel do folder) */
+.contato .marca { background: none; padding: 0; color: var(--primary); }
+.contato .texto { left: var(--pl); right: calc(var(--pr) + var(--qr, 0mm) + var(--g)); bottom: var(--pb); top: calc(var(--pt) + var(--n3) * 3); justify-content: flex-end; }
+.qr { position: absolute; right: var(--pr); bottom: var(--pb); width: var(--qr, 0mm); height: var(--qr, 0mm); }
+.qr[data-vazia] { display: none; }
+/* coluna: a foto fica com a altura que o texto não usa (painel sem vão), entre 30% e 62% */
+.coluna { display: flex; flex-direction: column; }
+.coluna .foto { position: relative; flex: 1000 1 0; min-height: 30%; max-height: 62%; }
+.coluna .texto { position: relative; flex: 1 0 auto; padding: var(--pt) var(--pr) var(--pb) var(--pl); }
+.coluna.com-foto .texto { padding-top: var(--g); }
+.coluna .apoio { color: var(--primary); }
+.coluna.escuro .apoio { color: var(--fg); }

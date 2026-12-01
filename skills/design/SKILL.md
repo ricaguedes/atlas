@@ -48,6 +48,8 @@ python3 <skills>/design/scripts/tokens.py --par "#767676" "#ffffff"    # testar 
 
 Gera `tokens.css` (`:root` claro, `.dark` escuro), `fontes.css`, `tailwind.css` (`@theme inline`), `tema.ts`, `contraste.md` e `amostra.html`. Sai com 1 se algum par reprovar: ajuste o `tokens.json` e rode de novo. Leia os avisos.
 
+`scripts/render.py` é o motor comum de HTML → PNG/PDF (Chrome headless) e da medição no navegador (estouro, menor fonte, área segura, contraste, texto sobre foto); `conteudo`, `documentos` e `artes` importam dele. Mudou a regra de medir: mude só ali (`render.py --help`, testes em `test_render.py`).
+
 Screenshot (claro e escuro lado a lado):
 
 ```bash

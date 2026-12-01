@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Capa 16:9 rosto + objeto: pessoa recortada à esquerda (olhando para o objeto), objeto à direita,
+     texto curto no alto à direita. Canto inferior direito fica livre (duração).
+     Campos: pessoa (PNG com alpha, da video-vfx ou fotos-produto), objeto (imagem sem fundo).
+     Gerado pelo capa.py; cores e fonte só dos tokens. -->
+<html lang="pt-BR" class="{{classe}}">
+<head>
+<meta charset="utf-8">
+{{fontes}}
+<link rel="stylesheet" href="{{tokens}}">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  body {
+    position: relative; font-family: var(--fonte-titulo), sans-serif;
+    background:
+      radial-gradient(circle at 30% 60%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 55%),
+      linear-gradient(120deg, color-mix(in srgb, var(--primary) 80%, var(--background)), var(--primary) 60%);
+  }
+  .pessoa {
+    position: absolute; left: 20px; bottom: 0; height: 1040px; max-width: 980px; object-fit: contain;
+    object-position: bottom left; filter: drop-shadow(18px 0 30px color-mix(in srgb, var(--foreground) 50%, transparent));
+  }
+  .objeto {
+    position: absolute; right: 150px; top: 330px; width: 700px; height: 540px; object-fit: contain;
+    filter: drop-shadow(0 30px 34px color-mix(in srgb, var(--foreground) 55%, transparent));
+  }
+  .texto {
+    position: absolute; right: 90px; top: 60px; max-width: 900px; margin: 0; text-align: right;
+    font-size: 170px; line-height: 1.25; font-weight: var(--peso-capa, 800); text-transform: uppercase;
+    color: var(--primary-foreground);
+    text-shadow: 6px 6px 0 var(--foreground), -6px 6px 0 var(--foreground), 6px -6px 0 var(--foreground),
+                 -6px -6px 0 var(--foreground), 0 8px 0 var(--foreground), 0 -8px 0 var(--foreground),
+                 8px 0 0 var(--foreground), -8px 0 0 var(--foreground);
+  }
+  .texto em { font-style: normal; color: var(--accent); }
+  .sem-texto .texto { visibility: hidden; }
+  {{css}}
+</style>
+</head>
+<body>
+  <img class="pessoa" src="{{pessoa}}" alt="">
+  <img class="objeto" src="{{objeto}}" alt="">
+  <h1 class="texto">{{texto}}</h1>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Atlas
 
-**28 skills for Claude Code and Codex: video production, visual identity and design systems, licensed media, social content, product photos, business documents, websites, mobile and desktop apps, and zero-downtime migrations.**
+**30 skills for Claude Code and Codex: video production, visual identity and design systems, licensed media, social content, product photos, business documents, websites, mobile and desktop apps, and zero-downtime migrations.**
 
 [Leia em português](README.pt-BR.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · MIT
 
@@ -32,7 +32,7 @@ Then open a **new** conversation. Start with the `atlas` skill: for any request 
 | **Video** (9) | `video` (entry point), `video-editar`, `video-roteiro`, `video-audio`, `video-motion`, `video-3d`, `video-ia`, `video-vfx`, `video-revisao` | Reels, stories, shorts and ads, from raw footage or from scratch, edited only with Remotion |
 | **Sites and apps** (4) | `planejamento-projeto-web`, `web-escalar`, `app`, `programar` | Plan and build sites, stores and systems; later move from Supabase/Vercel to your own server without downtime; mobile apps (Expo, app stores, OTA) and desktop apps (Electron); every coding task fixed at the source, no patches, smallest diff, with proof |
 | **Business** (3) | `conteudo`, `documentos`, `fotos-produto` | Social posts and carousels; proposals, quotes, contracts and decks; clean, consistent product photos |
-| **Creation** (4) | `criatividade`, `copy`, `roteiro-viral`, `roteiro` | Ideas and campaign concepts that escape the obvious; persuasive copy (ads, sales pages, e-mail) within Brazilian ad law; viral short-video scripts with hooks and metrics; long and spoken scripts (YouTube, VSL, institutional, lessons, podcasts) written for the ear |
+| **Creation** (6) | `criatividade`, `copy`, `roteiro-viral`, `roteiro`, `artes`, `thumbnail` | Professional graphic design (flyers, folders, business cards, banners, static ads) with print-ready PDFs; click-worthy video thumbnails; ideas and campaign concepts that escape the obvious; persuasive copy (ads, sales pages, e-mail) within Brazilian ad law; viral short-video scripts with hooks and metrics; long and spoken scripts (YouTube, VSL, institutional, lessons, podcasts) written for the ear |
 
 ```text
 request ──> atlas (portal) ──> estudio (who is the client? brand, season, preferences)

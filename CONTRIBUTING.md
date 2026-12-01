@@ -15,7 +15,7 @@ Skill grande fica defasada e o agente pula partes. Por isso:
   | cada `references/*.md` | ≤ 200 linhas |
   | `references/` por skill | ≤ 5 arquivos |
   | seção "Armadilhas" | ≤ 10 itens |
-- **Cada fato mora em um lugar só.** Contratos (pastas, JSON, projeto Remotion, zona segura) só em `video/references/contratos.md`; precedência e mecânica de aprender só na `estudio`; as outras skills apontam para lá, não copiam.
+- **Cada fato mora em um lugar só.** Contratos (pastas, JSON, projeto Remotion, zona segura) só em `video/references/contratos.md`; render HTML → PNG/PDF (Chrome) só em `design/scripts/render.py`; precedência e mecânica de aprender só na `estudio`; as outras skills apontam para lá, não copiam.
 - **Melhorar = reescrever a seção no lugar certo**, nunca anexar "nota", "atualização", "importante: além disso". Se uma regra nova contradiz uma antiga, a antiga sai.
 - **Armadilhas cheias (10)?** Consolide: vire regra no passo certo do fluxo ou em reference, e apague da lista.
 - **Armadilha que um script consegue pegar vira checagem no script** (`qa.py`, `validar_plano.py`, `checar_pacote.py`, `estudio.py checar`, `tokens.py`), não linha de texto.
@@ -57,6 +57,14 @@ Skill grande fica defasada e o agente pula partes. Por isso:
 | `web-escalar` | fase 2 dos sites: backend Go, Postgres próprio, tempo real, VPS, Cloudflare, migração sem parar |
 | `video-vfx` | efeitos visuais com programas abertos (local) ou Replicate/fal: recorte de pessoas, tracking, captura 3D de objetos, profundidade, remoção, câmera lenta, upscale |
 | `video-revisao` | QA autônomo + agente crítico + render final + entrega |
+| `programar` | tarefa de código em projeto: mapear o fluxo, plano, menor diff sem remendo, revisar |
+| `criar-skill` | cria, revisa e instala skills do usuário (fora do pacote), concisas e com detector de risco |
+| `criatividade` | ideias e conceito de campanha, fugir do óbvio |
+| `copy` | texto que vende; dona da lista anti-IA e do `legal-br` |
+| `roteiro-viral` | roteiro de vídeo curto (Reels, TikTok, Shorts) e ganchos |
+| `roteiro` | roteiro longo ou falado (YouTube, VSL, aula, institucional) |
+| `artes` | designer gráfico: folder, flyer, cartão, banner, anúncio estático; PDF de gráfica + prova automática |
+| `thumbnail` | capa de vídeo (YouTube, Shorts, Reels, TikTok) com checagem de leitura em miniatura |
 
 Ferramenta de edição: só Remotion. ffmpeg só para analisar, proxy, extrair, mixar áudio e medir.
 
@@ -84,7 +92,7 @@ Skill-base `estudio`, usada por todas as skills. Dados **fora** da pasta das ski
 ## 5. Distribuição
 
 - Repositório público `ricaguedes/atlas`, licença MIT. Três jeitos de instalar, todos a partir dele e iguais no README, no README.pt-BR e no LEIA-ME: plugin do Claude Code (`.claude-plugin/`), `npx skills add` (qualquer agente, inclui Codex) e o zip de Releases (`dist/atlas-vX.Y.Z.zip`, do `empacotar.sh`) com `instalar.sh`/`instalar.ps1` (copia para `~/.claude/skills` e `~/.agents/skills`).
-- São 28 skills: base 8 (`atlas`, `estudio`, `identidade`, `design`, `acervo`, `migrar`, `professor`, `criar-skill`), vídeo 9, sites e apps 4 (`programar`, `planejamento-projeto-web`, `web-escalar`, `app`), negócio 3 (`conteudo`, `documentos`, `fotos-produto`). O `checar_pacote.py` confere que todo "N skills" dos textos públicos e manifestos bate com a pasta `skills/` e que o README cita cada skill; criação 4 (`criatividade`, `copy`, `roteiro-viral`, `roteiro`).
+- São 30 skills: base 8 (`atlas`, `estudio`, `identidade`, `design`, `acervo`, `migrar`, `professor`, `criar-skill`), vídeo 9, sites e apps 4 (`programar`, `planejamento-projeto-web`, `web-escalar`, `app`), negócio 3 (`conteudo`, `documentos`, `fotos-produto`), criação 6 (`criatividade`, `copy`, `roteiro-viral`, `roteiro`, `artes`, `thumbnail`). O `checar_pacote.py` confere que todo "N skills" dos textos públicos e manifestos bate com a pasta `skills/` e que o README cita cada skill.
 - **O que vai e o que fica de fora do repositório:** constantes `PUBLICO` e `FORA_DO_REPO` do `scripts/checar_pacote.py` (fonte única; este arquivo vai como `CONTRIBUTING.md`). Pesquisas, diários de teste, `dist/` e a lista de termos proibidos nunca vão: trazem caminhos e nomes. Nunca publique a pasta de trabalho: publique só `dist/repo/`.
 - A lista de termos proibidos (nomes, empresa, nicho) mora **fora** do repositório: arquivo `~/.config/estudio/proibidos.txt` (Windows: `%USERPROFILE%\.config\estudio`) ou variável `ATLAS_PROIBIDOS`. Um termo por linha.
 - `scripts/exportar_repo.sh` monta `dist/repo/` exatamente com o que será publicado, roda `checar_pacote.py --repo` nela (caminhos pessoais, e-mails, IPs, segredos, termos proibidos, lixo) e falha se achar algo. `scripts/empacotar.sh` roda o export e gera `dist/atlas-vX.Y.Z.zip` a partir dele.

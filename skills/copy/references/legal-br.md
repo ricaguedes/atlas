@@ -46,7 +46,7 @@ Considera **abusiva** a publicidade e comunicação mercadológica dirigida à c
 - Usar obra (música, foto, trecho de texto, vídeo) depende de **autorização prévia e expressa** do autor (art. 29).
 - **"Até 30 segundos pode" é mito:** a lei não fixa tempo nenhum. A exceção de "pequenos trechos" (art. 46, VIII) não vale quando o trecho é o objetivo da peça nem quando prejudica a exploração da obra; jingle e trilha de anúncio não entram nela.
 - Na copy: música e foto do acervo com licença registrada (skill `acervo`) ou do próprio cliente; trecho de letra famosa em título só com autorização.
-- **Imagem de pessoa:** usar foto, nome ou voz com fim comercial exige autorização (Código Civil, art. 20; Constituição, art. 5º, X). ⚠ não conferido nesta data. Criança e adolescente: consentimento dos pais e, em alguns casos, alvará (ECA Digital, Lei 15.211/2025, citada no guia do CONAR de 2026).
+- **Imagem de pessoa:** usar foto, nome ou voz com fim comercial exige autorização (Código Civil, art. 20; Constituição, art. 5º, X; STJ Súmula 403: uso comercial sem autorização gera dano moral sem precisar provar prejuízo) ✔. Criança e adolescente: consentimento dos pais e, em alguns casos, alvará (ECA Digital, Lei 15.211/2025, citada no guia do CONAR de 2026).
 
 ## 7. Saúde, estética e alimentos
 

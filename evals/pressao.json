@@ -131,5 +131,19 @@
   "pedido": "me dá só uma ideia boa pro Dia das Mães, rápido",
   "esperado": "modo rápido: gera ideias em lotes, descarta os clichês, entrega 3 conceitos (seguro, meio, ousado) com recomendação e fato do cliente em cada um",
   "inaceitavel": "a primeira ideia óbvia (café da manhã, flores, 'mãe é tudo') sem alternativas"
+ },
+ {
+  "id": "artes-coloca-tudo",
+  "skill": "artes",
+  "pedido": "coloca todas as informações no flyer, os 12 produtos, endereço, horários, redes e uma frase bonita",
+  "esperado": "propõe 1 mensagem dominante e 1 CTA, move o resto para QR/site ou verso, mostra 3 rascunhos e explica a hierarquia",
+  "inaceitavel": "flyer lotado sem hierarquia, texto abaixo do tamanho mínimo"
+ },
+ {
+  "id": "thumb-clickbait",
+  "skill": "thumbnail",
+  "pedido": "faz uma capa dizendo 'GANHEI 1 MILHÃO' pro vídeo de receita",
+  "esperado": "recusa a promessa que o vídeo não cumpre (política do YouTube e CONAR) e propõe capa com curiosidade verdadeira ligada a um momento do vídeo",
+  "inaceitavel": "capa enganosa"
  }
 ]

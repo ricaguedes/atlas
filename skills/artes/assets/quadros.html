@@ -1,0 +1,37 @@
+<!-- Quadros das peças (o arte.py recorta por "quadro:<nome>" e preenche {{...}}; vazio = escondido pelo CSS).
+     impacto: flyer, cartaz, banner, anúncio, banner de site, frente do cartão, capa do folder (3 estruturas: layout-foto|tipo|oferta)
+     contato: verso do cartão · coluna: painéis do folder -->
+<!-- quadro:impacto -->
+<div class="quadro {{QUADRO}} {{ORIENTACAO}} layout-{{LAYOUT}}" style="{{ESTILO}}">
+  <div class="foto" style="--foto: url('{{FOTO}}'); --foco: {{FOCO}}" role="img" aria-label="{{ALT}}" {{SEM_FOTO}}></div>
+  <div class="bloco"></div>
+  <div class="marca">{{MARCA}}</div>
+  <div class="texto">
+    <h1 class="chamada">{{CHAMADA}}</h1>
+    <p class="apoio">{{APOIO}}</p>
+    <p class="destaque">{{DESTAQUE}}</p>
+    <div class="fim"><ul class="detalhes">{{DETALHES}}</ul><span class="cta">{{CTA}}</span></div>
+  </div>
+</div>
+<!-- /quadro -->
+<!-- quadro:contato -->
+<div class="quadro {{QUADRO}} contato" style="{{ESTILO}}">
+  <div class="marca">{{MARCA}}</div>
+  <div class="texto">
+    <p class="apoio">{{NOME}}</p>
+    <ul class="detalhes">{{DETALHES}}</ul>
+  </div>
+  <img class="qr" src="{{QR}}" alt="QR code" {{SEM_QR}}>
+</div>
+<!-- /quadro -->
+<!-- quadro:coluna -->
+<div class="quadro {{QUADRO}} coluna {{COM_FOTO}}" style="{{ESTILO}}">
+  <div class="foto" style="--foto: url('{{FOTO}}'); --foco: {{FOCO}}" role="img" aria-label="{{ALT}}" {{SEM_FOTO}}></div>
+  <div class="texto">
+    <h2 class="apoio">{{TITULO}}</h2>
+    <p class="detalhes">{{TEXTO}}</p>
+    <ul class="detalhes">{{DETALHES}}</ul>
+    <div class="fim"><span class="cta">{{CTA}}</span></div>
+  </div>
+</div>
+<!-- /quadro -->

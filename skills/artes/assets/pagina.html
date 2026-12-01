@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Esqueleto das peças da skill artes. O arte.py preenche {{...}} com os quadros de quadros.html. ?face=N mostra só a face N. -->
+<html lang="pt-BR" class="{{HTML_CLASSE}}">
+<head>
+<meta charset="utf-8">
+<title>{{TITULO}}</title>
+<style>{{FONTES_CSS}}</style>
+<style>{{TOKENS_CSS}}</style>
+<style>{{BASE_CSS}}</style>
+<style>:root { {{VARS}} }</style>
+</head>
+<body>
+{{PAGINAS}}
+<script>
+const P = new URLSearchParams(location.search), pags = [...document.querySelectorAll('.pagina')];
+if (P.get('face')) { document.documentElement.classList.add('so'); pags[+P.get('face') - 1].classList.add('on'); }
+function px(t, v) { const e = document.createElement('i'); e.style.fontSize = `var(${v})`; t.appendChild(e);
+  const r = parseFloat(getComputedStyle(e).fontSize); e.remove(); return r; }
+// Encolhe o nível 1 até o texto caber, sem descer de 1,5 x o nível 2 (o salto de hierarquia fica garantido).
+document.fonts.ready.then(() => document.querySelectorAll('.texto').forEach(t => {
+  const n1 = [...t.querySelectorAll('.chamada, .destaque')].sort((a, b) => parseFloat(getComputedStyle(b).fontSize) - parseFloat(getComputedStyle(a).fontSize))[0];
+  if (!n1) return;
+  const piso = px(t, '--n2') * 1.5;
+  let fs = parseFloat(getComputedStyle(n1).fontSize);
+  while ((t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1) && fs * .96 >= piso) { fs *= .96; n1.style.fontSize = fs + 'px'; }
+}));
+</script>
+</body>
+</html>

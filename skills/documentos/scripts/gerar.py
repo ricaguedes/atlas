@@ -12,7 +12,7 @@ Exemplos:
 Saída: <projeto>/documentos/<tipo>/<numero>_vNN.{pdf,html,json}. Nunca sobrescreve: arquivo existente → versão nova.
 Tokens: --tokens (tokens.json ou tokens.css) > <projeto>/design/gerado/tokens.css > marca do cliente ativo no estúdio.
 Emissor: campos do JSON sobre a marca do cliente ativo (nome, documento, endereco, email, telefone, pix, logo).
-Chrome/Edge/Chromium precisa estar instalado (variável CHROME_PATH aponta outro). Só biblioteca padrão, Python 3.9+.
+Chrome/Edge/Chromium precisa estar instalado (CHROME_PATH aponta outro; motor: design/scripts/render.py). Só biblioteca padrão, Python 3.9+.
 """
 from __future__ import annotations
 
@@ -22,7 +22,6 @@ import json
 import mimetypes
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -31,6 +30,9 @@ from pathlib import Path
 
 import calculo as C
 import modelo as M
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "design" / "scripts"))
+import render as R  # noqa: E402  motor comum (design/scripts/render.py): Chrome e HTML -> PDF
 
 AQUI = Path(__file__).resolve().parent
 SKILL = AQUI.parent
@@ -122,42 +124,6 @@ def logo_uri(caminho, bases: list) -> str:
             tipo = mimetypes.guess_type(p.name)[0] or "image/png"
             return "data:%s;base64,%s" % (tipo, base64.b64encode(p.read_bytes()).decode())
     return ""
-
-
-# ---------- Chrome ----------
-
-def achar_chrome() -> str:
-    env = os.environ.get("CHROME_PATH")
-    if env and Path(env).exists():
-        return env
-    fixos = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-             "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-             "/Applications/Chromium.app/Contents/MacOS/Chromium"]
-    for var in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
-        base = os.environ.get(var)
-        if base:
-            fixos += [base + r"\Google\Chrome\Application\chrome.exe",
-                      base + r"\Microsoft\Edge\Application\msedge.exe"]
-    for p in fixos:
-        if Path(p).exists():
-            return p
-    for nome in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "msedge"):
-        if shutil.which(nome):
-            return shutil.which(nome)
-    raise Erro("Chrome/Edge/Chromium não encontrado: instale um ou aponte CHROME_PATH")
-
-
-def html_para_pdf(html_arq: Path, pdf_arq: Path) -> None:
-    perfil = tempfile.mkdtemp(prefix="atlas-docs-")
-    try:
-        cmd = [achar_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox", "--no-pdf-header-footer",
-               "--hide-scrollbars", "--virtual-time-budget=8000", "--user-data-dir=" + perfil,
-               "--print-to-pdf=" + str(pdf_arq), html_arq.resolve().as_uri()]
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
-        if not pdf_arq.is_file() or pdf_arq.stat().st_size < 1000:
-            raise Erro("Chrome não gerou o PDF: %s" % (r.stderr.strip()[-400:] or "sem saída"))
-    finally:
-        shutil.rmtree(perfil, ignore_errors=True)
 
 
 # ---------- dados ----------
@@ -324,7 +290,10 @@ def gerar(dados: dict, tipo: str, projeto: Path, base: Path, tokens=None, rascun
         with open(arq, "x", encoding="utf-8") as f:
             f.write(txt)
     if pdf:
-        html_para_pdf(h, p)
+        try:
+            R.html_para_pdf(h, p)
+        except R.ErroRender as e:
+            raise Erro(str(e))
     return {"numero": numero, "versao": versao, "html": h, "json": j, "pdf": p if pdf else None,
             "avisos": ctx["avisos"], "rascunho": ctx["rascunho"], "total": ctx.get("calc", {}).get("total_fmt")}
 

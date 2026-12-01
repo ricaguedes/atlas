@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Capa 16:9 antes/depois: duas metades com rótulo curto e divisória na cor de destaque.
+     Campos: antes, depois (imagens), rotulo_antes, rotulo_depois (1 palavra cada; contam como texto da capa).
+     Texto principal opcional no alto, centralizado. Gerado pelo capa.py; cores e fonte só dos tokens. -->
+<html lang="pt-BR" class="{{classe}}">
+<head>
+<meta charset="utf-8">
+{{fontes}}
+<link rel="stylesheet" href="{{tokens}}">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  body { position: relative; font-family: var(--fonte-titulo), sans-serif; display: flex; }
+  .lado { position: relative; width: 50%; height: 100%; }
+  .antes { background: color-mix(in srgb, var(--muted) 35%, var(--foreground)); }
+  .depois { background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 60%, var(--primary)), var(--primary) 75%); }
+  .lado img { position: absolute; left: 60px; right: 60px; top: 170px; width: calc(100% - 120px); height: 700px; object-fit: contain; }
+  .antes img { filter: saturate(.55) brightness(.9); }
+  .depois img { filter: drop-shadow(0 30px 34px color-mix(in srgb, var(--foreground) 55%, transparent)); }
+  .divisoria { position: absolute; left: calc(50% - 9px); top: 0; width: 18px; height: 100%; background: var(--accent); }
+  .rotulo {
+    position: absolute; top: 50px; left: 0; right: 0; text-align: center; margin: 0;
+    font-size: 120px; line-height: 1.25; font-weight: var(--peso-capa, 800); text-transform: uppercase;
+  }
+  .rotulo { text-shadow: 6px 6px 0 var(--foreground), -6px 6px 0 var(--foreground), 6px -6px 0 var(--foreground),
+                        -6px -6px 0 var(--foreground), 0 8px 0 var(--foreground), 0 -8px 0 var(--foreground); }
+  .antes .rotulo { color: var(--background); }
+  .depois .rotulo { color: var(--accent); }
+  .texto {
+    position: absolute; left: 0; right: 0; bottom: 60px; margin: 0 auto; width: max-content; max-width: 1100px;
+    padding: 10px 40px; background: var(--foreground); color: var(--background);
+    font-size: 110px; line-height: 1.25; font-weight: var(--peso-capa, 800); text-transform: uppercase;
+  }
+  .texto:empty { display: none; }
+  .texto em { font-style: normal; color: var(--accent); }
+  .sem-texto .texto, .sem-texto .rotulo { visibility: hidden; }
+  {{css}}
+</style>
+</head>
+<body>
+  <div class="lado antes"><img src="{{antes}}" alt=""><p class="rotulo">{{rotulo_antes}}</p></div>
+  <div class="lado depois"><img src="{{depois}}" alt=""><p class="rotulo">{{rotulo_depois}}</p></div>
+  <div class="divisoria"></div>
+  <h1 class="texto">{{texto}}</h1>
+</body>
+</html>

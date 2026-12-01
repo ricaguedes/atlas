@@ -55,11 +55,7 @@ function encolher(el, piso) {
   let t = parseFloat(getComputedStyle(el).fontSize);
   while ((el.scrollHeight > el.clientHeight + t * .15) && t > piso) { t -= 2; el.style.fontSize = t + 'px'; }
 }
-function cor(c) { const k = document.createElement('canvas').getContext('2d'); k.fillStyle = '#000'; k.fillStyle = c; k.fillRect(0, 0, 1, 1);
-  return [...k.getImageData(0, 0, 1, 1).data].slice(0, 3); }
-function lum(r) { const l = r.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
-  return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; }
-function razao(a, b) { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); }
+{{JS_CORES}}
 async function conferir() {
   await document.fonts.ready;
   const falhas = [], tam = [];

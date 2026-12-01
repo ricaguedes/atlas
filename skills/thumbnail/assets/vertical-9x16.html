@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Capa 9:16 (Shorts, Reels, TikTok) 1080x1920: tudo que importa dentro do centro 4:5 (y 285–1635),
+     que é o que a grade do perfil mostra. Texto no alto do recorte, ponto focal no meio, selo opcional embaixo.
+     Campos: principal (imagem), selo (até 2 palavras, opcional; conta como texto). Cores e fonte só dos tokens. -->
+<html lang="pt-BR" class="{{classe}}">
+<head>
+<meta charset="utf-8">
+{{fontes}}
+<link rel="stylesheet" href="{{tokens}}">
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  body {
+    position: relative; font-family: var(--fonte-titulo), sans-serif;
+    background:
+      radial-gradient(circle at 50% 56%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 52%),
+      linear-gradient(180deg, color-mix(in srgb, var(--primary) 70%, var(--foreground)), var(--primary) 40%,
+                      color-mix(in srgb, var(--primary) 70%, var(--foreground)));
+  }
+  .foco {
+    position: absolute; left: 40px; right: 40px; top: 640px; width: 1000px; height: 900px; object-fit: contain;
+    filter: drop-shadow(0 34px 38px color-mix(in srgb, var(--foreground) 55%, transparent));
+  }
+  .texto {
+    position: absolute; left: 60px; right: 60px; top: 330px; margin: 0; text-align: center;
+    font-size: 150px; line-height: 1.25; font-weight: var(--peso-capa, 800); text-transform: uppercase;
+    color: var(--primary-foreground);
+    text-shadow: 6px 6px 0 var(--foreground), -6px 6px 0 var(--foreground), 6px -6px 0 var(--foreground),
+                 -6px -6px 0 var(--foreground), 0 8px 0 var(--foreground), 0 -8px 0 var(--foreground);
+  }
+  .texto em { font-style: normal; color: var(--accent); }
+  .selo {
+    position: absolute; left: 0; right: 0; top: 1480px; margin: 0 auto; width: max-content; padding: 8px 36px;
+    background: var(--accent); color: var(--accent-foreground); border-radius: var(--radius);
+    font-size: 80px; line-height: 1.25; font-weight: var(--peso-capa, 800); text-transform: uppercase;
+  }
+  .selo:empty { display: none; }
+  .sem-texto .texto, .sem-texto .selo { visibility: hidden; }
+  {{css}}
+</style>
+</head>
+<body>
+  <img class="foco" src="{{principal}}" alt="">
+  <h1 class="texto">{{texto}}</h1>
+  <p class="selo">{{selo}}</p>
+</body>
+</html>

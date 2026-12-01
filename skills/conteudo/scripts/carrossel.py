@@ -13,7 +13,7 @@ Uso: carrossel.py <carrossel.json> --saida <pasta> [--projeto <pasta>] [--tokens
            relativos a ela. Toda imagem precisa de linha em licencas.md (acervo) ou de "propria": true no card
            (foto do próprio cliente, com autorização de quem aparece). Sai creditos.md com o texto de crédito.
   tokens: --tokens > ./design/tokens.json > <estudio>/clientes/<ativo>/marca/tokens.json (ESTUDIO_DIR muda o estudio).
-  chrome: --chrome > $CHROME > Chrome/Edge/Chromium instalado (mac, Windows, Linux).
+  chrome: --chrome > CHROME_PATH > CHROME > Chrome/Edge/Chromium instalado (design/scripts/render.py).
 Saída: <pasta>/01.png ... NN.png, creditos.md, <pasta>/_html/carrossel.html (abra no navegador; ?card=2 mostra só o card 2).
 Códigos: 0 ok; 1 conferência reprovou (PNGs saem mesmo assim, para olhar); 2 erro (sem Chrome, JSON ou tokens inválidos).
 JSON: veja assets/carrossel.modelo.json. Só biblioteca padrão (Python 3.9+; no Windows use `python`).
@@ -26,48 +26,22 @@ import json
 import os
 import re
 import shutil
-import struct
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 SKILLS = Path(__file__).resolve().parents[2]  # <skills> = pasta-mãe da pasta desta skill
 MODELO = Path(__file__).resolve().parent.parent / "assets" / "carrossel.modelo.html"
 TOKENS_PY = SKILLS / "design" / "scripts" / "tokens.py"
+sys.path.insert(0, str(TOKENS_PY.parent))
+import render as R  # noqa: E402  motor comum (design/scripts/render.py): Chrome, PNG, contraste
 # formato: (largura, altura, margem de cima, margem de baixo, altura mínima da foto, escala do título). 9x16 segue a zona segura do contrato (y 220-1400).
 FORMATOS = {"4x5": (1080, 1350, 104, 104, 480, 1), "1x1": (1080, 1080, 88, 88, 300, 0.74), "9x16": (1080, 1920, 220, 520, 520, 1)}
 FUNDOS = {"primaria", "destaque", "claro", "suave"}
 PADRAO_FUNDO = {"capa": "primaria", "ideia": "claro", "cta": "primaria"}
-CHROMES = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-           "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-           "/Applications/Chromium.app/Contents/MacOS/Chromium",
-           r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-           r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
-           r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-           r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"]
-CHROMES_PATH = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"]
-
-
 def erro(msg: str, codigo: int = 2):
     print("ERRO: " + msg, file=sys.stderr)
     sys.exit(codigo)
-
-
-def achar_chrome(pedido: str | None) -> str:
-    for c in [pedido, os.environ.get("CHROME")]:
-        if c:
-            if Path(c).is_file() or shutil.which(c):
-                return c
-            erro("Chrome não encontrado em %s" % c)
-    for c in CHROMES:
-        if Path(c).is_file():
-            return c
-    for n in CHROMES_PATH:
-        if shutil.which(n):
-            return shutil.which(n)
-    erro("Chrome/Edge/Chromium não encontrado. Instale (mac: brew install --cask google-chrome; Windows: "
-         "winget install Google.Chrome) ou passe --chrome <caminho>.")
 
 
 def achar_tokens(pedido: str | None) -> Path:
@@ -157,7 +131,7 @@ def montar(cfg: dict, base: Path, fontes: str, css: str, classe: str, fmt: tuple
     classes = " ".join(x for x in [classe, "dark" if cfg.get("modo") == "escuro" else ""] if x)
     t = MODELO.read_text(encoding="utf-8")
     for k, v in {"HTML_CLASSE": classes, "TITULO": html.escape(cfg.get("tema", "Carrossel")), "FONTES_CSS": fontes,
-                 "TOKENS_CSS": css, "CARDS": corpo,
+                 "TOKENS_CSS": css, "CARDS": corpo, "JS_CORES": R.JS_CORES,
                  "FORMATO_CSS": ":root { --alt: %dpx; --pt: %dpx; --pb: %dpx; --foto: %dpx; --esc: %g; }" % fmt[1:]}.items():
         t = t.replace("{{%s}}" % k, v)
     return t
@@ -178,19 +152,6 @@ def gerar_creditos(cfg: dict, projeto: Path) -> tuple[str, list]:
                           % (i, img))
         cred += [l for l in achou if "atribuição obrigatória" in l and l not in cred]
     return ("# Créditos\n\n" + "\n".join(cred) + "\n") if cred else "# Créditos\n\nNenhum crédito obrigatório.\n", falhas
-
-
-def chrome(bin_: str, args: list, w: int, h: int, timeout: int = 90) -> subprocess.CompletedProcess:
-    with tempfile.TemporaryDirectory() as perfil:
-        cmd = [bin_, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-               "--no-first-run", "--user-data-dir=" + perfil, "--virtual-time-budget=8000",
-               "--window-size=%d,%d" % (w, h)] + args
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-
-
-def tamanho_png(p: Path):
-    d = p.read_bytes()[:24]
-    return struct.unpack(">II", d[16:24]) if d[:8] == b"\x89PNG\r\n\x1a\n" else (0, 0)
 
 
 def main(argv=None) -> int:
@@ -227,17 +188,20 @@ def main(argv=None) -> int:
     if a.so_html:
         print("HTML: %s" % pagina)
         return 0
-    cr, url = achar_chrome(a.chrome), pagina.resolve().as_uri()
-    r = chrome(cr, ["--dump-dom", url], W, H)
+    try:
+        cr, url = R.achar_chrome(a.chrome), pagina.resolve().as_uri()
+        r = R.rodar_chrome(["--dump-dom", url], W, H, cr)
+    except R.ErroRender as e:
+        erro(str(e))
     m = re.search(r"RESULTADO (\{.*?\}) FIM", r.stdout, re.S)
     if not m:
         erro("o Chrome não devolveu a conferência (rc=%s). %s" % (r.returncode, r.stderr[-300:]))
     rel = json.loads(m.group(1).replace("&quot;", '"').replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">"))
     for k in range(1, n + 1):
-        png = saida / ("%02d.png" % k)
-        chrome(cr, ["--screenshot=" + str(png), url + "?card=%d" % k], W, H)
-        if tamanho_png(png) != (W, H):
-            erro("%s saiu com %s, esperado %dx%d" % (png.name, "x".join(map(str, tamanho_png(png))), W, H))
+        try:
+            R.html_para_png(url + "?card=%d" % k, saida / ("%02d.png" % k), W, H, cr)
+        except R.ErroRender as e:
+            erro(str(e))
     print("%d cards em %s (%dx%d); menor fonte %spx" % (n, saida, W, H, rel.get("menor")))
     rel["falhas"] += sem_licenca
     for f in rel["falhas"]:

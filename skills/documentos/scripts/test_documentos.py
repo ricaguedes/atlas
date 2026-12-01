@@ -213,8 +213,8 @@ class TestGerar(unittest.TestCase):
 
     def test_pdf_real(self):
         try:
-            G.achar_chrome()
-        except G.Erro:
+            G.R.achar_chrome()
+        except G.R.ErroRender:
             self.skipTest("sem Chrome/Edge/Chromium")
         r = G.gerar(ORC, "orcamento", self.tmp, self.tmp)
         self.assertTrue(r["pdf"].read_bytes().startswith(b"%PDF"))

@@ -26,6 +26,8 @@ Você encaminha: não faça o trabalho aqui; leia o `SKILL.md` da skill certa e 
 | roteiro de vídeo curto viral (Reels, TikTok, Shorts), ganchos | `roteiro-viral` |
 | roteiro longo ou falado: YouTube, VSL, institucional, aula, podcast, depoimento, pitch | `roteiro` |
 | ideias, conceito de campanha, "não sei o que postar/fazer", fugir do óbvio | `criatividade` |
+| arte gráfica: folder, flyer, cartão de visita, banner, cardápio, convite, anúncio estático, banner de site | `artes` |
+| capa/thumbnail de vídeo (YouTube, Shorts, Reels, TikTok) | `thumbnail` |
 | foto de produto, tirar o fundo da foto, mockup, catálogo | `fotos-produto` |
 | proposta, orçamento, contrato simples, apresentação/slides | `documentos` |
 | imagem, música, efeito sonoro, ícone, fonte de banco | `acervo` |
