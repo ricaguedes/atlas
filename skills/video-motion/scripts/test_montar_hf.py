@@ -84,6 +84,21 @@ class MotorHF(unittest.TestCase):
             index, esp, _ = _hf.gerar(p)
             self.assertTrue(any("NaoExiste" in x for x in montar_hf.prova_de_montagem(index, esp)))
 
+    def test_fundo_plano_proprio_e_perfil(self):
+        with tempfile.TemporaryDirectory() as d:
+            planos = [dict(PLANOS[0], fundo="xadrez"), dict(PLANOS[1], fundo={"tipo": "pontos", "respirar": True})]
+            p = projeto(d, planos)
+            (p / "plano/brief.json").write_text(json.dumps({"perfil": "divertido"}))
+            (p / "hf/planos").mkdir()
+            (p / "hf/planos/p02.js").write_text("window.plano_p02 = function(tl, el, p){ const x = document.createElement('div'); el.appendChild(x); Receitas.sticker(tl, x, p.ini, 2); Receitas.cursor(tl, el, [{x:0,y:0,t:p.ini},{x:100,y:100,t:p.ini+1,clique:true}]); };")
+            index, esp, _ = _hf.gerar(p)
+            h = index.read_text()
+            self.assertIn('Receitas.fundo(tl, document.getElementById("pl-p01"), {"tipo": "xadrez"', h)
+            self.assertIn('"respirar": true', h)
+            self.assertIn("Receitas.popIn(tl", h)                                     # perfil divertido
+            self.assertIn("plano-p02", esp)
+            self.assertEqual(montar_hf.prova_de_montagem(index, esp), [])
+
     def test_3d_e_vfx_vao_para_o_remotion(self):
         with tempfile.TemporaryDirectory() as d:
             p = projeto(d, PLANOS + [{"id": "p03", "rota": "codigo", "duracao_frames": 30}])

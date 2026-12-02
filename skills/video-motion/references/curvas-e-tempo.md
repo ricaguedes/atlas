@@ -1,6 +1,6 @@
 # Curvas e tempo
 
-Leia ao escolher easing/spring ou duração, ou ao converter do graph editor do After Effects.
+Leia ao escolher easing/spring ou duração, ao converter do graph editor do After Effects ou quando o pedido usar o nome de uma técnica (§Técnicas).
 
 ## Valor × velocidade
 
@@ -63,3 +63,32 @@ No HyperFrames (GSAP): `outExpo` = `expo.out`, `inExpo` = `expo.in`, `inOutCubic
 | Camera + 3D layers | `perspective` + `translateZ` (`Camera25D`) ou `@remotion/three` |
 | Motion Blur (shutter) | `MotionBlur` (180°, 8 amostras) |
 | Essential Graphics/MOGRT | props + schema zod + `calculateMetadata` |
+
+## Técnicas com nome (o que pedem → como fazer)
+
+HF = `assets/hf/receitas.js` (`Receitas.*`, num `hf/planos/<plano>.js` ou componente do mapa); campo `fundo` do plano (ou `brief.fundo`) liga o fundo sem código. Rem = componente do Remotion.
+
+| pedem | o que é | números | HF | Rem |
+|---|---|---|---|---|
+| fundo xadrez rolando, scrolling checkerboard, infinite pattern | padrão que desliza sem emenda | ~1 ladrilho a cada 2 s, diagonal; desloca um múltiplo inteiro do ladrilho (loop perfeito) | `fundo: "xadrez"` (também `grade`, `pontos`, `listras`, `gradiente`) | CSS + `interpolate` linear |
+| seamless loop | último quadro emenda no primeiro | duração = múltiplo do período; nada com curva no fim | `Receitas.fundo` já fecha | `extrapolateRight: 'wrap'` |
+| subtle background motion | fundo "respira" ou gira | escala 1 ↔ 1,04 em `sine.inOut`; giro ≤ 5° no plano todo | `fundo: {respirar: true, girar: 4}` | `KenBurns` |
+| pop-in, pop-up | surge crescendo rápido | 10–19 f, opacidade 4 f | `Receitas.popIn(tl, el, t, forca)` | `PopSticker` |
+| overshoot, bounce | passa do tamanho e volta | vida 4%, pop 9%, sticker 13% (`back.out` 1,2 / 1,7 / 2,6) | `forca` 1/2/3 | `SPRING.vida/pop/sticker` |
+| squash & stretch | achata e estica com volume constante | k 0,10–0,18, 16 f, só elemento lúdico | `Receitas.squash` | `PopSticker` |
+| sticker, colagem, collage, recorte | foto recortada com contorno branco | contorno 6–10 px, sombra sólida curta, giro sorteado ±8°, 3–5 por tela | `Receitas.sticker(tl, img, t, semente)` | `Sticker` (video-vfx) |
+| parallax, 2.5D | camadas em velocidades diferentes | fundo 30% da velocidade da frente | `Receitas.parallax` | `Camera25D`, `Parallax` (vfx) |
+| cursor animado, clique | ponteiro anda em arco e clica | arco acima da reta; clique afunda 18% em 3 f e volta com mola; onda 14 f | `Receitas.cursor(tl, pai, pontos)` | `FollowPath` + `PunchIn` |
+| máquina de escrever, typewriter | letras aparecem uma a uma | ~23 letras/s, cada uma com borda suave | `Receitas.maquina` | `StaggerText by="char"` |
+| marca-texto, highlight | faixa passa por trás da palavra | 12 f, `power2.out`, na palavra dita | `Receitas.marcador` | `Marker` |
+| contador, número subindo | sobe e trava no valor real | 1–1,5 s `power3.out`, formato pt-BR; só número real | `Receitas.contador` | `Counter` |
+| tremido de desenho, boil, on twos | traço "vivo" de animação à mão | troca a cada 2 quadros (12 fps), ±1–2 px | `Receitas.tremido` | `random(seed)` por bloco de 2 f |
+| texto cinético, kinetic typography | palavras entram no ritmo da fala | 6–12 f por palavra, recentrando | `Enfase` (mapa) | `StaggerText`, `Enfase` |
+| cascata, stagger | irmãos entram em sequência | 2–4 f entre eles, total ≤ 12 f | `stagger` do GSAP | `staggerFor` |
+| máscara, reveal, wipe | revela por um corte que anda | 12–18 f `expo.out` | `clip-path` no `tl` | `MaskLine` |
+| punch-in, zoom na palavra | aproxima de repente na ênfase | +5–7%, assenta em ~0,3 s | câmera do mapa (`punch`) | `PunchIn` |
+| whip, chicote | troca de cena num giro rápido | T 10 f, mesma direção no vídeo todo | `transicao_saida: "whip"` | `TRANSICAO.whip` |
+| speed ramp | acelera, corta no quadro mais rápido, freia | `power4.in` ~1 s → `expo.out` ~1,5 s, velocidades casadas | `tl` (`transicoes-e-camera.md`) | `PRESET.pushCut` |
+| easing, ease in/out, curva Bézier, graph editor | aceleração e freio em vez de velocidade constante | tabela acima e §Graph editor | ease do GSAP (`expo.out`…) | `EASE` |
+
+Combinação que funciona (estilo `sticker-colagem`): fundo `xadrez` rolando + recortes com `sticker` em cascata de 8 f + `squash` no pouso + texto com `popIn` forte + cursor clicando no CTA. Estilo de cada marca e o resto do catálogo: `<skills>/design/references/estilos.md`.

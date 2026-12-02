@@ -100,7 +100,7 @@ Linhas `caminho: editar | motion | 3d | vfx`, `etapa: brief | material | roteiro
       "midia": "brutos/video/x.mp4#4.0-6.5 | plano/edl.json | gerado/ia/p01_v02.mp4",
       "vfx": ["recorte-pessoa", "texto-atras"],
       "sfx": ["hit@fim"],
-      "transicao_saida": "corte | whip | fade | zoom",
+      "transicao_saida": "corte | whip | fade | zoom", "fundo": "opcional (motion): xadrez | grade | pontos | listras | gradiente, ou {tipo, tam, direcao, respirar, girar}",
       "prompt_ia": "opcional", "prompt_ia_frame_ini": "opcional", "prompt_ia_frame_fim": "opcional"
     }
   ]

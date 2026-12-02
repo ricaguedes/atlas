@@ -1,6 +1,6 @@
 # Catálogo de estilos visuais
 
-Fonte única do efeito de cada estilo em raio, sombra, borda, desfoque e movimento. A chave entre crases vai em `$extensions.estudio.design.estilo`; o `tokens.py` só aceita as chaves dos títulos daqui. Perfil de vídeo: `video-motion`; preset 3D: `video-3d`.
+Fonte única do efeito de cada estilo em raio, sombra, borda, desfoque e movimento; como cada técnica de motion citada aqui é feita (fundo, pop, sticker, cursor…): `<skills>/video-motion/references/curvas-e-tempo.md` §Técnicas. A chave entre crases vai em `$extensions.estudio.design.estilo`; o `tokens.py` só aceita as chaves dos títulos daqui. Perfil de vídeo: `video-motion`; preset 3D: `video-3d`.
 
 ## Regra de mistura
 
@@ -18,6 +18,8 @@ Fonte única do efeito de cada estilo em raio, sombra, borda, desfoque e movimen
 | luxo, acessórios de luxo, moda, hotel, arquitetura | `luxo-editorial` | `minimalista` |
 | comida artesanal, café, natural, bem-estar | `organico` | `ilustrado`, `flat` |
 | infantil, educação lúdica, jogo casual | `ilustrado` | `clay-3d`, `flat` |
+| varejo jovem, comida, lançamento divertido, criadores | `sticker-colagem` (acento) | `neo-brutalismo`, `ilustrado` |
+| explicação, aula, conteúdo de criador | `doodle` | `ilustrado`, `minimalista` |
 | marca jovem, criadores, cultura, evento | `neo-brutalismo` | `retro-y2k` |
 | fintech, cripto, IA, ferramenta de dev | `tech-escuro` | `glassmorphism` (acento) |
 | app de celular com público amplo | `material` | `flat` |
@@ -112,6 +114,18 @@ O escolhido entra no resumo da direção, no `tokens.json`, no `DESIGN.md` e na 
 - **Risco:** textura e relevo escondem a hierarquia; pesa no carregamento.
 - **Tokens:** sombras em camadas e `inset`; gradiente sutil de material; borda com brilho em cima; raio do objeto real; tipo com caráter; movimento com inércia.
 - **Vídeo/post:** perfil `luxo` com `Camera25D`; 3D `interior` com material realista (ou Blender, `video-3d`); post com close do material.
+
+### Sticker / colagem (`sticker-colagem`)
+- **Serve:** varejo jovem, comida, moda casual, criadores, lançamento divertido. **Evite:** luxo, saúde, jurídico.
+- **Risco:** virar bagunça; no máximo 3–5 recortes por tela, um herói maior, e o texto num bloco limpo.
+- **Tokens:** raio 16–24 px; contorno branco grosso (6–10 px) e sombra sólida curta nos recortes; fundo com padrão (xadrez, pontos, listras); tipo display arredondada; movimento com overshoot forte.
+- **Vídeo/post:** perfil `divertido`; fundo `xadrez` rolando; recortes com `Receitas.sticker` (contorno, sombra, inclinação sorteada, pop com 13% de overshoot) e `squash` no pouso; post em colagem sobre fundo padronizado.
+
+### Rabisco / doodle (`doodle`)
+- **Serve:** educação, explicação, marca próxima e simples, conteúdo de criador. **Evite:** marca premium, dado financeiro sério.
+- **Risco:** traço de espessuras diferentes e cara de amador; um traço só (2–4 px), uma cor de destaque.
+- **Tokens:** raio 8–16 px; borda 2–3 px da cor do texto, levemente irregular em ilustração; sem sombra; fundo papel claro ou `grade`; tipo manuscrita só no destaque e sans no resto; movimento "on twos".
+- **Vídeo/post:** perfil `divertido`; fundo `grade` ou `pontos`; tremido de desenho (`Receitas.tremido`, troca a cada 2 quadros), marca-texto e máquina de escrever; post com setas e círculos desenhados sobre a foto.
 
 ## Desfoque no `tokens.json`
 

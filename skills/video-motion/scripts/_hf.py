@@ -118,9 +118,17 @@ def planos(ctx):
             scrim = '<div class="scrim"></div>' if sp.get("rota") != "motion" else ""
             corpo += '%s<div class="tela" id="tx-%s" style="font-size:%dpx">%s</div>' % (scrim, pid, ctx["W"] * 0.07, tela_html(tt))
             a, b = ini + p["entradaT"], max(ini + p["entradaT"] + 1, ini + p["dur"] - 11)
-            js.append('tl.fromTo("#tx-%s", {opacity:0, y:%d, filter:"blur(12px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:%s, ease:"expo.out", immediateRender:false}, %s);'
-                      % (pid, ctx["W"] * 0.03, seg(16, fps), seg(a, fps)))
+            js.append(entrada_texto("#tx-" + pid, ctx["perfil"], a, ctx["W"], fps))
             js.append('tl.to("#tx-%s", {opacity:0, duration:%s, ease:"expo.in"}, %s);' % (pid, seg(11, fps), seg(b, fps)))
+        fundo = sp.get("fundo") or (ctx["brief"].get("fundo") if sp.get("rota") == "motion" else None)
+        if fundo:
+            o = dict(fundo) if isinstance(fundo, dict) else {"tipo": fundo}
+            o.update({"ini": float(seg(ini, fps)), "dur": float(seg(fim - ini, fps))})
+            js.append('Receitas.fundo(tl, document.getElementById("pl-%s"), %s);' % (pid, json.dumps(o)))
+        if (ctx["proj"] / "hf/planos" / (pid + ".js")).is_file():  # cena própria do plano (como o planos.tsx do Remotion)
+            ctx["planos_proprios"].append(pid)
+            js.append('window["plano_%s"](tl, document.getElementById("pl-%s"), {ini: %s, fim: %s}); window.__atlas.camadas.push("plano-%s");'
+                      % (pid, pid, seg(ini, fps), seg(fim, fps), pid))
         # estado inicial no HTML (um tl.set no instante 0 não aparece no quadro 0)
         out_h.append('<div class="plano" id="pl-%s" style="z-index:%d;visibility:%s">%s</div>' % (pid, i + 1, "visible" if ini == 0 else "hidden", corpo))
         if ini:
@@ -131,6 +139,18 @@ def planos(ctx):
             js.append(transicao(p, prox, fps, ctx["W"]))
     js.append('window.__atlas.camadas.push("planos");')
     return out_h, js
+
+
+def entrada_texto(sel, perfil, a, W, fps):
+    """Entrada do texto na tela pelo perfil da marca: impacto (sobe e foca), luxo (lento, só foco), divertido (pop + squash)."""
+    if perfil == "divertido":
+        return 'Receitas.popIn(tl, document.querySelector("%s"), %s, 3); Receitas.squash(tl, document.querySelector("%s"), %s);' % (
+            sel, seg(a, fps), sel, seg(a + 10, fps))
+    if perfil == "luxo":
+        return 'tl.fromTo("%s", {opacity:0, filter:"blur(10px)"}, {opacity:1, filter:"blur(0px)", duration:%s, ease:"power2.out", immediateRender:false}, %s);' % (
+            sel, seg(24, fps), seg(a, fps))
+    return 'tl.fromTo("%s", {opacity:0, y:%d, filter:"blur(12px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:%s, ease:"expo.out", immediateRender:false}, %s);' % (
+        sel, W * 0.03, seg(16, fps), seg(a, fps))
 
 
 def transicao(p, prox, fps, W):
@@ -235,7 +255,8 @@ def gerar(proj, com_legenda=True, escala=1.0):
     gsap = hf / "assets/gsap.min.js"
     if not gsap.is_file():
         sys.exit("erro: falta hf/assets/gsap.min.js (crie o projeto com criar_projeto.py --motor hyperframes)")
-    shutil.copy2(ASSETS / "mapa.js", hf / "assets/mapa.js")
+    for nome in ("mapa.js", "receitas.js"):
+        shutil.copy2(ASSETS / nome, hf / "assets" / nome)
     ligar_pastas(proj, hf)
     fps = tl["fps"]
     W = int(round((tl.get("largura") or 1080) * escala))
@@ -243,7 +264,11 @@ def gerar(proj, com_legenda=True, escala=1.0):
     brief = ler(proj / "plano/brief.json") or {}
     ctx = {"proj": proj, "tl": tl, "fps": fps, "W": W, "H": H, "shot": ler(proj / "plano/shotlist.json"), "edl": ler(proj / "plano/edl.json"),
            "camera": ler(proj / "plano/camera.json"), "mapa": ler(proj / "plano/mapa.json"), "palavras": ler(proj / "audio/palavras.json"),
-           "com_legenda": com_legenda, "nome": brief.get("marca") or brief.get("nome") or "", "faltando": [], "avisos": []}
+           "com_legenda": com_legenda, "nome": brief.get("marca") or brief.get("nome") or "", "faltando": [], "avisos": [],
+           "brief": brief, "planos_proprios": []}
+    tema = tema_css(proj, ctx["avisos"])
+    m = re.search(r'--video-perfil:\s*"(\w+)"', tema)
+    ctx["perfil"] = brief.get("perfil") or (m.group(1) if m else "impacto")
     pl_h, pl_js = planos(ctx)
     for t in tl["trechos"]:
         f = ctx["edl"]["fontes"][t["fonte"]]
@@ -253,15 +278,15 @@ def gerar(proj, com_legenda=True, escala=1.0):
     if ctx["faltando"] or sem_midia:
         sys.exit("erro: mídia que não existe (%s)%s" % (", ".join(dict.fromkeys(ctx["faltando"])) or "-",
                  "; planos ia sem midia: %s" % ", ".join(sem_midia) if sem_midia else ""))
-    extras_h, css = [], []
+    extras_h, css = ['<script src="assets/receitas.js"></script>'] + ['<script src="planos/%s.js"></script>' % x for x in ctx["planos_proprios"]], []
     js = pl_js + camera(ctx) + mapa(ctx, extras_h) + legenda(ctx, extras_h, css)
-    esperadas = ["planos"] + (["camera"] if ctx.get("cam_plano") else []) + [i["id"] for i in (ctx["mapa"] or {}).get("itens", [])] \
+    esperadas = ["planos"] + ["plano-" + x for x in ctx["planos_proprios"]] + (["camera"] if ctx.get("cam_plano") else []) + [i["id"] for i in (ctx["mapa"] or {}).get("itens", [])] \
         + (["legenda"] if com_legenda and ctx["palavras"] else [])
     # som = só o mix.wav; antes do mix (prévia do corte), a voz editada
     som = next((n for n in ("mix.wav", "voz_editada.wav") if (proj / "audio" / n).is_file()), None)
     audio = '<audio id="mix" src="audio/%s" data-start="0" data-duration="%s" data-track-index="9"></audio>' % (som, seg(tl["duracao_frames"], fps)) if som else ""
     t = (ASSETS / "modelo.html").read_text(encoding="utf-8")
-    trocas = {"W": str(W), "H": str(H), "FPS": str(fps), "DUR": seg(tl["duracao_frames"], fps), "TEMA_CSS": tema_css(proj, ctx["avisos"]),
+    trocas = {"W": str(W), "H": str(H), "FPS": str(fps), "DUR": seg(tl["duracao_frames"], fps), "TEMA_CSS": tema,
               "FONTE": "var(--fonte-titulo, Inter)", "X0": str(round(60 * W / 1080)), "YT": str(round(220 * H / 1920)), "PLANOS": "\n      ".join(pl_h),
               "EXTRAS_HTML": "\n".join(extras_h), "EXTRAS_CSS": "\n".join(css), "EXTRAS_JS": "\n          ".join(js), "AUDIO": audio}
     for k, v in trocas.items():

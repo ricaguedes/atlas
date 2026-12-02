@@ -2,6 +2,11 @@
 
 Uma linha por mudança. A versão sobe em `VERSION` a cada release.
 
+## 2.1.0 - 2026-12-02
+- Motion com nome: glossário na `video-motion` liga o que as pessoas pedem (fundo xadrez rolando, loop sem emenda, fundo que respira, pop-in, overshoot, squash & stretch, sticker e colagem, parallax, cursor clicando, máquina de escrever, marca-texto, contador, tremido de desenho, texto cinético, máscara, whip, speed ramp, easing e curvas Bézier) aos números e à receita de cada motor.
+- Receitas prontas no HyperFrames (`assets/hf/receitas.js`): fundo infinito (xadrez, grade, pontos, listras, gradiente) com loop perfeito, pop-in com overshoot, squash, sticker, cursor em arco com clique, parallax, máquina de escrever, marca-texto, contador e tremido. Campo `fundo` no plano, entrada do texto pelo perfil da marca e cena própria por plano (`hf/planos/<plano>.js`).
+- Catálogo de estilos ganha `sticker-colagem` e `doodle`, com o jeito de mover de cada um.
+
 ## 2.0.0 - 2026-12-01
 - Motor de vídeo principal agora é o HyperFrames (Apache-2.0, sem limite de pessoas): `video-motion/scripts/montar_hf.py` gera o vídeo em HTML + GSAP a partir dos arquivos do plano (corte, câmera, mapa de animação, legenda com e sem, textos na tela, cartela final, clipes de IA, transições, tema da marca) e renderiza prévia, final e quadros de conferência. Antes de renderizar, recusa montagem incompleta (erro de JS faria o vídeo sair sem as animações e sem aviso) e confere o arquivo final.
 - Remotion vira o motor secundário: personagens 3D com fala, efeitos visuais e projetos criados com `--motor remotion`. A versão do motor fica fixa em cada vídeo (`motor:` no `projeto.md`).
