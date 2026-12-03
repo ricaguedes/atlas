@@ -13,16 +13,16 @@ Fonte única da pasta do projeto e dos arquivos entre skills: todas leem e escre
   brutos/           video/ audio/ imagem/ — original, nunca apagado nem sobrescrito
   acervo/           mídia de banco da skill `acervo` (imagem/ video/ musica/ sfx/ icones/ fontes/ 3d/ texturas/ luts/ lottie/, _fontes.json)
   marca/            logo, fontes
-  plano/            brief.json, roteiro.json, shotlist.json, custo.json, edl.json, mapa.json, camera.json, timeline.json, cortes-proposta-<nome>.json,
+  plano/            brief.json, roteiro.json, shotlist.json, custo.json, edl.json, mapa.json, camera.json, timeline.json, sequencia.json, sequencia_tempos.json, cortes-proposta-<nome>.json,
                     faltas.md, ajustes.md (`- [ ] 0:12 — pedido (v01)` → `- [x] … resolvido em v02`), referencia.md
-  audio/            narracao.wav | voz_editada.wav, palavras.json, visemas.json, batidas.json,
+  audio/            narracao.wav | voz_editada.wav (tts/ = narração original quando composta), palavras.json, visemas.json, batidas.json,
                     pronuncias.json, trilha.* (+ trilha.json se gerada por IA), trilhas/ (anteriores vNN, com licença), sfx/ (+ indice.json da biblioteca), mix.wav, .cache/
   elenco/           elenco.json, modelos/, referencias/
   gerado/           ia/ (video-ia), vfx/ (video-vfx), audio/ (separar.py: voz, sem voz, faixas), blender/
   proxies/          cópias H.264 leves
   hf/               projeto HyperFrames (motor principal: index.html gerado + assets; único lugar onde se monta)
   remotion/         projeto Remotion (motor secundário: 3D com personagens, vfx, `--motor remotion`)
-  saidas/           revisao/, styleframes/sf_vNN_*.png, preview_vNN.mp4, AAAA-MM-DD_<projeto>_<formato>_vNN.mp4 (+ _sem-legenda), capa_vNN.png, entrega.md, publicacao_vNN.md, <final>.srt
+  saidas/           revisao/, styleframes/sf_vNN_*.png, preview_vNN.mp4, AAAA-MM-DD_<slug>_<formato>_vNN.mp4 (+ _sem-legenda; slug = nome da pasta em minúsculas e hífens), capa_vNN.png, entrega.md, publicacao_vNN.md, <final>.srt
 ```
 
 - A pasta do projeto é **a pasta do vídeo** (nome do vídeo, todo o material dentro), indicada e confirmada pelo usuário; sem ela, `~/Videos/<nome-do-video>` (Windows: `%USERPROFILE%\Videos\<nome-do-video>`). `_organizacao/inventario.md` tem, por arquivo, **o que tem** e **uso no vídeo**.
@@ -46,7 +46,7 @@ Fonte única da pasta do projeto e dos arquivos entre skills: todas leem e escre
 
 ## projeto.md
 
-Linhas `caminho: editar | motion | 3d | vfx`, `etapa: brief | material | roteiro | aprovado | audio | elenco | cenas | producao | montagem | revisao | entregue`, `versao_atual: v01` e `decisoes:` (uma por linha: `- 2026-11-30 roteiro aprovado pelo usuário`).
+Linhas `caminho: editar | motion | 3d | vfx`, `etapa: brief | material | roteiro | aprovado | audio | elenco | cenas | producao | montagem | revisao | entregue`, `versao_atual: v01` e `decisoes:` (uma por linha: `- 2026-11-30 roteiro aprovado pelo usuário`; com `plano/roteiro.json`, sem ela o render final recusa).
 
 ## plano/brief.json
 
@@ -65,7 +65,7 @@ Linhas `caminho: editar | motion | 3d | vfx`, `etapa: brief | material | roteiro
 }
 ```
 
-`orcamento_usd: 0` = só rota grátis. `referencia` (opcional): vídeos de referência; o `referencia.py` da video-editar grava os números em `plano/referencia.md`, que valem acima dos padrões das skills (abaixo do pedido).
+`legenda`: `true` = legenda automática de `palavras.json` (e versão `_sem-legenda`); `false` = nenhuma; `"propria"` = um item do mapa com `componente` próprio faz a legenda e a automática não é gerada (o componente lê a variável `legenda` para a versão sem legenda). `orcamento_usd: 0` = só rota grátis. `referencia` (opcional): vídeos de referência; o `referencia.py` da video-editar grava os números em `plano/referencia.md`, que valem acima dos padrões das skills (abaixo do pedido).
 
 ## plano/roteiro.json
 
@@ -129,6 +129,7 @@ Linhas `caminho: editar | motion | 3d | vfx`, `etapa: brief | material | roteiro
 ```
 
 - Tempos em ms relativos à `fonte`. No `editar`, `fonte` é `audio/voz_editada.wav` (render da composição de corte), cada fala tem o id do trecho do EDL (`t01`…) e as legendas saem daqui.
+- Narração + trechos gravados (depoimento): `video-audio/scripts/compor_voz.py` lê `plano/sequencia.json` (`{"partes":[{"fala":"f01","folga_ms":30},{"trecho":"<arquivo>","de_ms":0,"ate_ms":0,"texto":"…"}]}`) e grava a voz única em `audio/narracao.wav`, este arquivo com `"composta": true` (falas `f01`…, trechos `t01`…) e `plano/sequencia_tempos.json` (`inicio_ms`/`fim_ms` de cada parte e, no trecho, `arquivo` e `corte_de_ms`: o plano do trecho entra em `inicio_ms` com o vídeo em `corte_de_ms` e vai até o `inicio_ms` da parte seguinte). Bordas pelo som, nunca pelo tempo do alinhamento.
 - `audio/pronuncias.json`: `{ "Marca X": "márca xis" }`, aplicado sempre antes do TTS. Números e siglas por extenso no roteiro.
 - `audio/batidas.json`: `{ "bpm": 120, "batidas_ms": [..], "fortes_ms": [..] }`.
 

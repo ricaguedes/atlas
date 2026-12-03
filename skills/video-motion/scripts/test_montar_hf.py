@@ -3,6 +3,7 @@
 (erro de JS = recusa) e bloqueio de 3D/vfx. Precisa do Chrome (a prova de montagem abre a página)."""
 import json, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
+from unittest import mock
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
@@ -13,6 +14,8 @@ import montar_hf  # noqa: E402
 
 sys.path.insert(0, str(AQUI.parents[1] / "video" / "scripts"))
 import criar_projeto  # noqa: E402
+sys.path.insert(0, str(AQUI.parents[1] / "video-revisao" / "scripts"))
+import qa  # noqa: E402
 GSAP = criar_projeto.gsap_cache()  # baixa 1x para ~/.cache/estudio/gsap (precisa de rede só na 1ª vez)
 
 
@@ -105,6 +108,135 @@ class MotorHF(unittest.TestCase):
             r = subprocess.run([sys.executable, str(AQUI / "montar_hf.py"), str(p)], capture_output=True, text=True)
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("Remotion", r.stderr)
+
+
+class NomeAprovacaoELegenda(unittest.TestCase):
+    def test_nome_final_usa_slug_e_passa_no_qa(self):
+        with tempfile.TemporaryDirectory() as d:
+            proj = Path(d) / "Meu Video-B Promoção_Teste"
+            proj.mkdir()
+            tl = {"largura": 1080, "altura": 1920}
+            for brief in ({}, {"formato": "Reels 9:16"}):
+                nome = montar_hf.base_final(proj, brief, tl) + "_v01.mp4"
+                self.assertIn("_meu-video-b-promocao-teste_", nome)
+                self.assertTrue(qa.NOME_FINAL.match(nome), nome)
+            self.assertEqual(montar_hf.slug("  Ação Já!! "), "acao-ja")
+
+    def test_deteccao_do_roteiro_aprovado(self):
+        casos = {"- 2026-12-01 roteiro aprovado pelo usuário": True, "- 2026-12-01 Roteiro e custo aprovados": True,
+                 "## Decisões\n\n- ROTEIRO APROVADO": True, "Decisões:\n\n- 2026-12-01 roteiro e shotlist aprovados": True,
+                 "roteiro: aprovado": True, "decisoes:\n- 2026-11-30 trilha escolhida": False, "- roteiro não aprovado ainda": False,
+                 "- 2026-12-01 render final sem aprovação do roteiro registrada (--sem-aprovacao)": False, "etapa: aprovado": False,
+                 "- roteiro ainda não foi aprovado": False, "- roteiro precisa ser aprovado": False, "- roteiro desaprovado": False,
+                 "- roteiro aprovado? não": False}
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            self.assertFalse(montar_hf.roteiro_aprovado(p))                            # sem projeto.md
+            for txt, esperado in casos.items():
+                (p / "projeto.md").write_text("motor: hyperframes@0.10.4\n" + txt + "\n", encoding="utf-8")
+                self.assertEqual(montar_hf.roteiro_aprovado(p), esperado, txt)
+
+    def test_final_exige_roteiro_aprovado_so_com_roteiro(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = projeto(d, PLANOS, palavras=PAL)
+            md = p / "projeto.md"
+            md.write_text("motor: hyperframes@0.10.4\netapa: aprovado\ndecisoes:\n- 2026-11-30 trilha escolhida\n", encoding="utf-8")
+            self.assertFalse(montar_hf.exige_aprovacao(p))                             # chamada direta (video-editar): sem roteiro, sem trava
+            (p / "plano/roteiro.json").write_text("{}")
+            self.assertTrue(montar_hf.exige_aprovacao(p))
+            r = subprocess.run([sys.executable, str(AQUI / "montar_hf.py"), str(p), "--render", "final"], capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("aprovação do roteiro", r.stderr)
+            self.assertFalse((p / "hf/index.html").exists())                           # recusou antes de montar
+
+    def test_sem_roteiro_o_final_passa_da_trava(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = projeto(d, PLANOS, palavras=PAL)
+            (p / "projeto.md").write_text("motor: hyperframes@0.10.4\n", encoding="utf-8")
+            with mock.patch.object(sys, "argv", ["montar_hf.py", str(p), "--render", "final"]), \
+                    mock.patch.object(montar_hf, "hf", return_value=(1, "lint parado pelo teste")):
+                with self.assertRaises(SystemExit) as e:
+                    montar_hf.main()
+            self.assertIn("lint", str(e.exception))
+            self.assertNotIn("sem aprovação", (p / "projeto.md").read_text())          # nada registrado
+
+    def test_sem_aprovacao_segue_registra_uma_vez(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = projeto(d, PLANOS, palavras=PAL)
+            (p / "plano/roteiro.json").write_text("{}")
+            (p / "projeto.md").write_text("motor: hyperframes@0.10.4\ndecisoes:\n- 2026-11-30 trilha escolhida\nversao_atual: v01\n", encoding="utf-8")
+            for _ in range(2):                                                          # 2ª tentativa (ex.: a versão sem legenda) não duplica
+                with mock.patch.object(sys, "argv", ["montar_hf.py", str(p), "--render", "final", "--sem-aprovacao"]), \
+                        mock.patch.object(montar_hf, "hf", return_value=(1, "lint parado pelo teste")):
+                    with self.assertRaises(SystemExit) as e:
+                        montar_hf.main()
+                self.assertIn("lint", str(e.exception))                                # passou da trava e foi para o lint
+            linhas = (p / "projeto.md").read_text().splitlines()
+            self.assertEqual(linhas[2], "- 2026-11-30 trilha escolhida")
+            self.assertIn("--sem-aprovacao", linhas[3])                                # dentro de decisoes:, antes de versao_atual
+            self.assertEqual(linhas[4], "versao_atual: v01")
+            self.assertEqual(len(linhas), 5)
+            self.assertFalse(montar_hf.roteiro_aprovado(p))                            # a próxima vez pede de novo
+
+    def test_registro_em_titulo_com_linha_em_branco_e_sem_secao(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p / "projeto.md").write_text("# Projeto\n\n## Decisões\n\n- a\n- b\n\n## Outra\n- x\n", encoding="utf-8")
+            montar_hf.registrar_sem_aprovacao(p)
+            linhas = (p / "projeto.md").read_text().splitlines()
+            self.assertEqual(linhas[4:7], ["- a", "- b", linhas[6]])
+            self.assertIn("--sem-aprovacao", linhas[6])
+            (p / "projeto.md").write_text("motor: hyperframes@0.10.4\n", encoding="utf-8")
+            montar_hf.registrar_sem_aprovacao(p)
+            self.assertEqual((p / "projeto.md").read_text().splitlines()[1], "decisoes:")
+
+    def test_quadros_png_so_com_disco_senao_jpg_e_avisa(self):
+        tl = {"planos": [{"id": "p01", "dur": 3000, "T": 0, "edl": True}, {"id": "p02", "dur": 90, "T": 0}]}
+        self.assertEqual(montar_hf.quadros_de_video(tl, {"planos": []}), 3000)          # só o plano com vídeo-fonte conta
+        self.assertEqual(montar_hf.quadros_de_video(tl, {"planos": [{"id": "p02", "midia": "gerado/c.mp4"}]}), 3090)
+        # 3 min a 30 fps = 5400 quadros de 1080x1920: ~16,2 GB x 1,3 + 1,2 GB
+        self.assertEqual(montar_hf.formato_dos_quadros(30e9, 5400, 1080, 1920), ("png", ""))
+        fmt, aviso = montar_hf.formato_dos_quadros(10e9, 5400, 1080, 1920)
+        self.assertEqual(fmt, "auto")
+        self.assertIn("JPG", aviso)
+        self.assertIn("libere 12.3 GB", aviso)
+        self.assertEqual(montar_hf.formato_dos_quadros(2e9, 0, 1080, 1920)[0], "png")  # sem vídeo-fonte, só os 1,2 GB de base
+        self.assertEqual(montar_hf.formato_dos_quadros(8e9, 5400, 540, 960)[0], "png")  # quadro menor, menos espaço
+
+    def test_final_maximo_sem_best_effort_e_previa_rascunho(self):
+        f, pr = montar_hf.QUALIDADE["final"], montar_hf.QUALIDADE["previa"]
+        for flag in ("--no-best-effort", "--crf", "--video-frame-format", "--browser-timeout"):
+            self.assertIn(flag, f)
+        self.assertEqual(f[f.index("--crf") + 1], "10")
+        self.assertEqual(f[f.index("--quality") + 1], "delivery")
+        self.assertEqual(pr, ["--quality", "draft"])
+
+    def test_falha_de_midia_no_final_diz_qual(self):
+        log = ("[FrameCapture:media_load_failed] image media failed to load before capture {\n  sources: [ 'http://localhost:62154/marca/logo.png' ],\n}\n"
+               "✗  Render failed\n\n   Render blocked by 1 correctness warnings:\n   - media_load_failed: image media failed to load before capture\n")
+        r = montar_hf.midia_que_falhou(log)
+        self.assertIn("arquivo: marca/logo.png", r)
+        self.assertTrue(any(x.startswith("media_load_failed") for x in r))
+        self.assertEqual(montar_hf.midia_que_falhou("ffmpeg: out of memory"), [])
+
+    def test_legenda_propria_nao_gera_a_generica(self):
+        item = {"id": "mo01", "inicio_ms": 200, "fim_ms": 1800, "formato": "card", "componente": "LegProp", "gatilhos": [], "saida": "corte"}
+        for modo, tem in (("propria", False), (False, False), (True, True)):
+            with tempfile.TemporaryDirectory() as d:
+                p = projeto(d, PLANOS, palavras=PAL, mapa={"itens": [item]})
+                (p / "plano/brief.json").write_text(json.dumps({"legenda": modo}))
+                (p / "hf/mapa").mkdir()
+                (p / "hf/mapa/LegProp.js").write_text("window.LegProp = function(tl, it){ const v = window.__hyperframes ? 1 : 0; };")
+                index, esp, _ = _hf.gerar(p)
+                h = index.read_text()
+                self.assertEqual("legenda" in esp, tem, modo)
+                self.assertEqual('id="legenda"' in h, tem, modo)
+                self.assertIn('"id":"legenda"', h)                                     # a variável segue declarada para o componente próprio
+                self.assertEqual(montar_hf.prova_de_montagem(index, esp), [], modo)
+        with tempfile.TemporaryDirectory() as d:                                       # --sem-legenda não mexe no modo próprio
+            p = projeto(d, PLANOS, palavras=PAL)
+            (p / "plano/brief.json").write_text(json.dumps({"legenda": "propria"}))
+            self.assertNotIn("legenda", _hf.gerar(p, com_legenda=False)[1])
 
 
 if __name__ == "__main__":

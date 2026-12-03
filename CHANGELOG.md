@@ -2,6 +2,16 @@
 
 Uma linha por mudança. A versão sobe em `VERSION` a cada release.
 
+## 2.2.0 - 2026-12-03
+- Render final na qualidade máxima por padrão (CRF 10, quadros das fontes em PNG) e sem `best-effort`: o HyperFrames recusa gravar com vídeo, imagem ou fonte ainda carregando e a mensagem diz qual mídia falhou. Sem espaço em disco para extrair em PNG, cai para JPG com aviso de quanto liberar.
+- Trava do roteiro: com `plano/roteiro.json`, o render final recusa sem "roteiro aprovado" registrado no `projeto.md` (`--sem-aprovacao` explícito registra a exceção). Pedidos diretos sem roteiro (cortar silêncios, legendar) seguem sem trava.
+- Nome do arquivo final sempre em slug minúsculo, no `montar_hf.py` e no `entrega.py --proximo-nome` (pasta com maiúscula ou espaço não quebra mais a entrega).
+- Legenda própria: `legenda: "propria"` no brief desliga a legenda automática, que reaparecia entre os itens do componente próprio mostrando pedaços soltos de frase; `false` também desliga.
+- Novo `video-audio/scripts/compor_voz.py`: junta falas da narração e trechos gravados (depoimentos) numa voz única, com bordas pelo som (o tempo do alinhamento marca o fim da palavra cedo e cortava sílabas), nível igualado com limitador de pico, prova de início e fim de cada parte e `plano/sequencia_tempos.json` para a montagem.
+- QA: acusa fala cortada no fim (calibrado em narração real; sem voz isolada diz "não medido", nunca aprova) e, na entrega, versão sem legenda com fundo diferente da com legenda (elemento visual preso à legenda).
+- A entrega aprovada registra-se sozinha no estúdio (só a 1ª de cada projeto).
+- Método: o prompt de cada agente lista todas as skills da etapa e as regras do cliente do estúdio (a skill que fica fora do prompt não é seguida).
+
 ## 2.1.0 - 2026-12-02
 - Motion com nome: glossário na `video-motion` liga o que as pessoas pedem (fundo xadrez rolando, loop sem emenda, fundo que respira, pop-in, overshoot, squash & stretch, sticker e colagem, parallax, cursor clicando, máquina de escrever, marca-texto, contador, tremido de desenho, texto cinético, máscara, whip, speed ramp, easing e curvas Bézier) aos números e à receita de cada motor.
 - Receitas prontas no HyperFrames (`assets/hf/receitas.js`): fundo infinito (xadrez, grade, pontos, listras, gradiente) com loop perfeito, pop-in com overshoot, squash, sticker, cursor em arco com clique, parallax, máquina de escrever, marca-texto, contador e tremido. Campo `fundo` no plano, entrada do texto pelo perfil da marca e cena própria por plano (`hf/planos/<plano>.js`).

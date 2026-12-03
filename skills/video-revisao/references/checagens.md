@@ -17,7 +17,9 @@ Leia ao interpretar o relatório e no passo 4.
 | fala fora do plano | fala começa fora do seu plano (±0,35 s) | - | cruza `palavras.json` e frames do shotlist |
 | tela preta | 0,3 s ou mais no meio; mais de 0,6 s na borda | preto curto, ou até 0,6 s na borda (fade) | `blackdetect` (pix ≤ 0,10) |
 | imagem congelada | 2,0 s ou mais | 1,0 a 2,0 s | `freezedetect` (−60 dB); preto sólido não conta de novo |
-| palavra perdida (só no render final, ou com `--retranscrever`) | palavra de `palavras.json` ausente na transcrição do arquivo, a ±0,3 s de uma emenda do `edl.json` | ausente longe de emenda (nomes, marcas e palavras de até 2 letras não contam) | whisper da video-audio já instalado (`large-v3-turbo`, senão `small`; nunca instala); procura palavra parecida a até 1 s |
+| palavra perdida (só no render final, ou com `--retranscrever`) | palavra de `palavras.json` ausente na transcrição do arquivo, a ±0,3 s de uma emenda do `edl.json` (palavra a mais na transcrição, como "tchau" inventado sobre a música, não conta) | ausente longe de emenda (nomes, marcas e palavras de até 2 letras não contam) | whisper da video-audio já instalado (`large-v3-turbo`, senão `small`; nunca instala); procura palavra parecida a até 1 s |
+| fala cortada | a voz da fala termina alta (último trecho antes do 1º silêncio acima de −35 dBFS e a menos de 10 dB do corpo da fala) | sem voz isolada (só o mix): "não medido", nunca ok | voz isolada da `fonte` do `palavras.json` (senão `narracao.wav`/`voz_editada.wav`; mix só de reserva): 1º silêncio de 40 ms abaixo de −45 dBFS entre −100 e +200 ms do fim da fala; calibrado em TTS real (fim natural fica 15–29 dB abaixo) |
+| fundo da versão sem legenda (`entrega.py`) | duração ou codec diferente da final; fundo diferente (média acima de 2 níveis de 255, 1 quadro por segundo, cinza) no topo (y < 11%) ou na base (y > 80%), fora da zona da legenda; ffmpeg que não leu os quadros = erro | - | compara `<final>_sem-legenda.mp4` com a final; a faixa escura atrás da legenda cobre a base; ruído de codificação medido ≤ 0,4 |
 | mídia simulada | `entrega.py` recusa (nem `--forcar` libera) | `qa.py` avisa | `<arquivo>.json` (ou `<nome>.json`) com `"simulado": true` ao lado do `midia` de cada plano e de qualquer arquivo nas pastas do projeto (`hf/`, `remotion/public/**`) (segue os links) |
 
 Todo limite tem opção (`--lufs`, `--pico`, `--silencio-max`, `--congelado-max`…); mude só com pedido do usuário ou do brief (ex.: −16 LUFS para YouTube) e anote no relatório.
@@ -36,6 +38,8 @@ Tiras `pNN_tira_<segundos>_<motivo>.jpg`: 8 quadros seguidos (4 por linha), uma 
 | congelado | imagem parada sem animação, vídeo que acabou antes do plano | revelação nova no plano (elemento ou texto que entra na fala) ou trocar a mídia; nunca loop de respiração (video-motion) |
 | duração errada | `durationInFrames` ≠ soma dos planos | recalcular frames a partir de `palavras.json` (video-audio) e ajustar a composição |
 | loudness ou pico | mix sem normalizar, volume do `<Audio>` alto | refazer `mix.wav` com loudnorm 2 passes e limitador (video-audio) |
+| fala cortada | composição de vozes cortou no tempo do alinhamento (o whisper marca o fim cedo) | `compor_voz.py` (bordas pelo som) ou refazer o corte da fala (video-audio) |
+| fundo diferente sem legenda | elemento visual (véu, faixa, scrim) preso à variável de legenda | só o texto depende da legenda (video-motion) |
 | silêncio ou fala em silêncio | narração não entrou, offset errado, trilha ausente | `<Audio>` da narração e da trilha na composição; offset (video-audio) |
 | fala fora do plano | frames do shotlist desatualizados | recalcular `inicio_frame`/`duracao_frames` (video-audio) |
 | resolução ou fps | composição com outro tamanho | `width`, `height`, `fps` da composição = brief |

@@ -30,7 +30,7 @@ Trabalho maior que uma sessão: etapas verticais (cada uma de ponta a ponta, tes
 
 Partes independentes e subagentes disponíveis: uma frente por agente, em paralelo (sem subagentes: em sequência). **Não divida** se tocam o mesmo arquivo de estado (`edl.json`, `shotlist.json`, migration), se a causa de um erro é desconhecida ou se a ordem importa.
 - Cada frente com arquivos próprios (lista de permitidos; em repositório, branch/worktree própria ou arquivos disjuntos).
-- Prompt autossuficiente: objetivo, arquivos permitidos, contexto (trecho, nunca o histórico), skill a seguir, como validar, o que devolver.
+- Prompt autossuficiente: objetivo, arquivos permitidos, contexto (trecho, nunca o histórico), como validar, o que devolver. O agente só sabe o que o prompt diz: liste **todas** as skills da etapa dele (não só a principal) e cole as regras do cliente que valem ali (saída do `estudio.py mostrar`: marca, termos, preferências); a skill que ficou fora do prompt não será seguida.
 - Ao juntar: confira cada entrega (§Verificar), procure conflito, rode a validação inteira uma vez e olhe uma amostra à mão.
 
 ## Papéis

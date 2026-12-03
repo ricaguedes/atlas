@@ -123,7 +123,10 @@ def v_brief(rel, b):
     h = campo(rel, A, b, "", "altura", "int")
     fps = campo(rel, A, b, "", "fps", "int")
     alvo = campo(rel, A, b, "", "duracao_alvo_s", "num")
-    campo(rel, A, b, "", "legenda", "bool")
+    if "legenda" not in b:
+        rel.erro(A, "legenda", "campo obrigatório ausente")
+    elif not (isinstance(b["legenda"], bool) or b["legenda"] == "propria"):
+        rel.erro(A, "legenda", "valor %r inválido; use true | false | \"propria\"" % (b["legenda"],))
     orc = campo(rel, A, b, "", "orcamento_usd", "num")
     campo(rel, A, b, "", "estilo_visual", "str", obrig=False)
     campo(rel, A, b, "", "musica", "str", obrig=False)

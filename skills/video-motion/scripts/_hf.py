@@ -264,7 +264,8 @@ def gerar(proj, com_legenda=True, escala=1.0):
     brief = ler(proj / "plano/brief.json") or {}
     ctx = {"proj": proj, "tl": tl, "fps": fps, "W": W, "H": H, "shot": ler(proj / "plano/shotlist.json"), "edl": ler(proj / "plano/edl.json"),
            "camera": ler(proj / "plano/camera.json"), "mapa": ler(proj / "plano/mapa.json"), "palavras": ler(proj / "audio/palavras.json"),
-           "com_legenda": com_legenda, "nome": brief.get("marca") or brief.get("nome") or "", "faltando": [], "avisos": [],
+           "com_legenda": com_legenda and brief.get("legenda") not in (False, "propria"),  # false = sem; "propria" = componente do mapa faz o papel (lê a variável `legenda`)
+           "nome": brief.get("marca") or brief.get("nome") or "", "faltando": [], "avisos": [],
            "brief": brief, "planos_proprios": []}
     tema = tema_css(proj, ctx["avisos"])
     m = re.search(r'--video-perfil:\s*"(\w+)"', tema)
@@ -281,7 +282,7 @@ def gerar(proj, com_legenda=True, escala=1.0):
     extras_h, css = ['<script src="assets/receitas.js"></script>'] + ['<script src="planos/%s.js"></script>' % x for x in ctx["planos_proprios"]], []
     js = pl_js + camera(ctx) + mapa(ctx, extras_h) + legenda(ctx, extras_h, css)
     esperadas = ["planos"] + ["plano-" + x for x in ctx["planos_proprios"]] + (["camera"] if ctx.get("cam_plano") else []) + [i["id"] for i in (ctx["mapa"] or {}).get("itens", [])] \
-        + (["legenda"] if com_legenda and ctx["palavras"] else [])
+        + (["legenda"] if ctx["com_legenda"] and ctx["palavras"] else [])
     # som = só o mix.wav; antes do mix (prévia do corte), a voz editada
     som = next((n for n in ("mix.wav", "voz_editada.wav") if (proj / "audio" / n).is_file()), None)
     audio = '<audio id="mix" src="audio/%s" data-start="0" data-duration="%s" data-track-index="9"></audio>' % (som, seg(tl["duracao_frames"], fps)) if som else ""

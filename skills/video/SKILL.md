@@ -48,7 +48,7 @@ Grave `plano/brief.json` e `projeto.md` e crie logo o projeto: `python3 <skills>
 
 ## 4. Roteiro → aprovação
 
-Use a `video-roteiro`. **Usuário trouxe roteiro** (arquivo na pasta ou colado): parta dele e ajuste ao formato. **Não trouxe:** faça junto com ele (proponha, pergunte, refine). Cada plano cita o arquivo do inventário que usa ou a rota que vai gerá-lo. **O que falta** (plano sem arquivo nem rota que o gere): `plano/faltas.md` (o quê, quem providencia, até quando), mostrado junto; se o usuário vai gravar, mande os itens que valem de `<skills>/video-editar/references/gravacao.md`. Tema sem vídeo anterior aprovado: gere depois o still do tema (styleframes da `video-motion`). Numa mensagem só: tabela do roteiro, rota de cada plano, 1º corte (`editar` e `vfx`: prévia, o que já saiu e o que ficou marcado para ele decidir), still do tema (se gerou) e custo estimado (se houver gasto). **Espere o OK**; ajuste e mostre de novo até aprovar. Registre a aprovação em `projeto.md`.
+Use a `video-roteiro`. **Usuário trouxe roteiro** (arquivo na pasta ou colado): parta dele e ajuste ao formato. **Não trouxe:** faça junto com ele (proponha, pergunte, refine). Cada plano cita o arquivo do inventário que usa ou a rota que vai gerá-lo. **O que falta** (plano sem arquivo nem rota que o gere): `plano/faltas.md` (o quê, quem providencia, até quando), mostrado junto; se o usuário vai gravar, mande os itens que valem de `<skills>/video-editar/references/gravacao.md`. Tema sem vídeo anterior aprovado: gere depois o still do tema (styleframes da `video-motion`). Numa mensagem só: tabela do roteiro, rota de cada plano, 1º corte (`editar` e `vfx`: prévia, o que já saiu e o que ficou marcado para ele decidir), still do tema (se gerou) e custo estimado (se houver gasto). **Espere o OK**; ajuste e mostre de novo até aprovar. Registre a aprovação em `decisoes:` do `projeto.md` (`- AAAA-MM-DD roteiro aprovado pelo usuário`): o render final recusa sem ela.
 
 ## 5. Produção (autônoma)
 
@@ -71,7 +71,7 @@ Siga a ordem do caminho; atualize `etapa` em `projeto.md` ao fim de cada etapa.
 Antes da mensagem final, grave com chaves `video.*` (ex.: `video.transicoes`, `video.voz`):
 - pedido explícito ("sempre", "lembra", "nunca") ou correção → `estudio.py aprender <nível> <chave> <valor>` na hora;
 - escolha desta entrega → `estudio.py aprender <nível> <chave> <valor> --candidata` (vira preferência na 2ª entrega igual).
-Níveis, esquecer e propor melhoria: seção "Aprender" da skill `estudio`. Registre: `estudio.py entregue "video <formato> <caminho>"`.
+Níveis, esquecer e propor melhoria: seção "Aprender" da skill `estudio`. O registro da entrega (`estudio.py entregue`) o `entrega.py` faz sozinho: grave as `--candidata` antes dele.
 
 ## Mensagem final
 

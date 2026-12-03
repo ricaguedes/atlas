@@ -24,6 +24,7 @@ S=<skills>/video-audio/scripts
 node $S/narrar.mjs --instalar          # 1x: Kokoro em ~/.cache/estudio/kokoro e whisper.cpp em ~/.cache/estudio/whisper
 node $S/narrar.mjs --simular           # provedor, requisição, custo estimado (nada é chamado)
 node $S/narrar.mjs [--pausas f02=900]  # audio/narracao.wav + audio/palavras.json
+python3 $S/compor_voz.py               # narração + trechos gravados (plano/sequencia.json) -> mesma audio/narracao.wav, palavras.json e plano/sequencia_tempos.json
 python3 $S/visemas.py                  # audio/visemas.json (só se há personagem com boca animada)
 python3 $S/musica.py <projeto> --descricao "..."  # audio/trilha.mp3 pelo Lyria (--simular: sem custo)
 python3 $S/batidas.py                  # audio/batidas.json a partir de audio/trilha.*
@@ -37,6 +38,7 @@ node $S/whisper.mjs transcrever <arquivo> --saida <json> [--modelo large-v3-turb
 
 1. **Narrar.** Lê `plano/roteiro.json` e `brief.voz`; uma chamada por fala (cache por texto+voz+emoção: mudar uma fala refaz só ela). Pausas: `--pausa-ms` (450), `--pausas f01=900`, `--inicio-ms` (200), `--cauda-ms` (800). Voz: `personagens[].voz` → `brief.voz.voz` → padrão feminino/masculino; texto livre ("masculina grave") vira o padrão do gênero, com aviso. `falas: []` não narra.
 2. **Conferir** no log `tempo=elevenlabs|whisper|proporcional`. Proporcional é aproximado (rode `--instalar`; `--alinhar proporcional` só em último caso: boca e legenda fora do tempo). Whisper erra ±100–150 ms em fala contínua: basta para legenda e boca; lip sync mais fino, ElevenLabs.
+   Anúncio de depoimento (narração + pessoas gravadas): descreva as partes em `plano/sequencia.json` e rode `compor_voz.py` (formato no `--help`); ele corta pelo som, nunca no tempo do whisper, e deixa uma só voz em `audio/narracao.wav`, com `plano/sequencia_tempos.json` para posicionar os planos.
 3. **Visemas** (caminho `3d`): regras pt-BR para Oculus 15, boca 33 ms antes do som, `sil` nas pausas.
 4. **Batidas** (com trilha): BPM, batidas e fortes (1º tempo do compasso). `--bpm N` fixa o andamento; `--duracao-s` estende a grade além do fim da trilha (o mix repete em loop). "Grade pouco nítida": confira de ouvido.
 5. **Cronometrar** (regras do contrato). Plano sem fala ocupa a pausa entre falas (estimativa escalada, aviso fora de ×0,5–×2) e vai para a batida mais próxima (±6 frames) sem invadir a fala vizinha. Sem `palavras.json`: `round(duracao_s_estimada × fps)` encadeado. Aviso "só N frames de pausa": aumente `--pausas` e rode de novo. Mudou narração (ou trilha): rode de novo (e `batidas.py`).

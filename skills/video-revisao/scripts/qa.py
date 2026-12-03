@@ -10,6 +10,7 @@ Cada passe grava pNN_critico_prompt.md (prompt pronto do agente crítico, montad
 Passes: o 1º e o do render final (nome AAAA-MM-DD_<projeto>_<formato>_vNN.mp4) não contam como correção; o render
 final é retranscrito (whisper da video-audio, se já instalado) e comparado com palavras.json.
 Exit: 0 aprovado, 1 corrigir, 2 erro de uso/arquivo, 3 limite de passes.
+Com palavras.json, também confere se alguma fala termina cortada no meio da palavra (energia da voz no fim da fala).
 Precisa de ffmpeg e ffprobe no PATH (mac: brew install ffmpeg; Windows: winget install Gyan.FFmpeg).
 """
 import argparse
@@ -21,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import unicodedata
+from array import array
 from datetime import datetime
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -37,6 +39,12 @@ NOME_FINAL = re.compile(r"^\d{4}-\d{2}-\d{2}_[a-z0-9-]+_[a-z0-9-]+_v(\d{2})\.mp4
 TIPO_FINAL = "Tipo: render final"
 JANELA_EMENDA = 0.3    # palavra perdida a ±0,3 s de uma emenda = erro
 JANELA_PALAVRA = 1.0   # a palavra ouvida pode estar até 1 s do tempo do palavras.json
+TAXA_PCM = 16000       # amostragem para medir a energia da voz (a energia é guardada por bloco de 1 ms)
+QUADRO_S = 0.005       # a voz é medida em quadros de 5 ms
+SILENCIO_DB = -45.0    # abaixo disto por 40 ms seguidos a voz acabou
+FIM_ALTO_DB = -35.0    # palavra cortada: nos últimos 20 ms antes do silêncio a voz ainda está acima disto...
+FIM_CORPO_DB = 10.0    # ...e a menos de 10 dB do volume da fala (fim natural já decaiu 15 a 29 dB, o cortado fica a 0 a 12)
+PAUSA_FALA_S = 0.25    # pausa entre palavras que também fecha uma fala
 
 
 def sair(msg, cod=2):
@@ -516,7 +524,9 @@ def retranscrever(video):
 
 def palavras_perdidas(palavras, captions, desloc):
     """Palavras de palavras.json sem palavra parecida (>= 60%) na transcrição do arquivo a até 1 s do seu tempo. Fora:
-    nomes/marcas (maiúscula fora do início da fala) e palavras de até 2 letras. Devolve (conferidas, [(t, texto)])."""
+    nomes/marcas (maiúscula fora do início da fala) e palavras de até 2 letras. Só as palavras ESPERADAS são procuradas:
+    palavra a mais na transcrição (whisper inventa "tchau" por cima da música depois da última fala) nunca é problema.
+    Devolve (conferidas, [(t, texto)])."""
     esp = []
     for f in palavras.get("falas") or []:
         for i, w in enumerate(f.get("palavras") or []):
@@ -528,6 +538,128 @@ def palavras_perdidas(palavras, captions, desloc):
     perdidas = [(t, txt) for n, t, txt in esp if not any(
         abs(t - t2) <= JANELA_PALAVRA and (n in o or SequenceMatcher(None, n, o).ratio() >= 0.6) for o, t2 in ouv)]
     return len(esp), perdidas
+
+
+def deslocamento(palavras, offset, inicio_edl):
+    """Segundos a somar ao tempo do palavras.json para achar a palavra no vídeo."""
+    return offset + (inicio_edl if palavras.get("fonte") == "audio/voz_editada.wav" else 0.0)
+
+
+def ler_pcm(path):
+    """Soma acumulada da energia (quadrado das amostras) por bloco de 1 ms do áudio de `path` (mono, TAXA_PCM): array('d'), lido do
+    ffmpeg em pedaços (memória proporcional a 8 KB por segundo de áudio). None se o ffmpeg não leu."""
+    por_ms = TAXA_PCM // 1000
+    p = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", path, "-vn", "-ac", "1", "-ar", str(TAXA_PCM), "-f", "s16le", "-"],
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    acc, total, sobra = array("d", [0.0]), 0.0, array("h")
+    while True:
+        b = p.stdout.read(65536)
+        if not b:
+            break
+        x = array("h")
+        x.frombytes(b[:len(b) // 2 * 2])
+        if sys.byteorder == "big":
+            x.byteswap()
+        sobra.extend(x)
+        for i in range(0, len(sobra) - por_ms + 1, por_ms):
+            total += sum(v * v for v in sobra[i:i + por_ms])
+            acc.append(total)
+        sobra = sobra[len(sobra) // por_ms * por_ms:]
+    p.stdout.close()
+    if sobra:
+        total += sum(v * v for v in sobra)
+        acc.append(total)
+    return acc if p.wait() == 0 and len(acc) > 1 else None
+
+
+def nivel_db(acc, t0, t1):
+    """RMS (dBFS) de [t0, t1] s; -100 se a janela é vazia ou cai fora do arquivo."""
+    i0, i1 = max(0, int(round(t0 * 1000))), min(len(acc) - 1, int(round(t1 * 1000)))
+    if i1 <= i0:
+        return -100.0
+    rms = math.sqrt((acc[i1] - acc[i0]) / float((i1 - i0) * (TAXA_PCM // 1000))) / 32768.0
+    return 20 * math.log10(rms) if rms > 1e-5 else -100.0
+
+
+def fins_de_fala(palavras):
+    """[(fim_s, id da fala, últimas palavras)]: o fim de cada fala e o de cada frase dentro dela (pausa >= PAUSA_FALA_S)."""
+    out = []
+    for f in palavras.get("falas") or []:
+        ws = f.get("palavras") or []
+        if not ws:
+            if f.get("fim_ms") is not None:
+                out.append((f["fim_ms"] / 1000.0, f.get("id"), ""))
+            continue
+        for i, w in enumerate(ws):
+            if i == len(ws) - 1 or ws[i + 1].get("inicio_ms", 0) - w.get("fim_ms", 0) >= PAUSA_FALA_S * 1000:
+                out.append((w.get("fim_ms", 0) / 1000.0, f.get("id"), " ".join(x.get("texto", "") for x in ws[max(0, i - 2):i + 1])))
+    return out
+
+
+def fim_cortado(acc, fim):
+    """(E, corpo) em dB se a voz acaba de repente perto de `fim` (s): acha, de fim-100 ms a fim+200 ms, o 1º silêncio (40 ms abaixo
+    de SILENCIO_DB); E = energia dos 20 ms antes dele, corpo = volume da fala (percentil 90 do último 1,5 s). Cortada = E > FIM_ALTO_DB
+    e a menos de FIM_CORPO_DB do corpo. Voz que decai antes do silêncio, que continua depois da janela ou que já tinha acabado
+    não acusa. Calibrado em narração TTS real: fim natural fica 15 a 29 dB abaixo do corpo, corte seco 0 a 12 dB."""
+    t0 = max(0.0, fim - 0.10)
+    f = [nivel_db(acc, t0 + k * QUADRO_S, t0 + (k + 1) * QUADRO_S) for k in range(int(round(0.30 / QUADRO_S)))]
+    k0 = next((k for k in range(len(f) - 7) if all(x < SILENCIO_DB for x in f[k:k + 8])), None)
+    if not k0:
+        return None
+    ult = f[max(0, k0 - 4):k0]
+    e = 10 * math.log10(sum(10 ** (x / 10.0) for x in ult) / len(ult))
+    h0 = max(0.0, fim - 1.5)
+    h = sorted(nivel_db(acc, h0 + k * QUADRO_S, h0 + (k + 1) * QUADRO_S) for k in range(int(round((fim - h0) / QUADRO_S))))
+    corpo = h[int(len(h) * 0.9)] if h else -100.0
+    return (e, corpo) if e > FIM_ALTO_DB and e > corpo - FIM_CORPO_DB else None
+
+
+def falas_cortadas(audio, palavras, desloc, na_voz=True):
+    """Fala cortada no meio da palavra: ver `fim_cortado`. `na_voz`: o arquivo é a fonte do palavras.json (tempos dela); senão é
+    o mix ou o vídeo, e o tempo é o do vídeo (palavras + desloc). Devolve (conferidas, [(t no vídeo, id, E, corpo, texto)]) ou None
+    se não conseguiu ler o áudio."""
+    acc = ler_pcm(audio)
+    if acc is None:
+        return None
+    fins = fins_de_fala(palavras)
+    cortadas = []
+    for t, fid, txt in fins:
+        r = fim_cortado(acc, t if na_voz else t + desloc)
+        if r:
+            cortadas.append((t + desloc, fid, r[0], r[1], txt))
+    return len(fins), cortadas
+
+
+def checar_fala_cortada(video, raiz, palavras, desloc, linha, medidas, problemas):
+    """Mede o fim de cada fala na voz (fonte do palavras.json; senão narracao.wav ou voz_editada.wav) ou, na falta dela, no
+    audio/mix.wav ou no áudio do vídeo."""
+    def aqui(rel):
+        p = os.path.join(raiz, rel) if raiz else None
+        return p if p and os.path.isfile(p) else None
+    fonte = palavras.get("fonte")
+    voz = aqui(fonte) if fonte else (aqui("audio/narracao.wav") or aqui("audio/voz_editada.wav"))
+    alvos = ([(voz, True)] if voz else []) + [(aqui("audio/mix.wav"), False), (video, False)]
+    for arq, na_voz in alvos:
+        res = falas_cortadas(arq, palavras, desloc, na_voz) if arq else None
+        if res is not None:
+            break
+    else:
+        medidas.append({"nome": "fim das falas", "valor": "não medido", "esperado": "áudio ilegível", "ok": None})
+        return
+    n, cortadas = res
+    if not cortadas and arq != voz:
+        # no mix a trilha cobre o silêncio depois do corte: sem corte achado não prova que não há
+        medidas.append({"nome": "fim das falas", "valor": "não medido (sem voz isolada)", "esperado": "voz decai antes do silêncio", "ok": None})
+        problemas.append({"gravidade": "AVISO", "tipo": "fala_cortada", "t_ini": None, "t_fim": None, "plano": None, "imagem": None,
+                          "texto": "fim das falas não medido: sem a voz isolada (fonte do palavras.json) só há o mix, onde a trilha esconde o corte",
+                          "correcao": "mantenha audio/narracao.wav ou audio/voz_editada.wav no projeto e rode o QA de novo; confira a última palavra de cada fala de ouvido"})
+    else:
+        medidas.append({"nome": "fim das falas", "valor": "%d de %d sem corte" % (n - len(cortadas), n),
+                        "esperado": "voz decai antes do silêncio (%s)" % os.path.basename(arq), "ok": not cortadas})
+    for t, fid, e, corpo, txt in cortadas:
+        problemas.append({"gravidade": "ERRO", "tipo": "fala_cortada", "t_ini": t, "t_fim": None, "plano": plano_de(t, linha), "imagem": None,
+                          "texto": "fala %s termina cortada: a voz está a %.0f dBFS (volume da fala %.0f) até o silêncio, sem decair: palavra cortada (últimas palavras: %r)" % (fid, e, corpo, txt),
+                          "correcao": "estenda o fim do trecho ou da faixa de voz até a palavra acabar (+ respiro): fonte da narração/edl.json (video-audio / video-editar), não no mix"})
 
 
 def cortes_do_edl(edl, inicio):
@@ -543,7 +675,7 @@ def checar_retranscricao(video, palavras, edl, inicio_edl, offset, medidas, prob
     if caps is None:
         medidas.append({"nome": "retranscrição", "valor": "não feita", "esperado": motivo, "ok": None})
         return
-    desloc = offset + (inicio_edl if palavras.get("fonte") == "audio/voz_editada.wav" else 0.0)
+    desloc = deslocamento(palavras, offset, inicio_edl)
     n, perdidas = palavras_perdidas(palavras, caps, desloc)
     cortes = cortes_do_edl(edl, inicio_edl) if edl else []
     perto = [any(abs(t - c) <= JANELA_EMENDA for c in cortes) for t, _ in perdidas]
@@ -724,6 +856,8 @@ def main():
         esp = esperados(a, info, shot, pal, brief, edl)
         linha, exato = linha_planos(shot, info["fps"], info["duracao"], a.video, lambda: cortes_por_cena(a.video))
         medidas, problemas = checar(a, info, ana, esp, linha, exato, shot, pal, brief)
+        if pal and info["audio"]:
+            checar_fala_cortada(a.video, raiz, pal, deslocamento(pal, a.offset_audio_s, edl_do_plano(shot, linha)), linha, medidas, problemas)
         if pal and (final or a.retranscrever):
             checar_retranscricao(a.video, pal, edl, edl_do_plano(shot, linha), a.offset_audio_s, medidas, problemas)
         simulados = achar_simulados(raiz, shot)
@@ -731,6 +865,7 @@ def main():
             problemas.append({"gravidade": "AVISO", "tipo": "simulado", "t_ini": None, "t_fim": None, "plano": None, "imagem": None,
                               "texto": "mídia simulada (placeholder, não é conteúdo real): %s" % m,
                               "correcao": "gere de verdade (com a chave de API) e escolha de novo; o entrega.py recusa a entrega"})
+        problemas.sort(key=lambda p: (p["t_ini"] is not None, p["t_ini"] or 0.0))
         emendas = emendas_do_edl(edl, edl_do_plano(shot, linha)) if edl else []
         stills, folha, tiras = [], None, []
         if not a.so_medidas:

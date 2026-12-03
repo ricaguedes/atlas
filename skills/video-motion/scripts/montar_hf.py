@@ -3,12 +3,15 @@
 
   montar_hf.py <projeto>                                 só gera hf/index.html e confere (sem render)
   montar_hf.py <projeto> --render previa [--escala 0.5]  saidas/preview_vNN.mp4 (qualidade de rascunho)
-  montar_hf.py <projeto> --render final [--saida <nome>] [--sem-legenda]  saidas/<nome> (padrão AAAA-MM-DD_<projeto>_<formato>_vNN)
+  montar_hf.py <projeto> --render final [--saida <nome>] [--sem-legenda] [--sem-aprovacao]  saidas/<nome> (padrão AAAA-MM-DD_<slug>_<formato>_vNN)
   montar_hf.py <projeto> --render stills --quadros 30,90,150 [--pasta revisao|styleframes]
 
 Antes de renderizar: tempo.py (linha do tempo única), lint do HyperFrames e a prova de montagem: o index.html é aberto
 no Chrome e precisa marcar data-atlas com todas as camadas esperadas e nenhum erro de JS (sem isso o HF renderiza o vídeo
 SEM as animações e sem avisar). Depois: ffprobe (duração = linha do tempo, h264 yuv420p, aac). Nunca sobrescreve (vNN).
+Final = qualidade máxima (delivery, CRF 10, quadros PNG) e sem best-effort: mídia, fonte ou imagem que não carregou reprova o render (nunca grava
+com aviso). Com `plano/roteiro.json`, só renderiza final se o projeto.md registrar o roteiro aprovado; `--sem-aprovacao` pula a trava e registra isso lá.
+Quadros do vídeo-fonte em PNG pedem espaço (~3 MB por quadro em 1080x1920): sem disco para isso, o final cai para JPG (auto) e avisa quanto liberar.
 Rota `codigo` (3D) ou `vfx` no shotlist: ainda são do Remotion; o script avisa e para (use o motor secundário).
 Versão fixa do motor: linha `motor: hyperframes@X` do projeto.md (padrão abaixo). Precisa de ≥ 1 GB livre (o HF recusa).
 """
@@ -20,11 +23,17 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 import _hf
 
 VERSAO_PADRAO = "0.10.4"
+# prévia = rascunho; final = máximo e sem best-effort (mídia que não carregou reprova o render, não vira aviso)
+QUALIDADE = {"previa": ["--quality", "draft"],
+             "final": ["--quality", "delivery", "--crf", "10", "--video-frame-format", "png", "--no-best-effort", "--browser-timeout", "180"]}
+MB_QUADRO_PNG_1080X1920 = 3.0  # quadro de vídeo-fonte extraído em PNG (proporcional aos pixels)
+FOLGA_EXTRACAO = 1.3           # sobra sobre a estimativa, além dos 1,2 GB que o HF exige livres
 ENV = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1", DO_NOT_TRACK="1")
 sys.path.insert(0, str(_hf.SKILLS / "design" / "scripts"))
 
@@ -39,6 +48,77 @@ def hf(proj, *args, timeout=1800, so_stdout=False):
     cmd = ["npx", "--yes", "hyperframes@%s" % versao(proj), *args]
     r = subprocess.run(cmd, cwd=str(proj / "hf"), env=ENV, capture_output=True, text=True, timeout=timeout, shell=(os.name == "nt"))
     return r.returncode, (r.stdout or "") if so_stdout else (r.stdout or "") + (r.stderr or "")
+
+
+def slug(s):
+    """Minúsculas, sem acento, hífens: o único jeito de um nome entrar no arquivo final (NOME_FINAL do qa.py)."""
+    s = "".join(c for c in unicodedata.normalize("NFD", str(s or "").lower()) if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-") or "video"
+
+
+def base_final(proj, brief, tl):
+    """AAAA-MM-DD_<slug do projeto>_<formato>: o prefixo das versões do render final."""
+    formato = brief.get("formato") or "%dx%d" % (tl.get("largura") or 1080, tl.get("altura") or 1920)
+    return "%s_%s_%s" % (datetime.date.today().isoformat(), slug(proj.name), slug(formato))
+
+
+def _sem_acento(t):
+    return "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
+
+
+def roteiro_aprovado(proj):
+    """Linha do projeto.md com "roteiro … aprovad" (sem diferenciar maiúsculas e acentos) e sem negação, pendência ou pergunta."""
+    md = proj / "projeto.md"
+    linhas = md.read_text(encoding="utf-8").splitlines() if md.is_file() else []
+    nega = re.compile(r"\b(nao|ainda|precisa|falta|pendente|aguarda\w*)\b|desaprov|reprov|\?")
+    return any(re.search(r"\broteiro\b.{0,40}\baprovad", t) and not nega.search(t) for t in map(_sem_acento, linhas))
+
+
+def exige_aprovacao(proj):
+    """A trava vale onde há roteiro (`plano/roteiro.json`); chamada direta da video-editar não tem."""
+    return (proj / "plano" / "roteiro.json").is_file()
+
+
+def registrar_sem_aprovacao(proj):
+    """--sem-aprovacao: a decisão fica em `decisoes:` do projeto.md (uma linha por data; não repete)."""
+    md = proj / "projeto.md"
+    linhas = md.read_text(encoding="utf-8").splitlines() if md.is_file() else []
+    nova = "- %s render final sem aprovação do roteiro registrada (--sem-aprovacao)" % datetime.date.today().isoformat()
+    if nova in (l.strip() for l in linhas):
+        return
+    i = next((k for k, l in enumerate(linhas) if re.match(r"^[#\s]*decisoes\s*:?\s*$", _sem_acento(l))), None)
+    if i is None:
+        linhas, i = linhas + ["decisoes:"], len(linhas)
+    fim, k = i + 1, i + 1
+    while k < len(linhas) and (not linhas[k].strip() or linhas[k].lstrip().startswith("-")):
+        k += 1
+        fim = k if linhas[k - 1].strip() else fim
+    linhas.insert(fim, nova)
+    md.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+
+
+def quadros_de_video(tl, shot):
+    """Quadros de vídeo-fonte (material em EDL ou clipe `midia`) que o HF extrai para o render."""
+    por_id = {p.get("id"): p for p in (shot or {}).get("planos", [])}
+    return sum(p["dur"] + p["T"] for p in tl["planos"] if p.get("edl") or por_id.get(p["id"], {}).get("midia"))
+
+
+def formato_dos_quadros(livre, quadros, largura, altura):
+    """('png' | 'auto', aviso): PNG se o disco comporta a extração; senão `auto` (JPG) e o aviso diz quanto liberar."""
+    precisa = quadros * MB_QUADRO_PNG_1080X1920 * 1e6 * (largura * altura) / (1080 * 1920) * FOLGA_EXTRACAO + 1.2e9
+    if livre >= precisa:
+        return "png", ""
+    return "auto", ("a extração dos quadros do vídeo-fonte caiu para JPG (auto) por falta de espaço: PNG precisa de %.1f GB livres, há %.1f GB; "
+                    "libere %.1f GB para o render na qualidade máxima" % (precisa / 1e9, livre / 1e9, (precisa - livre) / 1e9))
+
+
+def midia_que_falhou(log):
+    """Linhas do log do HF que dizem QUAL mídia não ficou pronta (o final roda com --no-best-effort); [] se a falha foi outra."""
+    if not re.search(r"Render blocked by|media_load_failed|VIDEO_SOURCE_UNRENDERABLE|capture-readiness", log):
+        return []
+    fontes = [re.sub(r"^https?://[^/]+/", "", x) for m in re.findall(r"sources:\s*\[([^\]]*)\]", log) for x in re.findall(r"'([^']+)'", m)]
+    linhas = re.findall(r"^\s*- ([a-z_]+: .+)$", log, re.M) + re.findall(r"^\s*(Video extraction failed.*)$", log, re.M)
+    return list(dict.fromkeys(["arquivo: " + f for f in fontes] + linhas)) or ["(o log do HyperFrames não diz qual; veja o trecho final do log)"]
 
 
 def motor_do_projeto(proj):
@@ -94,6 +174,7 @@ def main():
     ap.add_argument("projeto")
     ap.add_argument("--render", choices=["previa", "final", "stills"])
     ap.add_argument("--sem-legenda", action="store_true")
+    ap.add_argument("--sem-aprovacao", action="store_true", help="final: renderiza sem 'roteiro aprovado' no projeto.md e registra isso lá")
     ap.add_argument("--quadros", default="", help="stills: frames separados por vírgula")
     ap.add_argument("--pasta", choices=["revisao", "styleframes", "folhas"], default="revisao",
                     help="stills: saidas/revisao, saidas/styleframes ou _organizacao/folhas (emendas do corte)")
@@ -110,6 +191,11 @@ def main():
         sys.exit("este projeto é do Remotion (motor: no projeto.md, ou pasta remotion/ sem a linha): renderize pela composição Video em remotion/")
     if shutil.disk_usage(proj).free < 1.2e9:
         sys.exit("erro: menos de 1,2 GB livres no disco; o HyperFrames recusa renderizar. Libere espaço.")
+    if a.render == "final" and exige_aprovacao(proj) and not roteiro_aprovado(proj):
+        if not a.sem_aprovacao:
+            sys.exit("render final recusado: há plano/roteiro.json e o projeto.md não registra a aprovação do roteiro (linha `- AAAA-MM-DD roteiro "
+                     "aprovado pelo usuário` em `decisoes:`). Aprove o roteiro com o usuário e registre; só com ordem explícita dele, `--sem-aprovacao` (fica registrado).")
+        registrar_sem_aprovacao(proj)
     escala = a.escala if a.render in ("previa", "stills") else 1.0
     index, esperadas, tl = _hf.gerar(proj, com_legenda=not a.sem_legenda, escala=escala)
     cod, log = hf(proj, "lint")
@@ -142,11 +228,10 @@ def main():
         print("stills: %s/sf_v%02d_f*.png" % (destino.relative_to(proj), n))
         return
     if a.render == "previa":
-        out, qual = proximo(saidas, "preview"), "draft"
+        out, qual = proximo(saidas, "preview"), QUALIDADE["previa"]
     else:
         brief = _hf.ler(proj / "plano/brief.json") or {}
-        formato = "%dx%d" % (tl.get("largura") or 1080, tl.get("altura") or 1920)
-        base = "%s_%s_%s" % (datetime.date.today().isoformat(), proj.name, brief.get("formato") or formato)
+        base = base_final(proj, brief, tl)
         if a.saida:
             nome = Path(a.saida).name
             out = saidas / (nome[:-4] + "_sem-legenda.mp4" if a.sem_legenda and not nome.endswith("_sem-legenda.mp4") else nome)
@@ -154,12 +239,20 @@ def main():
                 sys.exit("erro: %s já existe (versões nunca sobrescrevem)" % out.relative_to(proj))
         else:
             out = proximo(saidas, base, "_sem-legenda" if a.sem_legenda else "")
-        qual = "delivery"
-    args = ["render", "--quality", qual, "-o", str(out)]
+        qual = list(QUALIDADE["final"])
+        fmt, aviso = formato_dos_quadros(shutil.disk_usage(proj).free, quadros_de_video(tl, shot), tl.get("largura") or 1080, tl.get("altura") or 1920)
+        qual[qual.index("--video-frame-format") + 1] = fmt
+        if aviso:
+            print("AVISO: " + aviso)
+    args = ["render", *qual, "-o", str(out)]
     if a.sem_legenda:
         args += ["--variables", '{"legenda":false}', "--strict-variables"]
     cod, log = hf(proj, *args)
     if cod != 0 or not out.is_file():
+        falhas = midia_que_falhou(log) if a.render == "final" else []
+        if falhas:
+            sys.exit("render final recusado: mídia, fonte ou imagem que não ficou pronta (o final não aceita best-effort):\n- %s\n"
+                     "Corrija o que o log cita (o arquivo existe, abre e é leve o bastante) e rode de novo; nunca tente em best-effort." % "\n- ".join(falhas))
         sys.exit("render falhou:\n" + log[-3000:])
     erros = conferir(out, tl, escala)
     print("%s %s" % ("REPROVADO" if erros else "ok", out.relative_to(proj)))
