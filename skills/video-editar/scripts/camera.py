@@ -287,12 +287,15 @@ def planejar(edl, mapa, palavras, rostos, cfg=None):
             elif c["tipo"] == "foco" and a <= f0 < b:
                 # zoom seco num ponto (HUD, contador, item): entra e sai em 2 quadros, segura até fim_ms; o salto é o efeito
                 fim = min(b, max(f1, f0 + sec(1.0)))
-                alvo, esc = c.get("alvo") or [0.5, 0.5], min(cfg["escala_max"] * 2, float(c.get("escala", 2.5)))
+                alvo, esc = c.get("alvo") or [0.5, 0.5], min(cfg["escala_max"] * 2.5, float(c.get("escala", 2.5)))
+                ent = max(2, min(fim - f0 - 1, sec(float(c.get("entrada", 0)) or 0.01)))  # 2 quadros = seco; 0,3–1 s = zoom rápido até o alvo
+                if sec(float(c.get("entrada", 0)) or 0.01) >= fim - f0 - 1 > 2:
+                    avisos.append("%s: entrada do foco ocupa o foco inteiro (aumente fim_ms): o zoom quase não segura" % c["id"])
 
-                def build_fo(at, f0=f0, fim=fim, alvo=alvo, esc=esc):
+                def build_fo(at, f0=f0, fim=fim, alvo=alvo, esc=esc, ent=ent):
                     tgt = limitar(esc, float(alvo[0]), float(alvo[1]))
-                    saltos.extend([(f0, f0 + 3), (fim, fim + 3)])  # só quando o foco entra de fato (pode perder para outro movimento)
-                    return [(f0, f0 + 2, at, tgt, _c("power3.out"), "power3.out"), (f0 + 2, fim, tgt, tgt, _c("linear"), "linear"),
+                    saltos.extend([(f0, f0 + min(ent, 6) + 1), (fim, fim + 3)])  # só quando o foco entra de fato (pode perder para outro movimento)
+                    return [(f0, f0 + ent, at, tgt, _c("power3.out"), "power3.out"), (f0 + ent, fim, tgt, tgt, _c("linear"), "linear"),
                             (fim, fim + 2, tgt, at, _c("power3.in"), "power3.in")]
                 mv(c["id"], "foco", 2, (f0, min(b, fim + 2)), build_fo, ("punch", f0, "forte"))
             elif c["tipo"] == "zoom" and a <= f0 < b:

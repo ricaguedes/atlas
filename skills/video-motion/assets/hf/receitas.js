@@ -178,17 +178,17 @@
 
   // CONTORNO À MÃO: elipse de caneta que se desenha em volta do assunto (retângulo x, y, w, h em px), passa ~15% do ponto
   // de partida e não fecha certinho (traço de mão, com semente). Para o número ou a frase da prova num print.
-  function contorno(tl, pai, t, x, y, w, h, cor = "var(--destaque)", semente = 3) {
+  function contorno(tl, pai, t, x, y, w, h, cor = "var(--destaque)", semente = 3, esc = 1) {  // esc: zoom de quem contém (folga e traço não engordam)
     const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), r = sorteio(semente);
     svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible;z-index:55;";
-    const cx = x + w / 2, cy = y + h / 2, rx = w / 2 + 18 * k(), ry = h / 2 + 14 * k(), a0 = -2.4, voltas = 1.15, n = 48, pts = [];
+    const cx = x + w / 2, cy = y + h / 2, rx = w / 2 + 18 * k() / esc, ry = h / 2 + 14 * k() / esc, a0 = -2.4, voltas = 1.15, n = 48, pts = [];
     for (let i = 0; i <= n; i++) {
       const u = i / n, a = a0 + u * voltas * 2 * Math.PI, e = 1 + (r() - 0.5) * 0.05 + u * 0.06;  // raio cresce: a ponta passa por fora
       pts.push(`${(cx + rx * e * Math.cos(a)).toFixed(1)},${(cy + ry * e * Math.sin(a)).toFixed(1)}`);
     }
     const path = document.createElementNS(ns, "path");
     path.setAttribute("d", "M" + pts.join(" L")); path.setAttribute("fill", "none"); path.setAttribute("stroke", cor);
-    path.setAttribute("stroke-width", 6 * k()); path.setAttribute("stroke-linecap", "round"); path.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("stroke-width", 6 * k() / esc); path.setAttribute("stroke-linecap", "round"); path.setAttribute("stroke-linejoin", "round");
     svg.appendChild(path); pai.appendChild(svg);
     const L = 2 * Math.PI * Math.max(rx, ry) * voltas * 1.2;
     path.style.strokeDasharray = L; path.style.strokeDashoffset = L;

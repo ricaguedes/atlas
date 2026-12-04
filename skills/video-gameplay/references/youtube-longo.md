@@ -60,6 +60,24 @@ O detector de cena (limiar 0,3) perde jump cut no mesmo cenário e conta giro de
 - **Morte:** `Encolhe` em P&B a ~85% por 1–2 s, depois o rosto reage. **Vitória:** `Flash` + tela do vencedor.
 - Sem câmera lenta nos vídeos de história; no desafio, só no lance (~0,5×, 2–4 s, `slowmo.py` da `video-vfx`).
 
+## Efeitos de câmera e de cor (cada um com significado fixo)
+
+Medidos em 31 momentos conferidos nos 3 vídeos. **Um efeito forte por momento**; cor e tremida nunca somam com zoom.
+
+| efeito | números | quando | peça |
+|---|---|---|---|
+| punch no quadro inteiro (jogo, câmera e selo juntos) | 1 → 1,35–1,4× em 4–6 quadros, ancorado no lado da câmera do rosto; segura 1,5–3 s e volta seco | abate, ênfase, grito | `foco` com `alvo` no lado da câmera, `escala` 1,35, `entrada` 0,15 |
+| zoom rápido até o personagem ou item | 1,8–3,7× em 0,3–1 s, desacelerando (`power3.out`); depois para (não segue o alvo) | achar o inimigo ao longe, preparar o tiro, revelar item | `foco` com `alvo`, `escala`, `entrada` 0,3–1; riser terminando no início + impacto |
+| lance épico | zoom ~2× + bordas brancas desfocadas (~15–20% de cada lado) + câmera lenta (0,25–0,8×) + áudio abafado, 3–5 s | o tiro decisivo | `foco` + `Efeito` `bordas`; lentidão pré-renderizada (`slowmo.py` da `video-vfx`); abafar o áudio é manual |
+| P&B que cai | corte seco já em 0,85×, encolhe linear até 0,61 em ~2,1 s inclinando −3°, sobre preto | deu errado, morte | `Encolhe` com `seco`, `escala` 0,85, `ate` 0,61, `giro` −3 |
+| alarme vermelho | camada vermelha que apaga em ~0,6 s | notícia alarmante | `Efeito` `alarme` + impacto |
+| branco | flash de 2–4 quadros ou lavada leitosa com desfoque de 0,3–0,6 s | troca de bloco, revelação, impacto | `Flash`, `Efeito` `lavada` |
+| tremida | ~2 s, saltos de ±1–2% do quadro a 15/s, com borrão | o grito depois do abate (raro: 1 em 56 min) | `Efeito` `tremida` |
+| negativo em estrobo | ~0,55 s invertido / ~0,7 s normal, ~4 s, com zoom 2× no item | piada "calculando" (1 vez por vídeo) | `Efeito` `negativo` |
+| frito | contraste e saturação estourados, 0,5–1 s, só na imagem da piada | piada absurda (1 vez por vídeo) | `Efeito` `frito` |
+
+Não aparecem (não invente): troca de matiz, tinta azul, contraste estourado no jogo, RGB separado no jogo (só em texto), desfoque pulsando, glitch e espelho no gameplay, zoom que segue o personagem, tremida em todo abate. O som "estourado" de propósito (earrape) aparece uma vez num original: não use, cansa e machuca o ouvido.
+
 ## Transições
 
 Corte seco por padrão. Virada de bloco ou revelação: `Flash` branco (2–4 quadros, pico ~75%) com impacto sonoro no mesmo quadro (`storyboard.batidas` forte), ~3 por minuto na notícia. Dissolve e fade preto quase nunca.

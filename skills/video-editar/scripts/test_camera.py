@@ -288,6 +288,17 @@ class Foco(unittest.TestCase):
         self.assertGreater(cx, 0.5 + K.margem(2.5) - 0.01)                    # alvo no canto: encosta na margem, sem borda
         self.assertTrue(any(e["tipo"] == "punch" for e in cam["eventos"]))   # vira som (hit) no eventos_sfx
 
+class FocoSuave(unittest.TestCase):
+    def test_zoom_rapido_ate_o_alvo_desacelera_e_segura(self):
+        mapa = {"itens": [], "camera": [{"id": "cam01", "tipo": "foco", "ms": 300, "fim_ms": 1700, "alvo": [0.57, 0.42], "escala": 3.0, "entrada": 0.9}]}
+        cam, erros, _ = plano(EDL6, mapa, rostos_de(EDL6))
+        self.assertEqual(erros, [])
+        f0 = int(0.3 * FPS)
+        s = [cam["quadros"][f0 + i][0] for i in (3, 13, 27, 35)]
+        self.assertTrue(1.0 < s[0] < s[1] < s[2], s)                          # sobe durante a entrada (0,9 s)
+        self.assertGreater(s[1] - s[0], s[2] - s[1])                          # desacelera (power3.out)
+        self.assertAlmostEqual(s[3], s[2], delta=0.08)                         # depois segura parado
+
 class Cli(unittest.TestCase):
     def test_cli_grava_camera_json_e_valida(self):
         with tempfile.TemporaryDirectory() as d:

@@ -80,7 +80,9 @@ HF = `assets/hf/receitas.js` (`Receitas.*`, num `hf/planos/<plano>.js` ou compon
 | parallax, 2.5D | camadas em velocidades diferentes | fundo 30% da velocidade da frente | `Receitas.parallax` | `Camera25D`, `Parallax` (vfx) |
 | cursor animado, clique | ponteiro anda em arco e clica | arco acima da reta; clique afunda 18% em 3 f e volta com mola; onda 14 f | `Receitas.cursor(tl, pai, pontos)` | `FollowPath` + `PunchIn` |
 | máquina de escrever, typewriter | letras aparecem uma a uma | ~23 letras/s, cada uma com borda suave | `Receitas.maquina` | `StaggerText by="char"` |
-| marca-texto, highlight | faixa passa por trás da palavra | 12 f, `power2.out`, na palavra dita | `Receitas.marcador` | `Marker` |
+| marca-texto, highlight | faixa passa por trás da palavra | 12 f, `power2.out`, na palavra dita | `Receitas.marcador`; num print: componente `Print` | `Marker` |
+| zoom no personagem, negativo, P&B, frito, alarme vermelho, tremida, bordas do lance | efeitos de câmera e cor com significado fixo | um por momento; números na skill `video-gameplay` (vídeo longo) | `foco` com `entrada`; componentes `Efeito`, `Encolhe` | — |
+| notícia em colagem, print de documentário | a câmera mergulha no trecho, marca-texto varre, círculo à mão fecha | mergulho 2,5–3× em ~0,6 s; varredura ~1 s; círculo ~0,7 s; deriva até o corte | componente `Print` (`mapa.md` §15–16) | — |
 | contador, número subindo | sobe e trava no valor real | 1–1,5 s `power3.out`, formato pt-BR; só número real | `Receitas.contador` | `Counter` |
 | tremido de desenho, boil, on twos | traço "vivo" de animação à mão | troca a cada 2 quadros (12 fps), ±1–2 px | `Receitas.tremido` | `random(seed)` por bloco de 2 f |
 | texto cinético, kinetic typography | palavras entram no ritmo da fala | 6–12 f por palavra, recentrando | `Enfase` (mapa) | `StaggerText`, `Enfase` |

@@ -27,7 +27,7 @@ Nada de cor, texto ou efeito: só escala e posição da imagem (a timeline intei
 |---|---|---|
 | `camera[]` `punch` | entra 6% acima de um alvo de +8% e assenta; solta em `fim_ms` | subida 0,1 s `power2.out`; assenta 0,3 s `power2.out`; solta 0,4 s `power2.inOut` |
 | `camera[]` `trava` | segue o rosto: ele fica parado na tela, escala ≥ 1,2, olhos a 35% | entra 0,3 s `power2.out`; solta 0,4 s `power2.inOut` (só se termina no meio do trecho) |
-| `camera[]` `foco` | zoom seco de `escala` (2–3) no ponto `alvo` [x, y] do quadro (HUD, contador, item), de `ms` a `fim_ms` (mín. 1 s) | entra e sai em 2 quadros (`power3`); o salto é o efeito; vira `punch` forte para o som |
+| `camera[]` `foco` | zoom de `escala` (1,35–3,7) no ponto `alvo` [x, y] do quadro (HUD, contador, personagem, item), de `ms` a `fim_ms` (mín. 1 s) | `entrada` 0 = seco em 2 quadros; 0,3–1 s = zoom rápido `power3.out`; segura e sai seco em 2 quadros; vira `punch` forte para o som |
 | `camera[]` `zoom` | speed ramp até +25%, **pico de velocidade em `ms`** (a palavra) e chegada em `fim_ms`; fica no close até o corte | `rampa(pico)`: `power3` acelera, `power3` freia |
 | `lateral-esq` / `lateral-dir` | rosto vai ao terço oposto (escala 1,4) só enquanto o item está na tela; volta à base depois | aproximação 0,3 s antes, volta 0,7 s, `power2.inOut` |
 | item que **entra num corte** (`inicio_ms` = corte, ±2 frames) | nos últimos 0,22 s antes do corte a câmera acelera para dentro do rosto: +18% tela-cheia, +14% ênfase, +12% lateral, +10% sobreposição | `power4.in` |

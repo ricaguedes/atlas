@@ -114,6 +114,8 @@ def planos(ctx):
                          % (hc, "".join(vids["c"]), hc, ctx["H"] - hc, corpo, hc - fio // 2, fio))
             elif lay["tipo"] == "desfocado":
                 corpo = '<div class="painel" style="top:0;height:100%%">%s</div>%s' % ("".join(vids["f"]), corpo)
+            if cena:  # Encolhe e Efeito têm cada um a sua camada (um dono por propriedade; a transição mexe no .plano)
+                corpo = '<div id="fx-enc" style="position:absolute;inset:0"><div id="fx-ef" style="position:absolute;inset:0">%s</div></div>' % corpo
             if ctx["camera"]:
                 ctx["cam_plano"] = (pid, ini)
         elif sp.get("rota") in ("ia", "material") and sp.get("midia"):
@@ -247,6 +249,8 @@ def mapa(ctx, out_h):
         ws = [{"texto": w["texto"].strip(), "t": t(w["inicio_ms"]), "gatilho": gat(w)} for w in fala if it["inicio_ms"] <= w["inicio_ms"] < it["fim_ms"]]
         ult = max((k for k, w in enumerate(ws) if w["gatilho"]), default=-1)
         anc = "rosto" if (it.get("ancora") == "rosto" or it.get("componente") == "Credito") and ctx.get("tem_cena") else None  # o Credito sempre segue o rosto
+        if it.get("componente") == "Print":
+            it = dict(it, dados=dict(it.get("dados") or {}, **tamanho_imagem(ctx, it)))
         itens.append({"id": it["id"], "formato": it["formato"], "componente": it.get("componente"), "saida": it.get("saida", "corte"),
                       "dados": it.get("dados") or {}, "na_cena": bool(it.get("na_cena") or anc) and bool(ctx.get("tem_cena")), "ancora": anc,
                       "ini": t(it["inicio_ms"]), "fim": t(it["fim_ms"]), "palavras": ws[:ult + 1] if ult >= 0 else ws,
@@ -281,8 +285,28 @@ def mapa(ctx, out_h):
             % "".join("window.__atlas.camadas.push(%s);" % json.dumps(x) for x in ctx["prontos"])]
 
 
-DO_MOTOR = ("Pauta", "Onda", "Credito",  # componentes do mapa que já vêm em assets/hf/mapa.js e youtube.js (sem hf/mapa/<Nome>.js)
-            "Contador", "Capitulo", "Conceito", "Flash", "Encolhe", "Tensao", "Tarjas", "Comentario", "Destaque")
+def tamanho_imagem(ctx, it):
+    """{_w, _h} da imagem do Print (ffprobe), para o motor posicionar destaques e câmera; imagem que falta vai para as faltas."""
+    img = (it.get("dados") or {}).get("imagem")
+    arq = ctx["proj"] / img if img else None
+    if not (arq and arq.is_file()):
+        ctx["faltando"].append("%s: imagem do Print %s" % (it["id"], img or "(sem dados.imagem)"))
+        return {}
+    if Path(img).parts[0] not in LIGAR:  # o navegador só vê as pastas ligadas em hf/
+        ctx["faltando"].append("%s: a imagem do Print precisa estar numa destas pastas do projeto: %s" % (it["id"], ", ".join(LIGAR)))
+        return {}
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(arq)],
+                       capture_output=True, text=True)
+    try:
+        w, h = (int(x) for x in r.stdout.strip().split(",")[:2])
+        return {"_w": w, "_h": h}
+    except ValueError:
+        ctx["avisos"].append("%s: não li o tamanho de %s (ffprobe); o Print usa 1600x1000 e pode sair esticado" % (it["id"], img))
+        return {}
+
+
+DO_MOTOR = ("Pauta", "Onda", "Credito", "Print",  # componentes do mapa que já vêm em assets/hf/mapa.js e youtube.js (sem hf/mapa/<Nome>.js)
+            "Contador", "Capitulo", "Conceito", "Flash", "Encolhe", "Tensao", "Tarjas", "Comentario", "Destaque", "Efeito")
 
 
 def niveis_audio(ctx):

@@ -271,6 +271,24 @@ def validar(proj, antes=None, final=False):
     for x, y, z in zip(validos, validos[1:], validos[2:]):
         if len({(v.get("componente") or PADRAO.get(v.get("formato")), v.get("saida")) for v in (x, y, z)}) == 1:
             A.append("%s, %s e %s com a mesma fórmula (componente e saída): repetindo" % (x.get("id"), y.get("id"), z.get("id")))
+    for it in itens:  # dados dos componentes do motor (erro de unidade vira tela branca sem aviso)
+        c, d, ii = it.get("componente"), it.get("dados") or {}, it.get("id", "?")
+        fr = lambda q: isinstance(q, dict) and all(isinstance(q.get(k), (int, float)) for k in "xywh") and 0 <= q["x"] and 0 <= q["y"] and q["x"] + q["w"] <= 1.001 and q["y"] + q["h"] <= 1.001 and q["w"] > 0 and q["h"] > 0  # noqa: E731
+        if c == "Print":
+            if not d.get("imagem"):
+                E.append("%s: Print sem dados.imagem" % ii)
+            if any(not fr(q) for q in d.get("destaques", []) + ([d["circulo"]] if d.get("circulo") else [])):
+                E.append("%s: destaques/circulo do Print em frações da imagem (0 a 1; use achar_trecho.py), não em pixels" % ii)
+            if "zoom" in d and not (isinstance(d["zoom"], (int, float)) and d["zoom"] > 1):
+                E.append("%s: zoom do Print maior que 1" % ii)
+            if d.get("modo", "tela") not in ("tela", "cartao") or d.get("fundo", "branco") not in ("branco", "preto", "nenhum"):
+                E.append("%s: Print modo tela|cartao e fundo branco|preto|nenhum" % ii)
+            if it.get("fim_ms", 0) - it.get("inicio_ms", 0) < 600 + 1100 * max(1, len(d.get("destaques", []))):
+                A.append("%s: Print curto para o mergulho e a varredura (~0,6 s + ~1 s por linha): o marca-texto pode não aparecer inteiro" % ii)
+        elif c == "Efeito" and d.get("tipo", "pb") not in ("pb", "alarme", "lavada", "negativo", "frito", "tremida", "bordas"):
+            E.append("%s: Efeito tipo pb|alarme|lavada|negativo|frito|tremida|bordas" % ii)
+        elif c == "Encolhe" and any(not (isinstance(d.get(k, 0.8), (int, float)) and 0 < d.get(k, 0.8) <= 1) for k in ("escala", "ate")):
+            E.append("%s: escala/ate do Encolhe entre 0 e 1" % ii)
     cams, cids = m.get("camera") or [], set()
     for c in cams:
         ci = c.get("id", "?")
@@ -285,6 +303,8 @@ def validar(proj, antes=None, final=False):
                 E.append("%s: foco precisa de alvo [x, y] entre 0 e 1 (ponto do quadro)" % ci)
             if not (isinstance(es, (int, float)) and 1 < es <= 4):
                 E.append("%s: escala do foco entre 1 e 4" % ci)
+            if not isinstance(c.get("entrada", 0), (int, float)) or not 0 <= c.get("entrada", 0) <= 1.5:
+                E.append("%s: entrada do foco em segundos, de 0 (seco) a 1,5" % ci)
         a0 = c.get("ms")
         a1 = c.get("fim_ms") if c.get("fim_ms") is not None else a0
         if not isinstance(a0, (int, float)) or not isinstance(a1, (int, float)) or not 0 <= a0 <= a1 <= dur + meio:

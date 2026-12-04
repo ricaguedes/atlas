@@ -153,18 +153,42 @@ class MotorHF(unittest.TestCase):
             itens = [I("mo01", 0, 2900, "Contador", dd={"rotulo": "Kills:", "inicio": 2}, g=[{"palavra": "x", "ms": 500}]),
                      I("mo02", 0, 900, "Destaque", "enfase", {"texto": "Sábado"}), I("mo03", 900, 1900, "Tensao"),
                      I("mo04", 1000, 1500, "Encolhe"), I("mo05", 1500, 1700, "Flash"), I("mo06", 1700, 2500, "Comentario", dd={"texto": "Agora Vai."}),
-                     I("mo07", 2000, 2900, "Tarjas"), I("mo08", 2500, 2900, "Conceito", dd={"texto": "fim."}), I("mo09", 2600, 2900, "Capitulo", "tela-cheia", {"parte": "Parte I", "titulo": "Início"})]
+                     I("mo07", 2000, 2900, "Tarjas"), I("mo08", 2500, 2900, "Conceito", dd={"texto": "fim."}), I("mo09", 2600, 2900, "Capitulo", "tela-cheia", {"parte": "Parte I", "titulo": "Início"}),
+                     I("mo10", 0, 2000, "Print", "tela-cheia", {"imagem": "brutos/print.png", "destaques": [{"x": 0.1, "y": 0.5, "w": 0.6, "h": 0.05}],
+                                                              "circulo": {"x": 0.3, "y": 0.5, "w": 0.2, "h": 0.05}}),
+                     I("mo11", 2000, 2600, "Efeito", dd={"tipo": "negativo"}), I("mo12", 2600, 2900, "Efeito", dd={"tipo": "tremida"}),
+                     I("mo13", 2000, 2900, "Encolhe", dd={"seco": True, "escala": 0.85, "ate": 0.61})]
             p = projeto(d, [{"id": "p01", "rota": "material", "midia": "plano/edl.json", "inicio_frame": 0}], mapa={"itens": itens})
             (p / "brutos").mkdir()
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=640x360:r=30:d=3", "-pix_fmt", "yuv420p", str(p / "brutos/g.mp4")], check=True)
             (p / "plano/edl.json").write_text(json.dumps({"versao": 1, "fps": 30, "largura": 1080, "altura": 1920, "fontes": {"g": {"arquivo": "brutos/g.mp4", "proxy": None}},
                                                           "trechos": [{"id": "t01", "fonte": "g", "inicio_ms": 0, "fim_ms": 3000}], "cortes": [], "duracao_ms": 3000}))
+            with self.assertRaises(SystemExit):                                         # imagem do Print que não existe: recusa
+                _hf.gerar(p)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=white:s=800x500", "-frames:v", "1", str(p / "brutos/print.png")], check=True)
             index, esp, _ = _hf.gerar(p)
             h = index.read_text()
+            self.assertIn('"_w": 800, "_h": 500', h)                                    # o motor sabe o tamanho do print
             self.assertIn('<script src="assets/youtube.js"></script>', h)
             self.assertTrue((p / "hf/assets/youtube.js").is_file())
             self.assertNotIn("mapa/Contador.js", h)
             self.assertEqual(montar_hf.prova_de_montagem(index, esp), [])            # todas as peças montam sem erro de JS
+            # o mesmo quadro sai igual em qualquer ordem de busca (Encolhe + negativo + tremida sobrepostos)
+            sonda = ('const r=[], e=document.getElementById("fx-enc"), f=document.getElementById("fx-ef");'
+                     'for (const t of [2.3, 5, 2.3, 2.75, 0, 2.75, 0.5]) { tl.seek(t, false); r.push([e.style.transform, e.style.filter, f.style.filter, f.style.transform].join("|")); }'
+                     'document.title = JSON.stringify(r);')
+            dbg = index.with_name("sonda.html")
+            dbg.write_text(h.replace('window.__timelines["main"] = tl;', 'window.__timelines["main"] = tl;' + sonda))
+            out = subprocess.run([montar_hf.chrome() if hasattr(montar_hf, "chrome") else "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                                  "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--virtual-time-budget=4000", "--dump-dom", dbg.as_uri()],
+                                 capture_output=True, text=True, timeout=120).stdout
+            dbg.unlink()
+            r = json.loads(__import__("html").unescape(out.split("<title>")[1].split("</title>")[0]))
+            self.assertEqual(r[0], r[2])
+            self.assertEqual(r[3], r[5])
+            self.assertIn("invert(1)", r[0])
+            self.assertIn("grayscale(1)", r[0])                                        # encolhe e negativo juntos, cada um na sua camada
+            self.assertEqual(r[6].split("|")[1:3], ["none", "none"])                   # antes dos itens: sem efeito
 
     def test_fundo_plano_proprio_e_perfil(self):
         with tempfile.TemporaryDirectory() as d:
