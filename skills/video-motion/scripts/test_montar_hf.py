@@ -102,6 +102,19 @@ class MotorHF(unittest.TestCase):
             self.assertIn("plano-p02", esp)
             self.assertEqual(montar_hf.prova_de_montagem(index, esp), [])
 
+    def test_bloco_do_catalogo(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = projeto(d, [dict(PLANOS[0], pronto={"nome": "kinetic-center-build", "variaveis": {"text": "Oi"}}), PLANOS[1]])
+            with self.assertRaises(SystemExit):                                    # não instalado: recusa com o comando
+                _hf.gerar(p)
+            (p / "hf/compositions/components").mkdir(parents=True)
+            (p / "hf/compositions/components/kinetic-center-build.html").write_text("<template></template>")
+            (p / "hf/hyperframes.json").write_text(json.dumps({"registryItems": [{"name": "kinetic-center-build",
+                                                                "target": "compositions/components/kinetic-center-build.html"}]}))
+            h = _hf.gerar(p)[0].read_text()
+            self.assertIn('data-composition-src="compositions/components/kinetic-center-build.html"', h)
+            self.assertIn('"text": "Oi"', h)
+
     def test_3d_e_vfx_vao_para_o_remotion(self):
         with tempfile.TemporaryDirectory() as d:
             p = projeto(d, PLANOS + [{"id": "p03", "rota": "codigo", "duracao_frames": 30}])

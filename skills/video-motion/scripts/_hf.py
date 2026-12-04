@@ -120,6 +120,9 @@ def planos(ctx):
             a, b = ini + p["entradaT"], max(ini + p["entradaT"] + 1, ini + p["dur"] - 11)
             js.append(entrada_texto("#tx-" + pid, ctx["perfil"], a, ctx["W"], fps))
             js.append('tl.to("#tx-%s", {opacity:0, duration:%s, ease:"expo.in"}, %s);' % (pid, seg(11, fps), seg(b, fps)))
+        if sp.get("pronto"):  # bloco do catálogo ocupando o plano
+            pr = sp["pronto"] if isinstance(sp["pronto"], dict) else {"nome": sp["pronto"]}
+            corpo += pronto(ctx, "hf-" + pid, pr["nome"], float(seg(ini, fps)), float(seg(fim - ini, fps)), pr.get("variaveis"), z=2)
         fundo = sp.get("fundo") or (ctx["brief"].get("fundo") if sp.get("rota") == "motion" else None)
         if fundo:
             o = dict(fundo) if isinstance(fundo, dict) else {"tipo": fundo}
@@ -181,6 +184,19 @@ def camera(ctx):
         json.dumps(q, separators=(",", ":")), pid, ini, ctx["tl"]["duracao_frames"], seg(ctx["tl"]["duracao_frames"], fps))]
 
 
+def pronto(ctx, ident, nome, ini_s, dur_s, variaveis=None, z=45):
+    """Bloco ou componente do catálogo do HyperFrames (instalado com `hyperframes add <nome>`), montado como
+    sub-composição no tempo pedido. Não instalado: vai para a lista de faltas com o comando que instala."""
+    reg = ler(ctx["proj"] / "hf/hyperframes.json") or {}
+    alvo = next((x.get("target") for x in reg.get("registryItems", []) if x.get("name") == nome), None)
+    if not alvo or not (ctx["proj"] / "hf" / alvo).is_file():
+        ctx["faltando"].append("%s: bloco %s não instalado (em hf/: npx --yes hyperframes@VERSAO add %s)" % (ident, nome, nome))
+        return ""
+    vv = " data-variable-values='%s'" % html.escape(json.dumps(variaveis, ensure_ascii=False), quote=False) if variaveis else ""
+    return ('<div id="%s" data-composition-id="%s" data-composition-src="%s" data-start="%.6f" data-duration="%.6f" '
+            'data-track-index="5" style="position:absolute;inset:0;z-index:%d"%s></div>' % (ident, nome, alvo, ini_s, dur_s, z, vv))
+
+
 def mapa(ctx, out_h):
     m, pal, fps = ctx["mapa"], ctx["palavras"], ctx["fps"]
     if not m or not m.get("itens"):
@@ -196,16 +212,22 @@ def mapa(ctx, out_h):
         itens.append({"id": it["id"], "formato": it["formato"], "componente": it.get("componente"), "saida": it.get("saida", "corte"),
                       "ini": t(it["inicio_ms"]), "fim": t(it["fim_ms"]), "palavras": ws[:ult + 1] if ult >= 0 else ws,
                       "gatilhos": [{"palavra": x.get("palavra", ""), "t": t(x["ms"])} for x in gs]})
-        if it.get("componente"):
-            proprios.append(it["componente"])
+        c = it.get("componente") or ""
+        if c.startswith("hf:"):  # bloco pronto do catálogo: sub-composição no tempo do item, fora do mapa.js
+            itens.pop()
+            out_h.append(pronto(ctx, "hf-" + it["id"], c[3:], t(it["inicio_ms"]), t(it["fim_ms"]) - t(it["inicio_ms"]), it.get("variaveis")))
+            ctx["prontos"].append(it["id"])
+        elif c:
+            proprios.append(c)
     ctx["sem_legenda_ms"] = [(it["inicio_ms"], it["fim_ms"]) for it in m["itens"] if it["formato"] == "enfase"]
     out_h.append('<div id="mapa" style="position:absolute;inset:0;z-index:40;pointer-events:none"></div><script src="assets/mapa.js"></script>')
     for c in dict.fromkeys(proprios):
         out_h.append('<script src="mapa/%s.js"></script>' % c)
     return ["const ITENS = %s;" % json.dumps(itens, ensure_ascii=False),
-            "ITENS.forEach((it) => { if (it.componente && !window[it.componente]) throw new Error('mapa: componente ' + it.componente + ' não carregou (hf/mapa/' + it.componente + '.js)');"
+            "%s ITENS.forEach((it) => { if (it.componente && !window[it.componente]) throw new Error('mapa: componente ' + it.componente + ' não carregou (hf/mapa/' + it.componente + '.js)');"
             " const C = (it.componente && window[it.componente]) || HFMapa.PADRAO[it.formato];"
-            " if (!C) throw new Error('mapa: sem componente para ' + it.id); C(tl, it); window.__atlas.camadas.push(it.id); });"]
+            " if (!C) throw new Error('mapa: sem componente para ' + it.id); C(tl, it); window.__atlas.camadas.push(it.id); });"
+            % "".join("window.__atlas.camadas.push(%s);" % json.dumps(x) for x in ctx["prontos"])]
 
 
 def legenda(ctx, out_h, css):
@@ -266,7 +288,7 @@ def gerar(proj, com_legenda=True, escala=1.0):
            "camera": ler(proj / "plano/camera.json"), "mapa": ler(proj / "plano/mapa.json"), "palavras": ler(proj / "audio/palavras.json"),
            "com_legenda": com_legenda and brief.get("legenda") not in (False, "propria"),  # false = sem; "propria" = componente do mapa faz o papel (lê a variável `legenda`)
            "nome": brief.get("marca") or brief.get("nome") or "", "faltando": [], "avisos": [],
-           "brief": brief, "planos_proprios": []}
+           "brief": brief, "planos_proprios": [], "prontos": []}
     tema = tema_css(proj, ctx["avisos"])
     m = re.search(r'--video-perfil:\s*"(\w+)"', tema)
     ctx["perfil"] = brief.get("perfil") or (m.group(1) if m else "impacto")
@@ -275,12 +297,12 @@ def gerar(proj, com_legenda=True, escala=1.0):
         f = ctx["edl"]["fontes"][t["fonte"]]
         if not (proj / (f.get("proxy") or f["arquivo"])).is_file():
             ctx["faltando"].append("EDL: %s" % (f.get("proxy") or f["arquivo"]))
-    sem_midia = [p["id"] for p in (ctx["shot"] or {}).get("planos", []) if p.get("rota") == "ia" and not p.get("midia")]
-    if ctx["faltando"] or sem_midia:
-        sys.exit("erro: mídia que não existe (%s)%s" % (", ".join(dict.fromkeys(ctx["faltando"])) or "-",
-                 "; planos ia sem midia: %s" % ", ".join(sem_midia) if sem_midia else ""))
     extras_h, css = ['<script src="assets/receitas.js"></script>'] + ['<script src="planos/%s.js"></script>' % x for x in ctx["planos_proprios"]], []
     js = pl_js + camera(ctx) + mapa(ctx, extras_h) + legenda(ctx, extras_h, css)
+    sem_midia = [p["id"] for p in (ctx["shot"] or {}).get("planos", []) if p.get("rota") == "ia" and not p.get("midia")]
+    if ctx["faltando"] or sem_midia:
+        sys.exit("erro: mídia ou bloco que não existe (%s)%s" % (", ".join(dict.fromkeys(ctx["faltando"])) or "-",
+                 "; planos ia sem midia: %s" % ", ".join(sem_midia) if sem_midia else ""))
     esperadas = ["planos"] + ["plano-" + x for x in ctx["planos_proprios"]] + (["camera"] if ctx.get("cam_plano") else []) + [i["id"] for i in (ctx["mapa"] or {}).get("itens", [])] \
         + (["legenda"] if ctx["com_legenda"] and ctx["palavras"] else [])
     # som = só o mix.wav; antes do mix (prévia do corte), a voz editada

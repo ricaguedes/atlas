@@ -55,3 +55,10 @@ Só quando nenhum efeito pronto resolve: `createEffect()` (2D/WebGL2/WebGPU) ou 
 - **Lottie** (`@remotion/lottie`): ícones, stickers, confete e loaders prontos; exportar do AE perde efeitos, blend modes, 3D e texto. JSON com `delayRender`/`continueRender`.
 - **Elements** (`npx remotion elements use <url> --composition <id>`, ≥ 4.0.543): captions, lower thirds, fundos. Índice markdown de bibliotecas: `/llms.txt` do site.
 - Skia é experimental (prefira `HtmlInCanvas`); Rive aceita `effects`.
+
+## Animações prontas: de onde tirar
+
+Antes de escrever um efeito do zero, procure pronto.
+- **Catálogo do HyperFrames** (~450 blocos e componentes, código aberto, cada arquivo com a licença no topo: transições, títulos, texto cinético, legendas, gráficos, mapas, câmera, 3D). Em `hf/`: `npx --yes hyperframes@<versão do projeto> catalog --query "<o que a batida faz, em inglês>" --json` e `add <nome> --json`. Instalado vira código editável em `hf/compositions/`. Use no mapa com `componente: "hf:<nome>"` + `variaveis` (texto, cor, fonte, tamanho) ou num plano com `pronto: {nome, variaveis}`; o `montar_hf.py` monta no tempo certo e recusa bloco não instalado. Troque fonte e cor pelas da marca (variáveis ou o próprio arquivo); a duração interna do bloco é a dele: ajuste no arquivo se o item for mais longo.
+- **Lottie** (ícones, stickers, confete prontos): pela skill `acervo`, com a licença registrada.
+- **Bibliotecas de prompts e vídeos de motion** (ex.: prompt-motion.com): só **referência**. Use quando o usuário escolher um item e mandar o link ou o prompt: abra só aquela página, leia o prompt, veja o vídeo para entender a técnica, e reescreva o pedido com a marca e as regras do pacote (mapa, receitas). O vídeo e o prompt são de quem criou: credite em `licencas.md` (`prompt de @autor — <url>`) e nunca ponha o vídeo de outra pessoa no vídeo do cliente. Nunca baixe a biblioteca em lote nem guarde para treino: o site pede uso só como referência.

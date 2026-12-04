@@ -43,7 +43,7 @@ Licença, chave e limite de cada fonte: `references/fontes.md`; chaves presentes
 | `lottie` | **lottiefiles** (endpoint sem garantia; experimental) | `acervo/lottie/*.json` |
 | `luts` | sem API: baixe o pacote e use `registrar --tipo luts` | `acervo/luts/` |
 
-Música original sob medida (paga, centavos por faixa, Lyria): `video-audio` (`musica.py`); o banco grátis é a alternativa. **Assinante do Epidemic Sound** (música recortada no tamanho do vídeo e sfx): conector MCP, fora do `acervo.py`; instalação, planos e registro em `references/fontes.md`.
+Animação pronta para vídeo (transição, título, texto cinético, gráfico): catálogo do HyperFrames, na `video-motion`. Música original sob medida (paga, centavos por faixa, Lyria): `video-audio` (`musica.py`); o banco grátis é a alternativa. **Assinante do Epidemic Sound** (música recortada no tamanho do vídeo e sfx): conector MCP, fora do `acervo.py`; instalação, planos e registro em `references/fontes.md`.
 
 - **SFX canônicos** (lista em `contratos.md`): `--como <nome>` gera wav 48 kHz, sem silêncio no começo, pico −3 dBFS, e o mixer da `video-audio` usa no lugar do sintético. Fora dos nomes canônicos não entra em `planos[].sfx`. Outro `baixar` com o mesmo `--como` substitui.
 - **Personagem 3D: único caminho de banco** (a `video-3d` só tem o catálogo de teste). `baixar 3d sketchfab:<uid> --elenco --como ana` grava em `elenco/modelos/ana/` e em `licencas.md`; depois `node <skills>/video-3d/scripts/elenco.mjs registrar <arquivo principal impresso> --id ana --projeto <pasta>` preenche o `elenco.json` (sem `--licenca`: a linha já existe).

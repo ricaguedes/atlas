@@ -100,7 +100,7 @@ Linhas `caminho: editar | motion | 3d | vfx`, `etapa: brief | material | roteiro
       "midia": "brutos/video/x.mp4#4.0-6.5 | plano/edl.json | gerado/ia/p01_v02.mp4",
       "vfx": ["recorte-pessoa", "texto-atras"],
       "sfx": ["hit@fim"],
-      "transicao_saida": "corte | whip | fade | zoom", "fundo": "opcional (motion): xadrez | grade | pontos | listras | gradiente, ou {tipo, tam, direcao, respirar, girar}",
+      "transicao_saida": "corte | whip | fade | zoom", "fundo": "opcional (motion): xadrez | grade | pontos | listras | gradiente, ou {tipo, tam, direcao, respirar, girar}", "pronto": "opcional: {nome, variaveis} de bloco do catálogo do HyperFrames",
       "prompt_ia": "opcional", "prompt_ia_frame_ini": "opcional", "prompt_ia_frame_fim": "opcional"
     }
   ]
@@ -165,7 +165,7 @@ Plano das animações (video-motion), aprovado **antes** de animar; ids estávei
 ```json
 { "versao": 1, "edl_duracao_ms": 61230, "gancho_fim_ms": 4200, "fechamento_ms": 52000,
   "itens": [ { "id": "mo01", "inicio_ms": 800, "fim_ms": 4100, "formato": "tela-cheia | sobreposicao | lateral-esq | lateral-dir | enfase",
-               "conceito": "ideia visual em 1 frase, nascida desta fala", "componente": "Mo01", "gatilhos": [ { "palavra": "triplicou", "ms": 2350 } ],
+               "conceito": "ideia visual em 1 frase, nascida desta fala", "componente": "Mo01 | hf:<bloco do catálogo> (+ variaveis)", "gatilhos": [ { "palavra": "triplicou", "ms": 2350 } ],
                "saida": "corte | cima | baixo | esq | dir | vira", "camera": "intenção (antes/durante/depois)", "status": "proposto | aprovado | feito",
                "storyboard": { "camadas": "…", "camera": "…", "batidas": [ { "ms": 2350, "evento": "trava", "forca": "forte" } ], "heroi": "…", "vida": "…", "saida": "…" } } ],
   "camera": [ { "id": "cam01", "tipo": "punch | trava | zoom", "ms": 6100, "fim_ms": 7000, "palavra": "nunca" } ] }

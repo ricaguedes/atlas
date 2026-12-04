@@ -2,6 +2,10 @@
 
 Uma linha por mudança. A versão sobe em `VERSION` a cada release.
 
+## 2.5.0 - 2026-12-04
+- Animações prontas: o vídeo usa blocos e componentes do catálogo do HyperFrames (~450, código aberto: transições, títulos, texto cinético, legendas, gráficos, câmera, 3D). Busca por `catalog`, instala com `add` (vira código editável), entra no mapa com `componente: "hf:<nome>"` + `variaveis` ou num plano com `pronto`; o `montar_hf.py` monta no tempo certo e recusa bloco não instalado.
+- Bibliotecas de prompts e vídeos de motion (ex.: prompt-motion.com) entram só como referência: o item que o usuário escolher é lido, reescrito com a marca e creditado; nada de baixar em lote nem usar o vídeo de outra pessoa.
+
 ## 2.4.0 - 2026-12-04
 - Catálogo em níveis: as 8 etapas de vídeo (`video-editar`, `video-roteiro`, `video-audio`, `video-motion`, `video-3d`, `video-ia`, `video-vfx`, `video-revisao`) saem da lista que o assistente vê (`disable-model-invocation: true` no Claude Code); a skill `video` é a porta de todo pedido de vídeo, inclusive de uma etapa só (cortar silêncios, legendar, narrar, trilha, efeito, revisão), e abre a etapa certa. Menos descrições no contexto de toda conversa e nenhuma etapa disputando o pedido com a porta. O usuário ainda chama cada etapa com `/nome`; o Codex ignora o campo.
 - `checar_pacote.py` exige o campo nas etapas internas (lista `INTERNAS`) e recusa nas portas; ESPEC documenta os níveis.
