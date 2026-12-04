@@ -2,6 +2,13 @@
 
 Uma linha por mudança. A versão sobe em `VERSION` a cada release.
 
+## 2.3.0 - 2026-12-04
+- Explicador em colagem (60–90 s): estrutura no `roteiro` (reconhecer → cavar → história → objeto real → mecanismo → virada → tese → fecho que espelha a abertura) e montagem na `video-motion` (receitas de quadro, piso contra cara de slide, contrato do zoom na foto, movimento em degraus de 12 fps, destaques que entram animados). Ideias estudadas do vox-explainer (comunidade HyperFrames, Apache-2.0), reescritas; as cores e fontes são sempre da marca.
+- Plano contínuo (o vídeo que não corta): cada passagem é desenhada para algo sobreviver e virar a próxima batida, uma câmera só, 3 conceitos antes da sequência; `saida: "vira"` no mapa e `Receitas.vira`. Princípio inspirado no onetake (licença não comercial: nada do código entra no Atlas).
+- Receitas novas no HyperFrames: `degraus` (12 fps sobre curva suave), `circulo` de destaque, `seta` desenhada com rótulo e `vira`.
+- Estilo `papercraft` no catálogo, feito pela skill externa papercraft (MIT), instalável pela `criar-skill`.
+- `criar-skill`: skill de fora maior que o padrão do Atlas instala com aviso (só estrutura, segredo e risco bloqueiam); citação com curinga (`assets/x/*.jpg`) não vira falso "arquivo não existe".
+
 ## 2.2.0 - 2026-12-03
 - Render final na qualidade máxima por padrão (CRF 10, quadros das fontes em PNG) e sem `best-effort`: o HyperFrames recusa gravar com vídeo, imagem ou fonte ainda carregando e a mensagem diz qual mídia falhou. Sem espaço em disco para extrair em PNG, cai para JPG com aviso de quanto liberar.
 - Trava do roteiro: com `plano/roteiro.json`, o render final recusa sem "roteiro aprovado" registrado no `projeto.md` (`--sem-aprovacao` explícito registra a exceção). Pedidos diretos sem roteiro (cortar silêncios, legendar) seguem sem trava.
@@ -11,13 +18,6 @@ Uma linha por mudança. A versão sobe em `VERSION` a cada release.
 - QA: acusa fala cortada no fim (calibrado em narração real; sem voz isolada diz "não medido", nunca aprova) e, na entrega, versão sem legenda com fundo diferente da com legenda (elemento visual preso à legenda).
 - A entrega aprovada registra-se sozinha no estúdio (só a 1ª de cada projeto).
 - Método: o prompt de cada agente lista todas as skills da etapa e as regras do cliente do estúdio (a skill que fica fora do prompt não é seguida).
-
-## 2.2.0 - 2026-12-04
-- Explicador em colagem (60–90 s): estrutura no `roteiro` (reconhecer → cavar → história → objeto real → mecanismo → virada → tese → fecho que espelha a abertura) e montagem na `video-motion` (receitas de quadro, piso contra cara de slide, contrato do zoom na foto, movimento em degraus de 12 fps, destaques que entram animados). Ideias estudadas do vox-explainer (comunidade HyperFrames, Apache-2.0), reescritas; as cores e fontes são sempre da marca.
-- Plano contínuo (o vídeo que não corta): cada passagem é desenhada para algo sobreviver e virar a próxima batida, uma câmera só, 3 conceitos antes da sequência; `saida: "vira"` no mapa e `Receitas.vira`. Princípio inspirado no onetake (licença não comercial: nada do código entra no Atlas).
-- Receitas novas no HyperFrames: `degraus` (12 fps sobre curva suave), `circulo` de destaque, `seta` desenhada com rótulo e `vira`.
-- Estilo `papercraft` no catálogo, feito pela skill externa papercraft (MIT), instalável pela `criar-skill`.
-- `criar-skill`: skill de fora maior que o padrão do Atlas instala com aviso (só estrutura, segredo e risco bloqueiam); citação com curinga (`assets/x/*.jpg`) não vira falso "arquivo não existe".
 
 ## 2.1.0 - 2026-12-02
 - Motion com nome: glossário na `video-motion` liga o que as pessoas pedem (fundo xadrez rolando, loop sem emenda, fundo que respira, pop-in, overshoot, squash & stretch, sticker e colagem, parallax, cursor clicando, máquina de escrever, marca-texto, contador, tremido de desenho, texto cinético, máscara, whip, speed ramp, easing e curvas Bézier) aos números e à receita de cada motor.
