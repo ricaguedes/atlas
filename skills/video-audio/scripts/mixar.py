@@ -10,7 +10,8 @@ Nomes canônicos: whoosh whip hit riser pop ding click sub-drop; outro nome é e
 é sintetizado (audio/.cache/sfx). Alinhamento pelo papel no instante do evento: whoosh/whip com o PICO de energia
 (medido), riser terminando, os demais com o ATAQUE (1ª amostra a -30 dB do pico). Whoosh em transicao_saida whip/zoom é
 automático, com o pico na emenda (início do plano seguinte + T/2, T=10). A trilha recua 6 dB nos 5 frames antes de cada
-hit/sub-drop. Os sintéticos têm 3 tomadas por nome, reveladas em ordem (a n-ésima vez que o nome aparece usa a n mod 3).
+hit/sub-drop e some nos planos com "trilha": "para" (parada seca).
+Os sintéticos têm 3 tomadas por nome, reveladas em ordem (a n-ésima vez que o nome aparece usa a n mod 3).
 Avisos de sfx: densidade (momentos, não sfx: corpo 1 a cada 2,5 s, gancho 1 a cada 1,2 s), mesmo arquivo em menos de 20 s,
 mais de 3 sfx no mesmo instante, sfx mais alto que a voz, som que não cabe antes do evento.
 Sem audio/narracao.wav usa audio/voz_editada.wav (caminho editar); sem nenhuma o mix sai só com trilha e sfx.
@@ -153,6 +154,13 @@ def avisar_mais_alto_que_voz(ev: List[dict], voz: Path, sfx: Path, avisos: List[
 def janelas_recuo(ev: List[dict], fps: float) -> List[Tuple[float, float]]:
     """[início, fim] em s dos RECUO_FRAMES antes de cada hit/sub-drop."""
     return sorted((max(0.0, e["t"] - RECUO_FRAMES / fps), e["t"]) for e in ev if e["nome"] in _sfx.IMPACTOS)
+
+
+def janelas_parada(shot: dict) -> List[Tuple[float, float]]:
+    """[início, fim] em s dos planos com "trilha": "para" (parada seca: a trilha some no corte e volta no plano seguinte)."""
+    fps = float(shot["fps"])
+    return [(p["inicio_frame"] / fps, (p["inicio_frame"] + p["duracao_frames"]) / fps) for p in shot.get("planos", [])
+            if p.get("trilha") == "para" and p.get("inicio_frame") is not None and p.get("duracao_frames")]
 
 
 def expr_recuo(janelas: List[Tuple[float, float]], db: float, rampa: float = 0.02) -> str:
@@ -298,6 +306,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                 ff(["-i", str(fim), "-af", "asetnsamples=n=256:p=0,volume='%s':eval=frame" % expr_recuo(rec, a.recuo_db), "-c:a", "pcm_f32le", str(T / "mus_r.wav")])
                 fim = T / "mus_r.wav"
                 info["recuos"] = [{"de_s": round(x, 3), "ate_s": round(y, 3)} for x, y in rec]
+            par = janelas_parada(shot) if shot else []
+            if par:
+                ff(["-i", str(fim), "-af", "asetnsamples=n=256:p=0,volume='%s':eval=frame" % expr_recuo(par, 80, 0.01), "-c:a", "pcm_f32le", str(T / "mus_p.wav")])
+                fim = T / "mus_p.wav"
+                info["paradas"] = [{"de_s": round(x, 3), "ate_s": round(y, 3)} for x, y in par]
             rel["trilha_info"] = info
             entradas.append(fim)
             if registrar_licenca(base, trilha, a.trilha_licenca, "A CONFIRMAR — trilha sem licença registrada (use --trilha-licenca)", avisos):

@@ -30,6 +30,7 @@ Leia para texto além do `StaggerText`/`MaskLine`, legenda, fontes ou tamanhos.
 - **Tracking animado**: `letterSpacing` de 0,22 em → −0,01 em ao entrar (fecha e "puxa"). Display grande: −0,01 a −0,03 em; caixa-alta pequena: +0,05 a +0,12 em.
 - **Peso variável**: `interpolate(frame, range, [300,800], {outputType: 'font-weight'})` em fonte variável.
 - **Largura**: `fitText({text, withinWidth, fontFamily, fontWeight})` devolve `fontSize`; carregue a fonte antes (`await loadFont().waitUntilDone()` em `calculateMetadata`/`delayRender`).
+- **Palavra de acento em outra fonte**: a frase em sans caixa-alta e só a palavra-chave numa serifa itálica (papel `fonte.acento` do design; no HF `var(--fonte-acento)`), na cor de destaque, ~1,4× maior e na própria linha. Uma por frase, só a palavra que carrega a ideia (o "sim", o nome do conceito); a frase constrói palavra a palavra recentrando e o acento chega por último.
 - **Ênfase por palavra**: palavra-chave `scale 1 → 1,12 → 1` em 6–8 f + cor de destaque (só nela).
 - `text-wrap: balance` (sem órfã); números `fontVariantNumeric: 'tabular-nums'`.
 - Entrelinha 1,05–1,15 (display), 1,2–1,25 (legenda). Alinhamento: centro para frases curtas, esquerda para listas, nunca justificado.

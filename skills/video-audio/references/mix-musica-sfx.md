@@ -7,7 +7,7 @@ Dono único dos números de mix e da fórmula do BPM.
 1. **Voz**: `highpass 80 Hz` + compressor leve (razão 2), ganho para `--voz-lufs` (−16), estéreo, silêncio até o fim. Duração do mix = `max(narração, fim do shotlist)`. `--limpar-voz` (celular) troca por: highpass 100 Hz, `afftdn` (−14 dB; piso medido nas pausas da gravação) ou `arnndn` se `ARNNDN_MODELO` apontar um `.rnnn`, de-esser, EQ de presença (+2,5 dB em 3,2 kHz) e compressor razão 3. Sem narração, pulada.
 2. **Trilha**: loop até a duração, `afade` de entrada (0,5 s) e saída (1,5 s), ganho para `--trilha-lufs` (−22 LUFS na trilha inteira; sem voz, −2 LU do alvo).
 3. **Ducking**: `sidechaincompress` pela voz, razão 4:1, ataque 60 ms, soltura 350 ms; limiar de `--duck-db` (12) para voz típica (~ −20 dBFS RMS). O relatório mede o abaixamento real (trilha dentro das falas, sem 150 ms de cada ponta, com e sem ducking).
-4. **Recuo antes do impacto**: a trilha cai `--recuo-db` (6 dB, rampa de 20 ms) nos 5 frames antes de cada `hit` e `sub-drop` (0 desliga).
+4. **Recuo antes do impacto**: a trilha cai `--recuo-db` (6 dB, rampa de 20 ms) nos 5 frames antes de cada `hit` e `sub-drop` (0 desliga). **Parada seca**: plano com `"trilha": "para"` fica sem trilha (rampa de 10 ms).
 5. **SFX**: `adelay` na posição do shotlist (alinhada pelo papel, abaixo), ganho `--sfx-db` (−12 dB) + o ajuste de cada som (tabela abaixo); sintéticos com pico −3 dBFS. Depois do mix, compara cada sfx com a voz (aviso se mais alto).
 6. **Soma** sem normalização (`amix normalize=0`). Picos que impedem o alvo (loudnorm linear não sobe sem estourar o true peak): ganho antes e limitador (teto −1,7 dBFS, ataque 5 ms), com aviso. Depois **loudnorm em 2 passes** (mede; aplica `measured_*` com `linear=true`) e medida final com `ebur128` (LUFS integrado, LRA, true peak). Saída `pcm_s16le` 48 kHz estéreo.
 
@@ -64,6 +64,17 @@ Junta, no tempo do vídeo final, só o que **aparece**; escreve `plano/sfx-propo
 - **Poda:** maior peso primeiro, dentro da regra de densidade; o que perde vira linha em "Descartados" com o motivo. Sem saída de mesmo papel (whoosh↔whip, pop↔click), o repetido em 20 s sai.
 - **Revisão por número:** `--ajustar "sfx05 tira"`, `"sfx03 um frame antes"`, `"sfx03 2 frames depois"`, `"sfx07 troca"` (outro som do mesmo papel). Nível em dB não existe no shotlist: `--sfx-db`. `--aplicar` troca só o que veio da rodada anterior; `sfx` que já estava no shotlist fica e conta como fixo.
 - **Biblioteca do usuário:** `--indexar <pasta>` grava `audio/sfx/indice.json` (duração útil sem o silêncio inicial, tempo até o pico, forma seco/sino/crescendo). Escolher o arquivo por evento ainda não existe: o shotlist só aceita o nome canônico (um arquivo por nome). Com CLAP instalado, `--buscar "<descrição em inglês>"` ordena a biblioteca por semelhança (`ferramentas-audio.md`).
+
+## Padrões medidos (vlog-documentário longo)
+
+Medidos com `separar.py` (voz × resto) e espectrograma num perfil de ~44 min de um canal grande; servem de alvo quando o pedido é "nesse estilo".
+- **A trilha muda de nível por trecho, não fica fixa:** o que não é voz soma ~−26 LUFS na abertura e na apresentação e cai para −32 a −39 LUFS no corpo do vlog (6–13 dB a menos). Sob a voz, o ducking medido foi ~9 dB.
+- **SFX não vai em todo corte:** só ~1 em cada 3 cortes tem um evento sonoro acima do acaso. O som marca **troca de bloco e revelação**, não a montagem miúda.
+- **Troca de bloco = `riser` (~0,5–0,6 s) que termina exatamente no corte + `hit`/`sub-drop` com ruído no quadro do corte, e a música troca ali** (outra faixa ou outra parte da mesma). É o maior evento de cada bloco.
+- **Parada seca:** na resposta de uma pergunta de efeito, a trilha (e o grave por baixo) corta a zero no corte da resposta; a fala entra no silêncio. Vale mais que qualquer impacto.
+- **Grave de tensão:** sob a frase provocadora, um grave sustentado (~2 s, < 150 Hz) entra com a frase e sai com ela.
+- **`whoosh` agudo** (energia de 5 a 14 kHz) no corte que entra num gráfico de tela cheia; **`ding`** (sino tonal) na frase de efeito escrita em acento.
+- No `eventos_sfx.py`: marque esses pontos em `storyboard.batidas` com `forca` "forte" e deixe a densidade do corpo baixa; a parada seca é `"trilha": "para"` no plano da resposta, no shotlist (o `mixar.py` cala a trilha no plano inteiro, com rampa de 10 ms, e ela volta no plano seguinte).
 
 ## BPM e batidas
 

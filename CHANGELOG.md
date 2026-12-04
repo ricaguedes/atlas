@@ -2,6 +2,12 @@
 
 Uma linha por mudança. A versão sobe em `VERSION` a cada release.
 
+## 2.6.0 - 2026-12-04
+- Perfil documental e vlog longo (`video-motion/references/mapa.md` §15), medido quadro a quadro num vlog-documentário de ~44 min de um canal grande: abertura fria com falas fortes, apresentação densa com provas na tela, corpo de vlog com legenda simples e gráficos só para nome, rótulo, perfil social e pauta do dia; ritmo de cortes por trecho.
+- Receitas novas no HyperFrames: `contorno` (círculo à mão em volta do número ou frase num print), `rotulo` (fio fino até uma etiqueta curta), `nome` (crédito com cargo em serifa itálica), `riscar` (item da pauta cumprido) e `fundo: "chao"` (grade em perspectiva até o horizonte, palco para cartões).
+- Palavra de acento: frase em sans caixa-alta com só a palavra-chave em serifa itálica na cor de destaque (`tipografia-e-legenda.md`; papel `fonte.acento`).
+- Som: padrões medidos (trilha muda de nível por trecho, SFX só em troca de bloco e revelação, riser que termina no corte + impacto + troca de música, grave de tensão, whoosh agudo ao entrar em gráfico) e **parada seca**: `"trilha": "para"` num plano do shotlist cala a trilha ali (`mixar.py`, com teste).
+
 ## 2.5.0 - 2026-12-04
 - Animações prontas: o vídeo usa blocos e componentes do catálogo do HyperFrames (~450, código aberto: transições, títulos, texto cinético, legendas, gráficos, câmera, 3D). Busca por `catalog`, instala com `add` (vira código editável), entra no mapa com `componente: "hf:<nome>"` + `variaveis` ou num plano com `pronto`; o `montar_hf.py` monta no tempo certo e recusa bloco não instalado.
 - Bibliotecas de prompts e vídeos de motion (ex.: prompt-motion.com) entram só como referência: o item que o usuário escolher é lido, reescrito com a marca e creditado; nada de baixar em lote nem usar o vídeo de outra pessoa.

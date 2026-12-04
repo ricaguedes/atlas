@@ -153,6 +153,17 @@ class Mix(unittest.TestCase):
             a0 = pcm(d / "audio" / "mix.wav", "bandpass=f=1000:width_type=h:w=60")
             self.assertLess(abs(rms_db(a0, t - 1.0, t - 0.4) - rms_db(a0, t - 5 / FPS + 0.03, t - 0.01)), 0.5)
 
+    def test_parada_seca_cala_a_trilha_no_plano(self):
+        with tempfile.TemporaryDirectory() as td:
+            pb = dict(plano("b", 90, 60), trilha="para")
+            d = projeto(td, [plano("a", 0, 90), pb, plano("c", 150, 90)], trilha=True)
+            self.roda(d)
+            a = pcm(d / "audio" / "mix.wav", "bandpass=f=1000:width_type=h:w=60")
+            tocando, parada, volta = rms_db(a, 1.5, 2.9), rms_db(a, 3.05, 4.95), rms_db(a, 5.1, 7.0)
+            self.assertGreater(tocando - parada, 40)
+            self.assertLess(abs(tocando - volta), 1.5)
+            self.assertEqual(json.loads((d / "rel.json").read_text())["trilha_info"]["paradas"], [{"de_s": 3.0, "ate_s": 5.0}])
+
     def test_limpar_voz_reduz_o_chiado(self):
         with tempfile.TemporaryDirectory() as td:
             d = projeto(td, [plano("a", 0, 150)])

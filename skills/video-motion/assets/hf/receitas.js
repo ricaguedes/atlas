@@ -22,11 +22,17 @@
     const sobra = t * 4;  // a camada é maior que a tela: o deslocamento e o giro nunca mostram borda
     camada.style.cssText = `position:absolute;left:${-sobra}px;top:${-sobra}px;width:${W + 2 * sobra}px;height:${H + 2 * sobra}px;`;
     if (tipo === "gradiente") camada.style.background = `radial-gradient(60% 50% at 30% 30%, color-mix(in srgb, var(--marca) 45%, transparent), transparent), radial-gradient(50% 50% at 75% 70%, color-mix(in srgb, var(--destaque) 35%, transparent), transparent), ${a}`;
-    else camada.style.background = PADROES[tipo](a, b, t);
+    else camada.style.background = PADROES[tipo === "chao" ? "grade" : tipo](a, b, t);
     el.prepend(camada);
+    if (tipo === "chao") {  // CHÃO 3D: a grade deitada em perspectiva, some no horizonte e corre na direção da câmera (palco de cartões)
+      el.style.background = a;
+      Object.assign(camada.style, { left: `${-W}px`, width: `${3 * W}px`, top: `${-4 * H}px`, height: `${5 * H + sobra}px` });  // fundo longo: chega ao horizonte
+      camada.style.maskImage = camada.style.webkitMaskImage = "linear-gradient(to top, #000 25%, transparent 70%)";
+      gsap.set(camada, { rotationX: 64, transformOrigin: `50% ${5 * H}px`, transformPerspective: 900 * k() });  // dobra na base da tela
+    }
     const ini = o.ini || 0, dur = o.dur, periodo = tipo === "xadrez" ? t * 2 : t;
     const passos = Math.max(1, Math.round((o.velocidade || 1) * dur / 2));  // ~1 ladrilho a cada 2 s, sempre um número inteiro: loop sem emenda
-    const dir = o.direcao || "diagonal", dx = dir === "vertical" ? 0 : periodo * passos, dy = dir === "horizontal" ? 0 : periodo * passos;
+    const dir = tipo === "chao" ? "vertical" : o.direcao || "diagonal", dx = dir === "vertical" ? 0 : periodo * passos, dy = dir === "horizontal" ? 0 : periodo * passos;
     const camadas = (camada.style.background.match(/gradient\(/g) || [1]).length;
     if (tipo !== "gradiente") {
       const p = { u: 0 };  // o padrão desliza dentro da camada (background-position): a camada não sai do lugar, nunca mostra borda
@@ -170,5 +176,71 @@
     tl.to(de, { opacity: 0, duration: dur * 0.35, ease: "none" }, t + dur * 0.5);
   }
 
-  window.Receitas = { fundo, popIn, squash, sticker, cursor, parallax, maquina, marcador, contador, tremido, sorteio, degraus, circulo, seta, vira };
+  // CONTORNO À MÃO: elipse de caneta que se desenha em volta do assunto (retângulo x, y, w, h em px), passa ~15% do ponto
+  // de partida e não fecha certinho (traço de mão, com semente). Para o número ou a frase da prova num print.
+  function contorno(tl, pai, t, x, y, w, h, cor = "var(--destaque)", semente = 3) {
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), r = sorteio(semente);
+    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible;z-index:55;";
+    const cx = x + w / 2, cy = y + h / 2, rx = w / 2 + 18 * k(), ry = h / 2 + 14 * k(), a0 = -2.4, voltas = 1.15, n = 48, pts = [];
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, a = a0 + u * voltas * 2 * Math.PI, e = 1 + (r() - 0.5) * 0.05 + u * 0.06;  // raio cresce: a ponta passa por fora
+      pts.push(`${(cx + rx * e * Math.cos(a)).toFixed(1)},${(cy + ry * e * Math.sin(a)).toFixed(1)}`);
+    }
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M" + pts.join(" L")); path.setAttribute("fill", "none"); path.setAttribute("stroke", cor);
+    path.setAttribute("stroke-width", 6 * k()); path.setAttribute("stroke-linecap", "round"); path.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(path); pai.appendChild(svg);
+    const L = 2 * Math.PI * Math.max(rx, ry) * voltas * 1.2;
+    path.style.strokeDasharray = L; path.style.strokeDashoffset = L;
+    tl.to(path, { strokeDashoffset: 0, duration: F(15), ease: "power2.inOut" }, t);
+    return svg;
+  }
+
+  // RISCAR (checklist): traço passa da esquerda para a direita sobre o item e o texto apaga para 55%. Item feito da pauta.
+  function riscar(tl, el, t, cor = "currentColor") {
+    el.style.backgroundImage = `linear-gradient(${cor}, ${cor})`;
+    el.style.backgroundRepeat = "no-repeat"; el.style.backgroundPosition = "0 55%";
+    tl.fromTo(el, { backgroundSize: `0% ${4 * k()}px` }, { backgroundSize: `100% ${4 * k()}px`, duration: F(8), ease: "power2.out", immediateRender: false }, t);
+    tl.to(el, { opacity: 0.55, duration: F(6), ease: "none" }, t + F(6));
+  }
+
+  // RÓTULO APONTADO: fio fino sai do ponto (x, y) da pessoa ou coisa e termina na etiqueta curta ("EU", nome).
+  // O fio se desenha em 8 f; a etiqueta entra com pop no fim dele. lado: 1 = direita, -1 = esquerda.
+  function rotulo(tl, pai, t, x, y, texto, lado = 1, cor = "var(--destaque)") {
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), L = 160 * k();
+    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible;z-index:55;";
+    const ln = document.createElementNS(ns, "line");
+    ln.setAttribute("x1", x); ln.setAttribute("y1", y); ln.setAttribute("x2", x + lado * L); ln.setAttribute("y2", y - L * 0.35);
+    ln.setAttribute("stroke", cor); ln.setAttribute("stroke-width", 3 * k()); ln.setAttribute("stroke-linecap", "round");
+    ln.style.strokeDasharray = L * 1.2; ln.style.strokeDashoffset = L * 1.2;
+    svg.appendChild(ln); pai.appendChild(svg);
+    tl.to(ln, { strokeDashoffset: 0, duration: F(8), ease: "power2.out" }, t);
+    const e = document.createElement("div");
+    e.textContent = texto;
+    e.style.cssText = `position:absolute;left:${x + lado * L}px;top:${y - L * 0.35}px;transform:translate(${lado > 0 ? "8%" : "-108%"},-50%);font-weight:800;font-size:${34 * k()}px;text-transform:uppercase;color:${cor};z-index:56;white-space:nowrap;`;
+    pai.appendChild(e);
+    popIn(tl, e, t + F(6), 1);
+    return svg;
+  }
+
+  // NOME (crédito de quem fala): nome em caixa-alta sobe por máscara; cargo embaixo, menor, na fonte de acento (serifa itálica)
+  // e na cor de destaque, 4 f depois. Perto da pessoa, nunca sobre o rosto. Sai em ~70% do tempo de entrada.
+  function nome(tl, pai, t, x, y, quem, cargo = "", fim = null) {
+    const caixa = document.createElement("div");
+    caixa.style.cssText = `position:absolute;left:${x}px;top:${y}px;z-index:56;line-height:1.05;`;
+    caixa.innerHTML = `<div style="overflow:hidden"><div class="n1" style="font-weight:800;font-size:${44 * k()}px;text-transform:uppercase;color:var(--texto);white-space:nowrap"></div></div>` +
+      (cargo ? `<div class="n2" style="font-family:var(--fonte-acento, Georgia, serif);font-style:italic;font-size:${30 * k()}px;color:var(--destaque);white-space:nowrap"></div>` : "");
+    caixa.querySelector(".n1").textContent = quem;
+    if (cargo) caixa.querySelector(".n2").textContent = cargo;
+    pai.appendChild(caixa);
+    const n1 = caixa.querySelector(".n1"), n2 = caixa.querySelector(".n2");
+    tl.set(n1, { yPercent: 110 }, 0);
+    tl.to(n1, { yPercent: 0, duration: F(12), ease: "expo.out" }, t);
+    if (n2) { tl.set(n2, { opacity: 0, y: 10 * k() }, 0); tl.to(n2, { opacity: 1, y: 0, duration: F(10), ease: "power3.out" }, t + F(4)); }
+    if (fim) tl.to(caixa, { opacity: 0, y: -12 * k(), duration: F(8), ease: "power3.in" }, fim - F(8));
+    return caixa;
+  }
+
+  window.Receitas = { fundo, popIn, squash, sticker, cursor, parallax, maquina, marcador, contador, tremido, sorteio, degraus, circulo, seta, vira,
+    contorno, riscar, rotulo, nome };
 })();

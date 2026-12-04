@@ -105,3 +105,12 @@ Para lançamento de produto, demonstração e teaser curtos. Em vez de cenas que
 - **Conceito antes da sequência:** proponha 3 ideias centrais diferentes (um elemento que se transforma em tudo; um movimento de câmera atravessando escalas; uma reação em cadeia em que cada batida é a colisão que inicia a próxima; a mesma imagem ganhando resolução) e deixe o usuário escolher.
 - Ritmo: batidas de tamanhos diferentes (tamanho igual = slide), pausas curtas que dão força às explosões, quadro com muito respiro (elementos pequenos, fundo grande), movimento acima de ~80 px por quadro só com desfoque de movimento.
 - No mapa: o item que costura leva `saida: "vira"` e o próximo item cita no `conceito` o que ele herdou; construa com `Receitas.vira` (o elemento de saída voa para o lugar e o tamanho do de entrada e troca por ele no meio do caminho).
+
+## 15. Perfil documental e vlog longo (acompanhar alguém, entrevista andando)
+
+Medido num perfil de ~44 min de um canal grande de vlog-documentário. Os gráficos são poucos e concentrados; quem segura o resto é a gravação.
+- **Abertura fria (0–20 s):** 4–6 falas fortes do personagem e de quem fala dele, cada uma num plano curto, com a frase escrita grande palavra a palavra e a palavra-chave em acento (`tipografia-e-legenda.md`). Uma pergunta e a resposta seca fecham a abertura; a trilha para no corte da resposta.
+- **Apresentação (20–60 s), a parte mais densa:** a narração conta quem é e cada fato vira prova na tela: foto do passado em cartões sobre `fundo: "chao"`, o logo citado como herói com fundo desfocado, print de notícia com `marcador` na frase e `contorno` no número, frase central sobre o vídeo escurecido e desfocado. Cortes a cada 2–5 s.
+- **Corpo (vlog):** legenda pequena embaixo (só a fala, sem animação), cortes a cada 7–10 s, gráfico só para: `nome` de cada pessoa nova (na 1ª aparição), `rotulo` para dizer quem é quem num plano aberto, cartão do perfil social ao lado da pessoa citada, uma frase-chave em acento por cena. A **pauta do dia** (checklist num canto, `riscar` no item cumprido) volta a cada bloco e dá o mapa do vídeo.
+- **Ritmo medido:** 13 cortes/min nos primeiros 10 min, 6–9/min depois; picos de troca de imagem nas montagens de transição (b-roll sem fala, cortes no tempo da trilha).
+- **Montagem de transição entre blocos:** 8–15 s de detalhes (mãos, objetos, ambiente) com desfoque de movimento, uma frase curta em acento, e a trilha sobe enquanto não há fala.
