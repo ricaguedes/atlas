@@ -89,6 +89,11 @@ HF = `assets/hf/receitas.js` (`Receitas.*`, num `hf/planos/<plano>.js` ou compon
 | punch-in, zoom na palavra | aproxima de repente na ênfase | +5–7%, assenta em ~0,3 s | câmera do mapa (`punch`) | `PunchIn` |
 | whip, chicote | troca de cena num giro rápido | T 10 f, mesma direção no vídeo todo | `transicao_saida: "whip"` | `TRANSICAO.whip` |
 | speed ramp | acelera, corta no quadro mais rápido, freia | `power4.in` ~1 s → `expo.out` ~1,5 s, velocidades casadas | `tl` (`transicoes-e-camera.md`) | `PRESET.pushCut` |
+| movimento "de colagem", em degraus, 12 fps | elemento anda em micro-paradas sobre curva suave; câmera lisa | 12 passos/s | `ease: Receitas.degraus("back.out(1.6)", dur)` | `posterize` |
+| círculo de destaque | círculo da cor de destaque abre por trás do assunto | 0,30 → 0,72 → 0,94 → 1 em ~0,45 s | `Receitas.circulo` | `scale` em degraus |
+| seta desenhada, callout | traço curvo se desenha e a ponta toca o assunto; rótulo ≤ 3 palavras | 12 f, em degraus | `Receitas.seta` | `trimPath` |
+| plano contínuo, one take, match cut, "um vira o outro" | algo da cena sobrevive e vira a próxima (sem corte) | 0,5–0,9 s `power3.inOut`; troca no meio | `Receitas.vira(tl, de, para, t)`; `saida: "vira"` no mapa | `MorphShape`/`FollowPath` |
+| explicador em colagem | papel, cartões, recortes, círculo como fio | `mapa.md` §13 | receitas acima | — |
 | easing, ease in/out, curva Bézier, graph editor | aceleração e freio em vez de velocidade constante | tabela acima e §Graph editor | ease do GSAP (`expo.out`…) | `EASE` |
 
 Combinação que funciona (estilo `sticker-colagem`): fundo `xadrez` rolando + recortes com `sticker` em cascata de 8 f + `squash` no pouso + texto com `popIn` forte + cursor clicando no CTA. Estilo de cada marca e o resto do catálogo: `<skills>/design/references/estilos.md`.

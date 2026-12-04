@@ -117,5 +117,58 @@
     for (let t = ini; t < ini + dur; t += passo) tl.set(el, { x: (r() * 2 - 1) * amp * k(), y: (r() * 2 - 1) * amp * k(), rotation: (r() * 2 - 1) * amp * 0.4 }, t);
   }
 
-  window.Receitas = { fundo, popIn, squash, sticker, cursor, parallax, maquina, marcador, contador, tremido, sorteio };
+  // DEGRAUS (12 fps sobre curva suave): o elemento anda em micro-paradas, cara de colagem; a câmera continua lisa.
+  // Use como ease: tl.to(el, {..., ease: Receitas.degraus("back.out(1.6)", 0.3)}).
+  function degraus(base, dur, fps = 12) {
+    const e = gsap.parseEase(base), n = Math.max(1, Math.round(dur * fps));
+    return (p) => e(Math.floor(p * n) / n);
+  }
+
+  // CÍRCULO DE DESTAQUE: abre por trás do assunto em degraus (0,30 → 0,72 → 0,94 → 1 em ~0,45 s); é o fio do explicador.
+  function circulo(tl, pai, t, cx, cy, raio) {
+    const c = document.createElement("div");
+    c.style.cssText = `position:absolute;left:${cx - raio}px;top:${cy - raio}px;width:${2 * raio}px;height:${2 * raio}px;border-radius:50%;background:var(--destaque);z-index:0;`;
+    pai.prepend(c);
+    tl.set(c, { scale: 0 }, 0);
+    tl.to(c, { keyframes: [{ scale: 0.30, duration: F(4) }, { scale: 0.72, duration: F(4) }, { scale: 0.943, duration: F(3) }, { scale: 1, duration: F(3) }], ease: "none" }, t);
+    return c;
+  }
+
+  // SETA DESENHADA com rótulo (≤ 3 palavras): o traço se desenha e a ponta toca o assunto (x2, y2). Cor padrão: contorno
+  // (escura, para papel claro); em fundo escuro passe "var(--texto)".
+  function seta(tl, pai, t, x1, y1, x2, y2, rotulo = "", cor = "var(--contorno)") {
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), w = 6 * k();
+    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible;z-index:55;";
+    const mx = (x1 + x2) / 2 + (y2 - y1) * 0.25, my = (y1 + y2) / 2 - (x2 - x1) * 0.25;  // curva: arco suave
+    const ang = Math.atan2(y2 - my, x2 - mx), pa = 26 * k();
+    const d = `M${x1},${y1} Q${mx},${my} ${x2},${y2} M${x2 - pa * Math.cos(ang - 0.5)},${y2 - pa * Math.sin(ang - 0.5)} L${x2},${y2} L${x2 - pa * Math.cos(ang + 0.5)},${y2 - pa * Math.sin(ang + 0.5)}`;
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d); path.setAttribute("fill", "none"); path.setAttribute("stroke", cor);
+    path.setAttribute("stroke-width", w); path.setAttribute("stroke-linecap", "round"); path.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(path); pai.appendChild(svg);
+    const L = 4000;
+    path.style.strokeDasharray = L; path.style.strokeDashoffset = L;
+    tl.to(path, { strokeDashoffset: 0, duration: F(12), ease: degraus("power2.out", F(12)) }, t);
+    if (rotulo) {
+      const r = document.createElement("div");
+      r.textContent = rotulo;
+      r.style.cssText = `position:absolute;left:${x1}px;top:${y1}px;transform:translate(-50%,-120%);font-weight:800;font-size:${40 * k()}px;text-transform:uppercase;color:${cor};z-index:56;white-space:nowrap;`;
+      pai.appendChild(r);
+      popIn(tl, r, t - 0.05, 2);
+    }
+    return svg;
+  }
+
+  // VIRA (plano contínuo): o elemento `de` voa até o lugar e o tamanho de `para` e troca por ele no meio do caminho.
+  // Medido no DOM (FLIP): funciona com qualquer par de elementos já posicionados.
+  function vira(tl, de, para, t, dur = 0.7) {
+    const a = de.getBoundingClientRect(), b = para.getBoundingClientRect();
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    tl.set(para, { opacity: 0 }, 0);
+    tl.to(de, { x: dx, y: dy, scaleX: b.width / a.width, scaleY: b.height / a.height, duration: dur, ease: "power3.inOut" }, t);
+    tl.fromTo(para, { opacity: 0 }, { opacity: 1, duration: dur * 0.35, ease: "none", immediateRender: false }, t + dur * 0.5);
+    tl.to(de, { opacity: 0, duration: dur * 0.35, ease: "none" }, t + dur * 0.5);
+  }
+
+  window.Receitas = { fundo, popIn, squash, sticker, cursor, parallax, maquina, marcador, contador, tremido, sorteio, degraus, circulo, seta, vira };
 })();

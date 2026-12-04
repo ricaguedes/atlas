@@ -34,7 +34,7 @@ PESO = {"leve": 1, "media": 2, "forte": 3}
 ALT = {"whoosh": "whip", "whip": "whoosh", "pop": "click", "click": "pop"}      # mesmo papel, outro arquivo
 RISER_S = 2.0
 RESPIRO_S = 0.5
-SAIDAS_COM_MOVIMENTO = ("cima", "baixo", "esq", "dir")
+SAIDAS_COM_MOVIMENTO = ("cima", "baixo", "esq", "dir", "vira")  # vira = o elemento voa e vira o próximo (plano contínuo)
 NUMEROS = {"um": 1, "uma": 1, "dois": 2, "duas": 2, "tres": 3, "três": 3}
 
 

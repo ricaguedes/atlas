@@ -32,6 +32,17 @@ class TestSkill(unittest.TestCase):
             (p / arq).write_text(txt, encoding="utf-8")
         return p
 
+    def test_skill_de_fora_grande_instala_com_aviso(self):
+        p = self.skill("grandona", corpo=BOA.format(n="grandona") + "linha\n" * 400 + "veja `assets/galeria/*.jpg`\n")
+        (p / "references").mkdir()
+        for i in range(7):
+            (p / "references" / ("r%d.md" % i)).write_text("x\n" * 300)
+        r = self.rodar("instalar", str(p))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)          # tamanho não bloqueia skill de fora
+        self.assertIn("aviso (fora do padrão", r.stdout)
+        self.assertIn("SKILL.md passa", r.stdout)
+        self.assertNotEqual(self.rodar("validar", str(p)).returncode, 0)  # para a skill que o usuário cria, continua erro
+
     def test_instala_lista_e_remove(self):
         p = self.skill("ata-reuniao")
         r = self.rodar("instalar", str(p), "--quando", "reunião vira ata")

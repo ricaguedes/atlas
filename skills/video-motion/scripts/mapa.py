@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
 import tempo  # noqa: E402  linha do tempo única
 
 FORMATOS = {"tela-cheia", "sobreposicao", "lateral-esq", "lateral-dir", "enfase"}
-SAIDAS = {"corte", "cima", "baixo", "esq", "dir"}
+SAIDAS = {"corte", "cima", "baixo", "esq", "dir", "vira"}
 STATUS = {"proposto", "aprovado", "feito"}
 CAMERA = {"punch", "trava", "zoom"}
 PADRAO = {"enfase": "Enfase", "sobreposicao": "Card", "lateral-esq": "Card", "lateral-dir": "Card", "tela-cheia": "TelaCheia"}

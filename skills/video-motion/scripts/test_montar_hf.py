@@ -93,7 +93,7 @@ class MotorHF(unittest.TestCase):
             p = projeto(d, planos)
             (p / "plano/brief.json").write_text(json.dumps({"perfil": "divertido"}))
             (p / "hf/planos").mkdir()
-            (p / "hf/planos/p02.js").write_text("window.plano_p02 = function(tl, el, p){ const x = document.createElement('div'); el.appendChild(x); Receitas.sticker(tl, x, p.ini, 2); Receitas.cursor(tl, el, [{x:0,y:0,t:p.ini},{x:100,y:100,t:p.ini+1,clique:true}]); };")
+            (p / "hf/planos/p02.js").write_text("window.plano_p02 = function(tl, el, p){ const x = document.createElement('div'); el.appendChild(x); Receitas.sticker(tl, x, p.ini, 2); Receitas.cursor(tl, el, [{x:0,y:0,t:p.ini},{x:100,y:100,t:p.ini+1,clique:true}]); const y = document.createElement('div'); y.style.cssText='position:absolute;left:300px;top:300px;width:50px;height:50px'; el.appendChild(y); Receitas.vira(tl, x, y, p.ini + 1); Receitas.circulo(tl, el, p.ini, 200, 200, 100); Receitas.seta(tl, el, p.ini, 10, 10, 90, 90, 'olha'); tl.to(y, {x: 10, duration: 0.3, ease: Receitas.degraus('back.out(1.6)', 0.3)}, p.ini); };")
             index, esp, _ = _hf.gerar(p)
             h = index.read_text()
             self.assertIn('Receitas.fundo(tl, document.getElementById("pl-p01"), {"tipo": "xadrez"', h)

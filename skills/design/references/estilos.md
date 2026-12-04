@@ -17,7 +17,7 @@ Fonte única do efeito de cada estilo em raio, sombra, borda, desfoque e movimen
 | landing de produto digital, portfólio de recursos | `bento` (acento) sobre `minimalista` | `tech-escuro` |
 | luxo, acessórios de luxo, moda, hotel, arquitetura | `luxo-editorial` | `minimalista` |
 | comida artesanal, café, natural, bem-estar | `organico` | `ilustrado`, `flat` |
-| infantil, educação lúdica, jogo casual | `ilustrado` | `clay-3d`, `flat` |
+| infantil, educação lúdica, jogo casual | `ilustrado` | `clay-3d`, `flat`, `papercraft` (acento) |
 | varejo jovem, comida, lançamento divertido, criadores | `sticker-colagem` (acento) | `neo-brutalismo`, `ilustrado` |
 | explicação, aula, conteúdo de criador | `doodle` | `ilustrado`, `minimalista` |
 | marca jovem, criadores, cultura, evento | `neo-brutalismo` | `retro-y2k` |
@@ -126,6 +126,12 @@ O escolhido entra no resumo da direção, no `tokens.json`, no `DESIGN.md` e na 
 - **Risco:** traço de espessuras diferentes e cara de amador; um traço só (2–4 px), uma cor de destaque.
 - **Tokens:** raio 8–16 px; borda 2–3 px da cor do texto, levemente irregular em ilustração; sem sombra; fundo papel claro ou `grade`; tipo manuscrita só no destaque e sans no resto; movimento "on twos".
 - **Vídeo/post:** perfil `divertido`; fundo `grade` ou `pontos`; tremido de desenho (`Receitas.tremido`, troca a cada 2 quadros), marca-texto e máquina de escrever; post com setas e círculos desenhados sobre a foto.
+
+### Papercraft / pop-up de papel (`papercraft`)
+- **Serve:** lançamento divertido, infantil, comida, turismo, marca artesanal, vídeo de marca que precisa ser lembrado. **Evite:** sistema, dado sério, luxo minimalista.
+- **Risco:** pesado (3D no navegador) e fácil de parecer maquete de criança; um mundo denso e coeso, peças grossas, paleta da marca.
+- **Tokens:** cores chapadas foscas (papel), sombra suave tingida pela cor do mundo, borda fina escura de corte, tipo arredondada.
+- **Vídeo/post:** feito pela skill externa `papercraft` (MIT; instale com a skill `criar-skill`: `skill.py instalar "https://github.com/xikhar/papercraft#skills/papercraft"`): mundo de peças de cartolina que dobram em dobradiças, lente de maquete, som de papel; exporta Reels 9:16, quadrado e 4K. O clipe pronto entra no vídeo como plano `ia`/`material` com `midia`.
 
 ## Desfoque no `tokens.json`
 

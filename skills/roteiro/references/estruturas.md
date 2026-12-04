@@ -10,6 +10,7 @@ Leia na etapa 3 (estrutura) e 4 (escaleta). Toda estrutura é variação de: **a
 | gerar confiança com história real: case, "minha história", depoimento montado | **Story Circle** |
 | marca leve, contemplativa, manifesto, humor | **Kishōtenketsu** |
 | explicar: explainer, tutorial, aula | problema → solução → passos → prova → CTA (`formatos.md`) |
+| explicar algo que todo mundo vê e nunca reparou, 60–90 s em colagem | **Explicador em colagem** (abaixo) |
 | YouTube longo, doc curto | 3 atos 25/50/25 + capítulos com re-gancho |
 | escaleta rápida com leigo | **Story Spine** (abaixo) |
 
@@ -53,3 +54,21 @@ Proibido: resultado garantido sem prova, depoimento inventado, contador ou "só 
 - **Mostre, não diga**: troque "atendimento excelente" pela cena da dona respondendo áudio às 22h.
 - **Dados**: um número por vez, com comparação humana; título de gráfico = a conclusão.
 - **Final antes do meio**: escreva o CTA e a última imagem primeiro; o meio serve a eles.
+
+## Explicador em colagem (60–90 s)
+
+Para algo que o público vê todo dia e nunca reparou ("por que todo pão francês tem aquele corte em cima?"). A pessoa primeiro **reconhece**, depois recebe a história de causa e efeito. Pesos num corte de 60 s:
+
+| bloco | % | o que faz |
+|---|---|---|
+| reconhecer | 15 | mostra o objeto no dia a dia, em vários lugares (a "família" do objeto) |
+| cavar | 5 | quem e quando: uma pessoa e uma data (sem fonte, corte o bloco) |
+| história | 15 | o que aconteceu, em causa e efeito |
+| objeto real | 10 | o documento, a foto, a patente: prova que dá para ver |
+| mecanismo | 20 | a única afirmação que a pessoa confere na tela sozinha; se a fonte só afirma, **construa a demonstração** (antes/depois na mesma escala, dois painéis) |
+| virada | 15 | a tecnologia ou decisão que tirou a limitação |
+| tese | 10 | a frase do vídeo, dentro do círculo de destaque (o elemento que se repete) |
+| fecho | 10 | volta à imagem da abertura, agora com outro sentido |
+
+- **Com material do usuário** (documento, link): o material é minério, não roteiro. Tire 5 coisas: o que o público já reconhece, a afirmação que contradiz o que ele acha, o ponto de virada, o mecanismo verificável e as provas. Uma história por vídeo; o resto vira prova. Bloco que a fonte não sustenta é cortado, nunca inventado; a narração nunca cita "o documento".
+- Cada fala passa no teste do corte (tirar a frase não muda nada = sai). Montagem visual e técnicas: `<skills>/video-motion/references/mapa.md` §13.

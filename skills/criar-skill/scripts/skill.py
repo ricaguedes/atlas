@@ -59,8 +59,11 @@ def nomes_do_atlas() -> set:
     return n
 
 
-def validar(pasta: Path) -> list:
+def validar(pasta: Path, orcamento: list = None) -> list:
+    """Erros que impedem usar a skill. Os limites de tamanho do pacote (description, linhas, references, citação a
+    arquivo) entram em `orcamento` quando a lista é passada (skill de fora: aviso, não bloqueio); senão são erros."""
     erros = []
+    tam = erros if orcamento is None else orcamento
     sk = pasta / "SKILL.md"
     if not sk.exists():
         return ["sem SKILL.md"]
@@ -73,15 +76,15 @@ def validar(pasta: Path) -> list:
     if not desc:
         erros.append("sem description")
     elif len(desc) > MAX_DESC:
-        erros.append("description com %d caracteres (máx. %d)" % (len(desc), MAX_DESC))
+        tam.append("description com %d caracteres (máx. %d)" % (len(desc), MAX_DESC))
     if len(sk.read_text(encoding="utf-8").splitlines()) > MAX_SKILL:
-        erros.append("SKILL.md passa de %d linhas" % MAX_SKILL)
+        tam.append("SKILL.md passa de %d linhas" % MAX_SKILL)
     refs = sorted((pasta / "references").glob("*.md")) if (pasta / "references").exists() else []
     if len(refs) > MAX_REFS:
-        erros.append("mais de %d references" % MAX_REFS)
+        tam.append("mais de %d references" % MAX_REFS)
     for r in refs:
         if len(r.read_text(encoding="utf-8").splitlines()) > MAX_REF:
-            erros.append("%s passa de %d linhas" % (r.name, MAX_REF))
+            tam.append("%s passa de %d linhas" % (r.name, MAX_REF))
     for f in pasta.rglob("*"):
         if f.is_file() and f.suffix in {".md", ".py", ".sh", ".js", ".mjs", ".ts", ".json", ".txt", ".ps1"}:
             t = f.read_text(encoding="utf-8", errors="ignore")
@@ -89,8 +92,9 @@ def validar(pasta: Path) -> list:
                 erros.append("possível segredo em %s" % f.relative_to(pasta))
             if f.suffix == ".md":
                 for alvo in re.findall(r"`((?:references|scripts|assets)/[^`\s]+)`", t):
-                    if not (pasta / alvo).exists():
-                        erros.append("%s cita %s, que não existe" % (f.relative_to(pasta), alvo))
+                    existe = any(pasta.glob(alvo)) if any(c in alvo for c in "*?[") else (pasta / alvo).exists()
+                    if not existe:
+                        tam.append("%s cita %s, que não existe" % (f.relative_to(pasta), alvo))
     return erros
 
 
@@ -179,9 +183,12 @@ def cmd_instalar(a):
             sk = novo / "SKILL.md"
             sk.write_text(re.sub(r"(?m)^name:.*$", "name: " + nome, sk.read_text(encoding="utf-8"), 1), encoding="utf-8")
             src = novo
-        erros = validar(src)
+        orc = []
+        erros = validar(src, orc)  # skill de fora: tamanho é aviso; o que bloqueia é estrutura, segredo e risco
         if erros:
             sys.exit("não instalei; corrija:\n- " + "\n- ".join(erros))
+        for x in orc:
+            print("aviso (fora do padrão de tamanho do Atlas; não bloqueia skill de fora): " + x)
         riscos = revisar(src)
         if riscos and not a.aceito_riscos:
             sys.exit("trechos de risco (leia o código e mostre ao usuário; com OK dele, rode de novo com --aceito-riscos):\n- " + "\n- ".join(riscos))

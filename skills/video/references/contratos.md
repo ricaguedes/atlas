@@ -166,7 +166,7 @@ Plano das animações (video-motion), aprovado **antes** de animar; ids estávei
 { "versao": 1, "edl_duracao_ms": 61230, "gancho_fim_ms": 4200, "fechamento_ms": 52000,
   "itens": [ { "id": "mo01", "inicio_ms": 800, "fim_ms": 4100, "formato": "tela-cheia | sobreposicao | lateral-esq | lateral-dir | enfase",
                "conceito": "ideia visual em 1 frase, nascida desta fala", "componente": "Mo01", "gatilhos": [ { "palavra": "triplicou", "ms": 2350 } ],
-               "saida": "corte | cima | baixo | esq | dir", "camera": "intenção (antes/durante/depois)", "status": "proposto | aprovado | feito",
+               "saida": "corte | cima | baixo | esq | dir | vira", "camera": "intenção (antes/durante/depois)", "status": "proposto | aprovado | feito",
                "storyboard": { "camadas": "…", "camera": "…", "batidas": [ { "ms": 2350, "evento": "trava", "forca": "forte" } ], "heroi": "…", "vida": "…", "saida": "…" } } ],
   "camera": [ { "id": "cam01", "tipo": "punch | trava | zoom", "ms": 6100, "fim_ms": 7000, "palavra": "nunca" } ] }
 ```

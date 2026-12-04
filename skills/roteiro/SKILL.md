@@ -60,6 +60,7 @@ Formato longo (YouTube, doc, webinar): etapas 5–7 por capítulo e uma leitura 
 | case, "minha história", doc curto | Story Circle (falas reais) |
 | manifesto, marca leve, humor | Kishōtenketsu: a força está na virada |
 | explainer, aula gravada | problema → solução → passos → prova → CTA |
+| "por que X está em todo lugar?", explicador em colagem (60–90 s) | reconhecer → cavar → história → objeto real → mecanismo → virada → tese → fecho que espelha a abertura |
 | YouTube longo | gancho em 30 s + capítulos com re-gancho a cada 1–3 min + pagamento no fim |
 
 Detalhe de cada uma e os testes: `references/estruturas.md`. VSL só ética: sem contador falso, sem "só hoje" falso, prova real ou nenhuma.

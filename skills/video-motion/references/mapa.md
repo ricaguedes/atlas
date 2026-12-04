@@ -86,3 +86,22 @@ Depois: `mapa.py validar <projeto>` (tempos, gatilhos, cortes, leitura, protagon
 - Antes de propor: peças do cliente (`estudio.py mostrar`) e o aviso de conceito repetido do `validar`.
 - Na entrega: `estudio.py entregue "video <formato> <caminho> | $(python3 <skills>/video-motion/scripts/mapa.py conceitos <projeto>)"` registra os conceitos usados (o próximo `validar` avisa repetição).
 - Componente que ficou bom vira peça-base: copie-o para um arquivo próprio (`<Nome>.tsx`) e guarde com `estudio.py cliente peca <cliente> <arquivo> "<uso>"`. No próximo vídeo ele entra em `src/motion/` e no `MAPA`, e a qualidade não depende de acertar tudo de novo.
+
+## 13. Explicador em colagem (formato do roteiro "explicador em colagem")
+
+Fundo de papel claro; tudo é objeto impresso: foto vira cartão (raio ~18 px, sombra suave, margem branca, giro ±1,5–3°), história vira recorte de jornal, dado vira amostra. Um **círculo de destaque** (cor de destaque da marca) é o fio do vídeo: aparece no gancho, guarda a tese e volta no fim. Cores e fontes são da marca; nunca imite a identidade de um canal conhecido.
+- **Receitas de quadro** (declare uma por bloco no mapa, nunca a mesma em dois blocos seguidos): pilha de provas (cartões do mesmo tamanho quase sobrepostos, um por frase); zoom de isolamento (empurra para dentro da foto, o fundo some e fica o recorte com uma seta legendada); dois painéis (prova à esquerda, palavra à direita); grade de amostras (a célula que importa acende, as outras caem a 45%); faixa de nome; recorte de jornal por baixo do texto; círculo que se abre por trás do assunto.
+- **Piso contra cara de slide:** ≥ 1 zoom de isolamento, ≥ 1 chegada por zoom invertido num bloco de conclusão, ≥ 2 passagens que saem pelo quadro cheio, ≥ 1 recorte sem fundo fazendo o que um cartão chato não faz, o círculo da tese. Cartão parado ou lado a lado: no máximo 1/3 dos blocos.
+- **Contrato do zoom na foto:** entrar numa foto promete que o que importa está dentro dela. Só duas saídas valem: o assunto se solta do fundo e vira o recorte que segue, ou a foto fica cheia e recebe anotações (setas, rótulos, círculo desenhado). Entrar e cortar para outra coisa é proibido.
+- **Movimento:** elementos andam a 12 quadros/s sobre curva suave (`Receitas.degraus`), câmera sempre lisa; o elemento reage ~0,1 s antes da causa terminar; 0,3–0,75 s de pausa antes de uma revelação; nenhum trecho de 3 s sem um evento novo (pop, troca, destaque, zoom).
+- **Texto na tela:** cada palavra faz um de três trabalhos ou sai: guiar o olho (≤ 3 palavras + seta desenhada que toca o assunto), uma frase promovida por ato (em escada), ou dar nome (crédito, rótulo). Destaque sempre **entra animado** (marca-texto, círculo que se desenha, sublinhado da esquerda para a direita), nunca já pronto.
+- **Imagem só real** (`acervo`, com licença): foto nunca é inventada; documento recriado leva o aviso "recriado a partir de…" no quadro.
+
+## 14. Plano contínuo (o vídeo que não corta)
+
+Para lançamento de produto, demonstração e teaser curtos. Em vez de cenas que **substituem** a anterior, cada passagem é desenhada: **algo na tela sobrevive e vira a próxima batida**.
+- Exemplos de costura: a barra de busca se abre na janela do app; a janela se reorganiza no celular; um ponto vira o cursor e o cursor escreve o nome; o botão encolhe num ponto que atravessa a tela e vira a primeira linha da cena seguinte; a câmera entra num cartão até ele ser a próxima cena; no fim, tudo se dobra no logo.
+- **Uma câmera só**, que segue o assunto um pouco à frente e nunca perde ele; não reenquadre a cada batida (vira metrônomo).
+- **Conceito antes da sequência:** proponha 3 ideias centrais diferentes (um elemento que se transforma em tudo; um movimento de câmera atravessando escalas; uma reação em cadeia em que cada batida é a colisão que inicia a próxima; a mesma imagem ganhando resolução) e deixe o usuário escolher.
+- Ritmo: batidas de tamanhos diferentes (tamanho igual = slide), pausas curtas que dão força às explosões, quadro com muito respiro (elementos pequenos, fundo grande), movimento acima de ~80 px por quadro só com desfoque de movimento.
+- No mapa: o item que costura leva `saida: "vira"` e o próximo item cita no `conceito` o que ele herdou; construa com `Receitas.vira` (o elemento de saída voa para o lugar e o tamanho do de entrada e troca por ele no meio do caminho).
