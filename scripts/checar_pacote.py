@@ -24,6 +24,9 @@ ESPERADAS = ["atlas", "professor", "conteudo", "documentos", "fotos-produto", "e
              "video-3d", "video-ia", "video-vfx", "video-revisao", "planejamento-projeto-web",
              "web-escalar", "design", "migrar", "acervo", "app", "identidade", "criar-skill", "programar", "copy", "roteiro-viral", "roteiro", "criatividade", "artes", "thumbnail", "sabatina"]
 MAX_DESC, MAX_LINHAS_PRINCIPAL, MAX_LINHAS_SUB = 500, 120, 150
+# Etapas internas: só a skill `video` as chama (lê o SKILL.md delas); fora da lista que o assistente vê (menos contexto e
+# nenhuma etapa disputando o pedido com a porta de entrada). Claude Code: `disable-model-invocation: true`.
+INTERNAS = ["video-editar", "video-motion", "video-audio", "video-roteiro", "video-3d", "video-ia", "video-vfx", "video-revisao"]
 MAX_REF_LINHAS, MAX_REFS, MAX_ARMADILHAS = 200, 5, 10
 IGNORAR_DIRS = {"__pycache__", "node_modules", ".git", ".venv"}
 REPO_HANDLE = "ricaguedes"
@@ -184,6 +187,10 @@ def checar_skill(skill: Path, skills_dir: Path, rel: Rel):
         rel.erro(nome + "/SKILL.md", "name '%s' diferente do nome da pasta" % campos.get("name"))
     if not re.match(r"^[a-z0-9]+(-[a-z0-9]+)*$", nome) or len(nome) > 64:
         rel.erro(nome, "nome de pasta inválido (minúsculas, números e hífen, até 64)")
+    escondida = str(campos.get("disable-model-invocation", "")).lower() == "true"
+    if escondida != (nome in INTERNAS):
+        rel.erro(nome + "/SKILL.md", "etapa interna precisa de `disable-model-invocation: true`" if nome in INTERNAS
+                 else "só as etapas internas (INTERNAS) ficam fora da lista do assistente")
     d = campos.get("description", "").strip()
     if not d:
         rel.erro(nome + "/SKILL.md", "sem description")

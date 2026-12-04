@@ -1,6 +1,7 @@
 ---
 name: video-roteiro
 description: 'Etapa do pacote `video`. Transforma o brief em roteiro e shotlist de vídeo curto em pt-BR, com a rota de cada plano (código, IA, material, motion) e o custo estimado. Use após o brief e antes de produzir. Gatilhos: roteiro, script, storyboard, shotlist, "escreve o roteiro", "separa em cenas", write a video script.'
+disable-model-invocation: true
 ---
 
 # Vídeo — roteiro e shotlist

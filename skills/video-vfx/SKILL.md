@@ -1,6 +1,7 @@
 ---
 name: video-vfx
 description: 'Etapa do pacote `video`. Efeitos visuais de vídeo, local ou por API (fal/Replicate): recorte de pessoa com alpha, texto atrás da pessoa, troca de fundo, chroma key, rastreamento de objeto/rosto, match-move, captura 3D de objeto, profundidade e parallax, remover objeto, câmera lenta, upscale, estabilizar. Use para "tirar o fundo do vídeo", "texto atrás", "rastrear", "objeto 3D", "slow motion". Also: remove video background, rotoscoping, tracking, depth, inpainting, VFX.'
+disable-model-invocation: true
 ---
 
 # video-vfx — efeitos visuais por script

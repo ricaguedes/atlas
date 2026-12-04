@@ -1,6 +1,7 @@
 ---
 name: video-editar
 description: 'Tarefas pontuais em material gravado: cortar silêncios e vícios de fala, legenda automática pt-BR em vídeo já gravado, organizar e inventariar uma pasta de mídia, reenquadrar 16:9 para 9:16. Também é a etapa do caminho `editar` do pacote `video`. Gatilhos: "corta os silêncios", "tira os ahn", "põe legenda neste vídeo", "organiza essa pasta de mídia". Also: remove silences and filler words, auto-captions, jump cuts.'
+disable-model-invocation: true
 ---
 
 # Vídeo: editar material gravado

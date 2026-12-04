@@ -1,6 +1,7 @@
 ---
 name: video-audio
 description: 'Etapa do pacote `video`. Áudio do vídeo: narração TTS pt-BR (paga ou grátis) com tempo por palavra, transcrever a fala do vídeo, visemas para a boca do personagem, trilha (inclusive música original gerada por IA), efeitos sonoros e mix -14 LUFS. Use após o roteiro aprovado ou ao pedir narração, voz, locução, trilha, gerar música, sfx, mixagem, loudness, limpar voz de celular. Also: TTS, voiceover, lip sync, AI music, Lyria, Suno track, audio mix, beat detection.'
+disable-model-invocation: true
 ---
 
 # Vídeo — áudio

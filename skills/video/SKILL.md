@@ -1,6 +1,6 @@
 ---
 name: video
-description: 'Porta de entrada para qualquer vídeo: reels, stories, shorts, TikTok, anúncio, vídeo de produto ou lançamento, motion design, animação 2D/3D com personagens e narração, efeitos visuais, legenda no vídeo, "edita esses vídeos", "tem uma pasta com vídeos/fotos". Escolhe o caminho, chama as sub-skills video-* e se adapta às preferências de cada usuário. Use também para "make a video", "edit my footage", "animated explainer", HyperFrames, Remotion.'
+description: 'Porta de entrada para qualquer vídeo e para cada etapa dele: reels, stories, shorts, TikTok, anúncio, vídeo de produto, motion design, animação 2D/3D com personagens, efeitos visuais, roteiro do vídeo, narração, trilha, legenda, cortar silêncios e "ahn", render e revisão; "edita esses vídeos", "tem uma pasta com vídeos". Chama as etapas video-* na ordem e aprende as preferências de cada usuário. Also: make a video, edit my footage, HyperFrames, Remotion.'
 ---
 
 # Vídeo — porta de entrada
@@ -15,6 +15,21 @@ Você coordena; cada etapa é de uma sub-skill `video-*` (leia o `SKILL.md` dela
 4. "Pronto" só com a `video-revisao` aprovada e o `ffprobe` do arquivo final conferido; sem validar, diga.
 5. Nunca edite a pasta de nenhuma skill. O que é do usuário e dos clientes fica no estúdio (`~/.config/estudio/`, skill `estudio`).
 6. Chave de API só por variável de ambiente (`GEMINI_API_KEY`, `REPLICATE_API_TOKEN`, `FAL_KEY`, `ELEVENLABS_API_KEY`), nunca em arquivo do projeto nem no chat.
+
+## Etapas (só esta skill as chama)
+
+As etapas `video-*` não aparecem sozinhas para o assistente: abra o `SKILL.md` delas (`<skills>/video-<etapa>/SKILL.md`) quando o caminho chegar nelas. Pedido de **uma etapa só**, sem vídeo novo: vá direto à etapa, sem o brief inteiro.
+
+| pedido de uma etapa | etapa |
+|---|---|
+| cortar silêncios e "ahn", legendar vídeo gravado, organizar pasta de mídia, reenquadrar 16:9 → 9:16 | `video-editar` |
+| roteiro e lista de planos de um vídeo | `video-roteiro` |
+| narração, voz, trilha, música por IA, efeitos sonoros, mixagem, transcrever fala | `video-audio` |
+| mapa de animação, motion, transições, texto animado, render | `video-motion` |
+| personagem 3D falando | `video-3d` |
+| clipe ou imagem por IA (Google AI Studio) | `video-ia` |
+| tirar fundo do vídeo, texto atrás da pessoa, rastrear, câmera lenta, profundidade | `video-vfx` |
+| revisar, render final, entrega | `video-revisao` |
 
 ## 0. Estúdio (sempre primeiro)
 

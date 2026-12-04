@@ -1,6 +1,7 @@
 ---
 name: video-motion
 description: 'Motion design e montagem do vídeo (HyperFrames principal, Remotion secundário): planeja o mapa de animação sobre a fala (onde entra cada animação, conceito, gatilho, câmera), monta o vídeo final (planos, transições, legenda, mix.wav) e aplica texto cinético, câmera virtual, whip e cartela de CTA. Use na montagem ou para "mapa de animação", "onde entra animação", "dar acabamento", "motion graphics". Also: animation plan, kinetic typography, HyperFrames, Remotion.'
+disable-model-invocation: true
 ---
 
 # Vídeo — motion e montagem

@@ -69,6 +69,10 @@ Skill grande fica defasada e o agente pula partes. Por isso:
 
 Motor de render: HyperFrames (principal; HTML + GSAP gerados dos JSON do plano) e Remotion (secundário: 3D com personagens e vfx). Linha do tempo única: `video/scripts/tempo.py`. ffmpeg só para analisar, proxy, extrair, mixar áudio, medir e a voz editada.
 
+### Níveis do catálogo
+
+1. Portal `atlas`: sempre visível, encaminha. 2. Portas de entrada (uma por necessidade): visíveis. 3. **Etapas internas** (`INTERNAS` do `checar_pacote.py`: as `video-*`): `disable-model-invocation: true`, fora da lista que o assistente vê; a porta de entrada abre o `SKILL.md` delas no momento certo, e o usuário ainda chama com `/nome`. Skill nova que só faz sentido dentro de outra entra como etapa interna, não como porta. Codex ignora o campo (lá todas ficam visíveis).
+
 ## 4. Estúdio: usuário, clientes, temporadas (se adapta ao uso)
 
 Skill-base `estudio`, usada por todas as skills. Dados **fora** da pasta das skills (atualização não apaga):

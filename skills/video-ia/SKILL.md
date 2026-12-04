@@ -1,6 +1,7 @@
 ---
 name: video-ia
 description: 'Etapa do pacote `video`. Gera por IA (Google AI Studio / Gemini API) a folha de personagem, keyframes e clipes de vídeo dos planos com rota "ia", com consistência de personagem e custo estimado antes. Use quando o shotlist tiver planos "ia", para cenas realistas ou impossíveis em código, ou quando pedirem "vídeo por IA", "Veo", "Nano Banana", "gerar clipe", "AI video", "character sheet", "keyframe".'
+disable-model-invocation: true
 ---
 
 # video-ia — personagem e clipes por IA

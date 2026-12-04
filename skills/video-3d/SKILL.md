@@ -1,6 +1,7 @@
 ---
 name: video-3d
 description: 'Etapa do pacote `video`. Produz planos de animação 3D com personagens em código (Remotion + three.js/react-three-fiber): fala sincronizada à narração (visemas), enquadramento de cinema, cenário com luz de 3 pontos, gestos e piscar. Use para planos com rota "codigo" do shotlist, "personagem 3D falando", "animação 3D", "avatar VRM/GLB", "lip sync", "3D character animation, talking character, Remotion three".'
+disable-model-invocation: true
 ---
 
 # video-3d — personagens 3D em código

@@ -1,6 +1,7 @@
 ---
 name: video-revisao
 description: 'Etapa do pacote `video`. Revisa e entrega o vídeo renderizado: QA técnico (duração, resolução, loudness, tela preta, imagem congelada), agente crítico, correções e render final com entrega.md. Use antes de dizer que o vídeo está pronto. Gatilhos: revisar vídeo, QA, checar render, render final, entrega, review the video, final render.'
+disable-model-invocation: true
 ---
 
 # Vídeo — revisão e entrega

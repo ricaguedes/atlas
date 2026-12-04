@@ -2,6 +2,10 @@
 
 Uma linha por mudança. A versão sobe em `VERSION` a cada release.
 
+## 2.4.0 - 2026-12-04
+- Catálogo em níveis: as 8 etapas de vídeo (`video-editar`, `video-roteiro`, `video-audio`, `video-motion`, `video-3d`, `video-ia`, `video-vfx`, `video-revisao`) saem da lista que o assistente vê (`disable-model-invocation: true` no Claude Code); a skill `video` é a porta de todo pedido de vídeo, inclusive de uma etapa só (cortar silêncios, legendar, narrar, trilha, efeito, revisão), e abre a etapa certa. Menos descrições no contexto de toda conversa e nenhuma etapa disputando o pedido com a porta. O usuário ainda chama cada etapa com `/nome`; o Codex ignora o campo.
+- `checar_pacote.py` exige o campo nas etapas internas (lista `INTERNAS`) e recusa nas portas; ESPEC documenta os níveis.
+
 ## 2.3.0 - 2026-12-04
 - Explicador em colagem (60–90 s): estrutura no `roteiro` (reconhecer → cavar → história → objeto real → mecanismo → virada → tese → fecho que espelha a abertura) e montagem na `video-motion` (receitas de quadro, piso contra cara de slide, contrato do zoom na foto, movimento em degraus de 12 fps, destaques que entram animados). Ideias estudadas do vox-explainer (comunidade HyperFrames, Apache-2.0), reescritas; as cores e fontes são sempre da marca.
 - Plano contínuo (o vídeo que não corta): cada passagem é desenhada para algo sobreviver e virar a próxima batida, uma câmera só, 3 conceitos antes da sequência; `saida: "vira"` no mapa e `Receitas.vira`. Princípio inspirado no onetake (licença não comercial: nada do código entra no Atlas).

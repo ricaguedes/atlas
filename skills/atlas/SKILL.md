@@ -15,7 +15,7 @@ Você encaminha: não faça o trabalho aqui; leia o `SKILL.md` da skill certa e 
 
 | pedido | skill |
 |---|---|
-| vídeo de qualquer tipo (reels, anúncio, animação, editar gravação, efeito) | `video` |
+| vídeo de qualquer tipo (reels, anúncio, animação, editar gravação, efeito) e cada etapa dele (cortar silêncios, legenda, narração, trilha, revisão) | `video` (abre a etapa certa) |
 | site, landing page (de campanha ou imersiva, com rolagem), loja, sistema, app web | `planejamento-projeto-web` → `web-escalar` quando for escalar |
 | tarefa de código num projeto: corrigir bug, adicionar feature, mudar tela, API ou banco | `programar` |
 | app de celular (Google Play, App Store), atualização OTA, app desktop | `app` |
