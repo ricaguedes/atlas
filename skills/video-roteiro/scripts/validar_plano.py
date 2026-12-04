@@ -127,6 +127,8 @@ def v_brief(rel, b):
         rel.erro(A, "legenda", "campo obrigatório ausente")
     elif not (isinstance(b["legenda"], bool) or b["legenda"] == "propria"):
         rel.erro(A, "legenda", "valor %r inválido; use true | false | \"propria\"" % (b["legenda"],))
+    if b.get("legenda_posicao", "base") not in ("base", "rosto"):
+        rel.erro(A, "legenda_posicao", "valor %r inválido; use base | rosto" % (b["legenda_posicao"],))
     orc = campo(rel, A, b, "", "orcamento_usd", "num")
     campo(rel, A, b, "", "estilo_visual", "str", obrig=False)
     campo(rel, A, b, "", "musica", "str", obrig=False)

@@ -26,6 +26,14 @@ SHOT = {"fps": 25, "planos": [
 
 
 class Tempo(unittest.TestCase):
+    def test_fps_do_edl_diferente_do_shotlist_recusa(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "plano").mkdir()
+            (Path(d) / "plano/shotlist.json").write_text(json.dumps({"fps": 30, "planos": [{"id": "p01", "rota": "material", "midia": "plano/edl.json"}]}))
+            (Path(d) / "plano/edl.json").write_text(json.dumps({"fps": 60, "fontes": {}, "trechos": [{"id": "t01", "fonte": "a", "inicio_ms": 0, "fim_ms": 1000}]}))
+            with self.assertRaises(SystemExit):
+                tempo.timeline(d)
+
     def test_math_round(self):
         self.assertEqual([tempo.arred(x) for x in (2.5, 3.5, -0.5, 1.49)], [3, 4, 0, 1])
 

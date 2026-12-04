@@ -7,7 +7,8 @@
   const k = W / 1080;
   const EIN = { opacity: 0, y: 0, scale: 0.7, filter: "blur(12px)" };
   const el = (tag, css, pai, txt) => { const e = document.createElement(tag); e.style.cssText = css; if (txt != null) e.textContent = txt; if (pai) pai.appendChild(e); return e; };
-  const camada = (item, z) => el("div", `position:absolute;inset:0;visibility:hidden;z-index:${z};`, document.getElementById("mapa"));
+  // item com na_cena: a camada mora dentro da câmera do material (anda com punch e zoom, como um objeto do lugar)
+  const camada = (item, z) => el("div", `position:absolute;inset:0;visibility:hidden;z-index:${z};`, (item.na_cena && document.getElementById("cena")) || document.getElementById("mapa"));
   const vida = (tl, c, item) => { tl.set(c, { visibility: "visible" }, item.ini); tl.set(c, { visibility: "hidden" }, item.fim); };
   // chegada(): opacidade/foco em 8 f, posição e escala em 16 f (expo.out)
   const chegada = (tl, alvo, t, desloc, escalaDe) => {
@@ -108,5 +109,67 @@
     if (item.saida !== "corte") saida(tl, c, item, g(88), 15, "power4.in");
   }
 
-  window.HFMapa = { Enfase, Card, TelaCheia, PADRAO: { enfase: Enfase, sobreposicao: Card, "lateral-esq": Card, "lateral-dir": Card, "tela-cheia": TelaCheia } };
+  // PAUTA (checklist do dia): cartão em perspectiva no canto, como um objeto da cena (na_cena: true). Item atual nítido,
+  // os próximos desfocados (sem spoiler), os feitos com check e riscados. Cada gatilho conclui o próximo item.
+  // dados: {titulo, itens: [texto], feitos: n já concluídos na entrada, lado: "dir"|"esq", angulo: 16, topo: 0.12, largura: 0.3}
+  function Pauta(tl, item) {
+    const d = item.dados || {}, lado = d.lado === "esq" ? -1 : 1, rot = -lado * (d.angulo ?? 16);
+    const c = camada(item, 30); vida(tl, c, item);
+    const L = Math.round(Math.min(W, H) * (d.largura || 0.3)), fs = L * 0.085, feitos = d.feitos || 0;
+    const card = el("div", `position:absolute;top:${H * (d.topo ?? 0.12)}px;${lado > 0 ? "right" : "left"}:${W * 0.05}px;width:${L}px;` +
+      `padding:${L * 0.08}px ${L * 0.09}px;border-radius:${L * 0.07}px;background:var(--video-cartao, #ffffff);color:var(--video-cartao-texto, #111111);` +
+      `box-shadow:0 ${L * 0.06}px ${L * 0.16}px color-mix(in srgb, var(--contorno) 40%, transparent);font-weight:600;`, c);
+    el("div", `font-weight:800;font-size:${L * 0.13}px;text-align:center;margin-bottom:${L * 0.05}px;letter-spacing:-0.01em;`, card, d.titulo || "");
+    const linhas = (d.itens || []).map((txt, i) => {
+      const row = el("div", `display:flex;align-items:center;gap:${fs * 0.5}px;font-size:${fs}px;margin:${fs * 0.45}px 0;`, card);
+      const bola = el("div", `position:relative;flex:none;width:${fs}px;height:${fs}px;border-radius:50%;border:${Math.max(2, fs * 0.08)}px solid currentColor;`, row);
+      const ok = el("div", `position:absolute;inset:-${fs * 0.1}px;border-radius:50%;background:var(--video-ok, #22c55e);display:flex;align-items:center;justify-content:center;`, bola);
+      ok.innerHTML = `<svg viewBox="0 0 24 24" width="${fs * 0.75}" height="${fs * 0.75}"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      const rot_ = el("div", "position:relative;white-space:nowrap;", row, txt);
+      const risco = el("div", `position:absolute;left:0;top:52%;height:${Math.max(2, fs * 0.09)}px;width:0;background:currentColor;`, rot_);
+      tl.set(ok, { scale: i < feitos ? 1 : 0 }, 0);
+      tl.set(risco, { width: i < feitos ? "100%" : "0%" }, 0);
+      tl.set(rot_, { filter: i > feitos ? `blur(${fs * 0.22}px)` : "blur(0px)" }, 0);
+      return { ok, risco, rot_ };
+    });
+    tl.fromTo(card, { rotationY: rot * 4, opacity: 0, transformPerspective: 1400 * k, transformOrigin: lado > 0 ? "100% 50%" : "0% 50%" },
+      { rotationY: rot, opacity: 1, duration: F(18), ease: "expo.out", immediateRender: false }, item.ini);
+    tl.set(card, { rotationY: rot * 4, opacity: 0, transformPerspective: 1400 * k, transformOrigin: lado > 0 ? "100% 50%" : "0% 50%" }, 0);
+    item.gatilhos.forEach((g, j) => {
+      const a = linhas[feitos + j], b = linhas[feitos + j + 1];
+      if (!a) return;
+      tl.to(a.ok, { keyframes: [{ scale: 1.25, duration: F(5) }, { scale: 1, duration: F(5) }], ease: "power2.out" }, g.t);
+      tl.to(a.risco, { width: "100%", duration: F(8), ease: "power2.out" }, g.t + F(3));
+      if (b) tl.to(b.rot_, { filter: "blur(0px)", duration: F(10), ease: "power2.out" }, g.t + F(6));
+    });
+    if (item.saida !== "corte") tl.to(card, { rotationY: rot * 4, opacity: 0, duration: F(11), ease: "expo.in" }, item.fim - F(11));
+  }
+
+  // ONDA: linha do som correndo na base do quadro (o nível de cada quadro anda da direita para a esquerda).
+  // Precisa de NIVEIS (o montar_hf.py mede o áudio quando o mapa usa Onda). dados: {altura: 0.09, base: 0.97, pontos: 96}
+  function Onda(tl, item) {
+    const d = item.dados || {}, c = camada(item, 25); vida(tl, c, item);
+    const N = d.pontos || 96, alt = H * (d.altura || 0.09), base = H * (d.base || 0.97), passo = W / (N - 1);
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible;";
+    svg.innerHTML = `<defs><linearGradient id="onda-${item.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--texto)" stop-opacity=".45"/><stop offset="1" stop-color="var(--texto)" stop-opacity="0"/></linearGradient></defs>`;
+    const area = document.createElementNS(ns, "path"), linha = document.createElementNS(ns, "path");
+    area.setAttribute("fill", `url(#onda-${item.id})`);
+    linha.setAttribute("fill", "none"); linha.setAttribute("stroke", "var(--texto)"); linha.setAttribute("stroke-width", 3 * k);
+    svg.append(area, linha); c.appendChild(svg);
+    const niv = (f) => (window.NIVEIS && window.NIVEIS[f]) || 0;  // o montar_hf.py põe window.NIVEIS
+    const desenha = (f) => {
+      const ys = Array.from({ length: N }, (_, i) => base - Math.pow(niv(f - (N - 1 - i)), 2.6) * alt * Math.pow(Math.sin(Math.PI * i / (N - 1)), 0.35));
+      let dd = `M0,${ys[0]}`;
+      for (let i = 1; i < N; i++) dd += ` Q${(i - 1) * passo},${ys[i - 1]} ${(i - 0.5) * passo},${(ys[i - 1] + ys[i]) / 2}`;
+      dd += ` L${W},${ys[N - 1]}`;
+      linha.setAttribute("d", dd); area.setAttribute("d", dd + ` L${W},${H} L0,${H} Z`);
+    };
+    const f0 = Math.round(item.ini * FPS), p = { f: f0 };
+    tl.to(p, { f: Math.round(item.fim * FPS), duration: item.fim - item.ini, ease: "none", immediateRender: false, onUpdate: () => desenha(Math.round(p.f)) }, item.ini);
+    desenha(f0);
+  }
+
+  window.Pauta = Pauta; window.Onda = Onda;
+  window.HFMapa = { Enfase, Card, TelaCheia, Pauta, Onda, PADRAO: { enfase: Enfase, sobreposicao: Card, "lateral-esq": Card, "lateral-dir": Card, "tela-cheia": TelaCheia } };
 })();

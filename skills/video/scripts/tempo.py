@@ -114,6 +114,8 @@ def timeline(proj):
     if not shot:
         sys.exit("erro: sem plano/shotlist.json nem plano/edl.json")
     fps = shot.get("fps") or 30
+    if edl and edl.get("fps") and edl["fps"] != fps:
+        sys.exit("erro: plano/edl.json a %s fps e shotlist a %s fps: use o mesmo fps nos dois (o vídeo sai num só)" % (edl["fps"], fps))
     planos = temporizar(shot, edl)
     out = {"versao": 1, "fps": fps, "largura": shot.get("largura"), "altura": shot.get("altura"),
            "duracao_frames": duracao_total(planos), "planos": planos,

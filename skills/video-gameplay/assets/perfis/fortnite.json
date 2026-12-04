@@ -1,0 +1,50 @@
+{
+  "nome": "fortnite",
+  "descricao": "Fortnite: aviso de eliminação, tela de vitória e contador de eliminações lidos por OCR, mais áudio e falas.",
+  "calibrar": "aproximado; confira com --calibrar numa gravação real",
+  "ocr_fps": 2,
+  "regioes": [
+    {
+      "nome": "aviso_eliminacao",
+      "x": 0.30, "y": 0.62, "w": 0.40, "h": 0.10,
+      "evento": "eliminacao",
+      "chaves": ["ELIMIN", "VOCE ELIMIN", "YOU ELIMIN", "NOCAUTE", "KNOCKED"],
+      "tipo": "texto"
+    },
+    {
+      "nome": "vitoria",
+      "x": 0.20, "y": 0.12, "w": 0.60, "h": 0.22,
+      "evento": "vitoria",
+      "chaves": ["VITORIA", "VICTORY", "#1"],
+      "tipo": "texto"
+    },
+    {
+      "nome": "contador_eliminacoes",
+      "x": 0.80, "y": 0.22, "w": 0.19, "h": 0.08,
+      "evento": "contador",
+      "chaves": [],
+      "tipo": "contador"
+    }
+  ],
+  "falas": [
+    "nao acredito",
+    "meu deus",
+    "clipa",
+    "que isso",
+    "vamo",
+    "let's go",
+    "no way",
+    "oh my god",
+    "vitoria",
+    "victory",
+    "eliminei"
+  ],
+  "pesos": {
+    "eliminacao": 3,
+    "vitoria": 6,
+    "contador": 3,
+    "fala": 2,
+    "pico_audio": 1,
+    "cena": 0.3
+  }
+}

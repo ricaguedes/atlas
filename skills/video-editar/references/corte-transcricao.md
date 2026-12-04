@@ -74,6 +74,7 @@ Extras: `--cortar 12.3-14.1` (segundos da fonte), `--usar 4.0-9.5` (só esta fai
 
 - `fontes`: chave = nome do arquivo sem extensão. `proxy` é `null` se não houver; a composição usa `proxy ?? arquivo`.
 - `trechos` é a timeline, em ordem; `inicio_ms/fim_ms` são tempos da **fonte**. Opcional por trecho: `focos` (reenquadro de fonte horizontal).
+- `layout` (opcional, `video-gameplay/scripts/layout.py`): `{"tipo": "cheio | dividido | desfocado", "proporcao", "cam": [x, y, w, h], "jogo": [x, y, w, h], "legenda": "emenda | baixo"}`, retângulos em frações da fonte; no `dividido` a câmera (`camera.json`) mexe só no painel do jogo.
 - `cortes` é só registro (o que saiu e por quê; `nota` = nota de edição falada); `duracao_ms` = soma dos trechos.
 - Frames: `trimBefore = round(inicio_ms·fps/1000)`; a duração sai da diferença entre posições acumuladas e arredondadas (sem deriva). `PlanoMaterial` e `VozEditada` usam a mesma conta (`assets/edl.ts`) e duram igual.
 

@@ -1,0 +1,23 @@
+{
+  "nome": "generico",
+  "descricao": "Qualquer jogo: só áudio (picos de volume), troca de cena e falas de reação. Sem leitura da tela (OCR).",
+  "regioes": [],
+  "falas": [
+    "nao acredito",
+    "meu deus",
+    "clipa",
+    "que isso",
+    "vamo",
+    "let's go",
+    "no way",
+    "oh my god"
+  ],
+  "pesos": {
+    "eliminacao": 3,
+    "vitoria": 6,
+    "contador": 3,
+    "fala": 2,
+    "pico_audio": 1,
+    "cena": 0.3
+  }
+}

@@ -59,7 +59,7 @@ Linhas `caminho: editar | motion | 3d | vfx`, `etapa: brief | material | roteiro
   "estilo_visual": "cartoon 3D suave", "idioma": "pt-BR",
   "voz": { "provedor": "gemini | elevenlabs | kokoro | nenhuma", "voz": "<id da voz no provedor>" },
   "musica": "trilha livre animada | sem música | brutos/audio/…",
-  "legenda": true,
+  "legenda": true, "legenda_posicao": "base | rosto (ao lado do rosto, presa à cena; precisa do rosto no camera.json)", "legenda_angulo": 14, "legenda_lado": "auto | esq | dir",
   "orcamento_usd": 0,
   "referencia": ["brutos/video/ref.mp4"]
 }
@@ -156,7 +156,7 @@ Uma linha por arquivo externo, gravada por quem o trouxe: `- <caminho>: <licenç
 
 ## plano/edl.json
 
-Timeline de corte do material gravado (`trechos[]` com `focos` opcional para reenquadrar). Formato e regras de corte: `<skills>/video-editar/references/corte-transcricao.md`. Plano com `midia: "plano/edl.json"` usa a timeline inteira.
+Timeline de corte do material gravado (`trechos[]` com `focos` opcional para reenquadrar; `layout` opcional da `video-gameplay`, montado só pelo HyperFrames). Formato (com o `layout`) e regras de corte: `<skills>/video-editar/references/corte-transcricao.md`. Plano com `midia: "plano/edl.json"` usa a timeline inteira.
 
 ## plano/mapa.json
 
@@ -165,7 +165,7 @@ Plano das animações (video-motion), aprovado **antes** de animar; ids estávei
 ```json
 { "versao": 1, "edl_duracao_ms": 61230, "gancho_fim_ms": 4200, "fechamento_ms": 52000,
   "itens": [ { "id": "mo01", "inicio_ms": 800, "fim_ms": 4100, "formato": "tela-cheia | sobreposicao | lateral-esq | lateral-dir | enfase",
-               "conceito": "ideia visual em 1 frase, nascida desta fala", "componente": "Mo01 | hf:<bloco do catálogo> (+ variaveis)", "gatilhos": [ { "palavra": "triplicou", "ms": 2350 } ],
+               "conceito": "ideia visual em 1 frase, nascida desta fala", "componente": "Mo01 | Pauta | Onda | hf:<bloco do catálogo> (+ variaveis)", "dados": "opcional: parâmetros do componente", "na_cena": "opcional: true = dentro da câmera do material (anda com punch e zoom)", "gatilhos": [ { "palavra": "triplicou", "ms": 2350 } ],
                "saida": "corte | cima | baixo | esq | dir | vira", "camera": "intenção (antes/durante/depois)", "status": "proposto | aprovado | feito",
                "storyboard": { "camadas": "…", "camera": "…", "batidas": [ { "ms": 2350, "evento": "trava", "forca": "forte" } ], "heroi": "…", "vida": "…", "saida": "…" } } ],
   "camera": [ { "id": "cam01", "tipo": "punch | trava | zoom", "ms": 6100, "fim_ms": 7000, "palavra": "nunca" } ] }

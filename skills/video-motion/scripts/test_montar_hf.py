@@ -87,6 +87,60 @@ class MotorHF(unittest.TestCase):
             index, esp, _ = _hf.gerar(p)
             self.assertTrue(any("NaoExiste" in x for x in montar_hf.prova_de_montagem(index, esp)))
 
+    def test_layout_dividido_e_desfocado(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = projeto(d, [{"id": "p01", "rota": "material", "midia": "plano/edl.json", "inicio_frame": 0}], palavras=PAL)
+            (p / "brutos").mkdir()
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=640x360:r=30:d=3", "-pix_fmt", "yuv420p", str(p / "brutos/g.mp4")], check=True)
+            edl = {"versao": 1, "fps": 30, "largura": 1080, "altura": 1920, "fontes": {"g": {"arquivo": "brutos/g.mp4", "proxy": None, "duracao_ms": 3000}},
+                   "trechos": [{"id": "t01", "fonte": "g", "inicio_ms": 0, "fim_ms": 1000}, {"id": "t02", "fonte": "g", "inicio_ms": 2000, "fim_ms": 3000}],
+                   "cortes": [], "duracao_ms": 2000,
+                   "layout": {"tipo": "dividido", "proporcao": 0.4, "cam": [0.0, 0.0, 0.25, 0.3], "jogo": [0.2, 0.0, 0.6, 1.0]}}
+            (p / "plano/edl.json").write_text(json.dumps(edl))
+            (p / "plano/camera.json").write_text(json.dumps({"quadros": [[1.0, 0.5, 0.5]] * 30 + [[1.3, 0.5, 0.5]] * 30}))
+            index, esp, _ = _hf.gerar(p)
+            h = index.read_text()
+            self.assertIn('id="v-p01-t02-c"', h)                                      # rosto e jogo da mesma fonte, mesmo tempo
+            self.assertIn("left:-0.0000%;top:-0.0000%;width:400.0000%;height:333.3333%", h)
+            self.assertIn('class="painel" style="top:768px;height:1152px"><div class="cam" id="cam-p01">', h)  # punch só no jogo
+            self.assertIn("bottom:1092px", h)                                           # legenda sobre a emenda (1920 - 768 - 60)
+            self.assertEqual(montar_hf.prova_de_montagem(index, esp), [])
+            edl["layout"] = {"tipo": "desfocado"}
+            (p / "plano/edl.json").write_text(json.dumps(edl))
+            h = _hf.gerar(p)[0].read_text()
+            self.assertIn('id="v-p01-t01-f"', h)
+            self.assertIn("object-fit:contain", h)
+            edl["layout"] = {"tipo": "dividido"}
+            (p / "plano/edl.json").write_text(json.dumps(edl))
+            with self.assertRaises(SystemExit):                                        # sem retângulos: recusa
+                _hf.gerar(p)
+
+    def test_legenda_no_rosto_pauta_na_cena_e_onda(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = projeto(d, [{"id": "p01", "rota": "material", "midia": "plano/edl.json", "inicio_frame": 0}], palavras=PAL,
+                        mapa={"itens": [{"id": "mo01", "inicio_ms": 0, "fim_ms": 1800, "formato": "sobreposicao", "componente": "Pauta", "na_cena": True,
+                                         "dados": {"titulo": "Hoje", "itens": ["Um", "Dois", "Três"], "feitos": 1}, "gatilhos": [{"palavra": "jeitos", "ms": 450}], "saida": "corte"},
+                                        {"id": "mo02", "inicio_ms": 0, "fim_ms": 1900, "formato": "sobreposicao", "componente": "Onda", "gatilhos": [], "saida": "corte"}]})
+            (p / "brutos").mkdir()
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=640x360:r=30:d=3", "-pix_fmt", "yuv420p", str(p / "brutos/g.mp4")], check=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=2", str(p / "audio/voz_editada.wav")], check=True)
+            (p / "plano/edl.json").write_text(json.dumps({"versao": 1, "fps": 30, "largura": 1080, "altura": 1920, "fontes": {"g": {"arquivo": "brutos/g.mp4", "proxy": None}},
+                                                          "trechos": [{"id": "t01", "fonte": "g", "inicio_ms": 0, "fim_ms": 2000}], "cortes": [], "duracao_ms": 2000}))
+            ro = [None] * 10 + [[0.3, 0.4, 0.15]] * 50
+            (p / "plano/camera.json").write_text(json.dumps({"quadros": [[1.0, 0.5, 0.5]] * 60, "rosto": ro,
+                                                             "trechos": [{"id": "t01", "inicio_frame": 0, "fim_frame": 60}]}))
+            (p / "plano/brief.json").write_text(json.dumps({"legenda": True, "legenda_posicao": "rosto", "legenda_angulo": 20}))
+            index, esp, _ = _hf.gerar(p)
+            h = index.read_text()
+            self.assertIn('id="cena"', h)
+            self.assertIn('<div id="legenda" class="rosto">', h)
+            self.assertIn("const LEGP = [[525.6,768.0,1]", h)          # antes do 1º rosto: já no lugar dele; à direita (rosto à esquerda)
+            self.assertIn("window.NIVEIS = [", h)
+            self.assertNotIn("mapa/Pauta.js", h)
+            self.assertEqual(montar_hf.prova_de_montagem(index, esp), [])
+            (p / "plano/camera.json").write_text(json.dumps({"quadros": [[1.0, 0.5, 0.5]] * 60}))
+            self.assertNotIn('class="rosto"', _hf.gerar(p)[0].read_text())   # sem rosto: legenda embaixo, com aviso
+
     def test_fundo_plano_proprio_e_perfil(self):
         with tempfile.TemporaryDirectory() as d:
             planos = [dict(PLANOS[0], fundo="xadrez"), dict(PLANOS[1], fundo={"tipo": "pontos", "respirar": True})]

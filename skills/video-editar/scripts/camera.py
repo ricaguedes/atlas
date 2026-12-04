@@ -114,7 +114,7 @@ def rosto_do_track(track, W, H, fps, d, focos=None):
     sw, sh, tfps = track["width"], track["height"], track.get("fps") or fps
     proj = projetar(W, H, sw, sh, focos)
     ok = [i for i, p in enumerate(pts) if p.get("ok")]
-    fx, fy, ey = [], [], []
+    fx, fy, ey, fh = [], [], [], []
     for i in range(d):
         k = min(len(pts) - 1, int(round(i * tfps / fps)))
         p = pts[k] if pts[k].get("ok") else pts[min(ok, key=lambda j: abs(j - k))]
@@ -122,8 +122,10 @@ def rosto_do_track(track, W, H, fps, d, focos=None):
         eyes = ((anc["olho_e"][1] + anc["olho_d"][1]) / 2) if "olho_e" in anc and "olho_d" in anc else p["y"] + 0.38 * p["h"]
         x, y = proj((p["x"] + p["w"] / 2) / sw, (p["y"] + p["h"] / 2) / sh, i)
         _, e = proj(0.5, eyes / sh, i)
-        fx.append(min(1, max(0, x))), fy.append(min(1, max(0, y))), ey.append(min(1, max(0, e)))
-    return {"fx": suavizar(fx), "fy": suavizar(fy), "ey": suavizar(ey),
+        _, y1 = proj(0.5, p["y"] / sh, i)
+        _, y2 = proj(0.5, (p["y"] + p["h"]) / sh, i)
+        fx.append(min(1, max(0, x))), fy.append(min(1, max(0, y))), ey.append(min(1, max(0, e))), fh.append(max(0.0, y2 - y1))
+    return {"fx": suavizar(fx), "fy": suavizar(fy), "ey": suavizar(ey), "fh": suavizar(fh),
             "med": (statistics.median(fx), statistics.median(fy), statistics.median(ey))}
 
 
@@ -217,6 +219,12 @@ def planejar(edl, mapa, palavras, rostos, cfg=None):
         if it.get("saida") in ("cima", "baixo", "esq", "dir") and not any(abs(it["f1"] - a) <= cfg["tol_corte_f"] for _, a, _, _ in TR[1:]):
             avisos.append("%s: saida=%s mas o item não termina num corte (frame %d): sem chegada da câmera" % (it["id"], it["saida"], it["f1"]))
     M, S, CX, CY, Tipo = [None] * N, [1.0] * N, [0.5] * N, [0.5] * N, [None] * N
+    ROSTO = [None] * N  # rosto por quadro no material (antes da câmera): legenda e objetos presos ao rosto (video-motion)
+    for t, a, b, _ in TR:
+        r = rostos.get(t["id"])
+        if r and r.get("fh"):
+            for i in range(b - a):
+                ROSTO[a + i] = [round(r["fx"][i], 4), round(r["fy"][i], 4), round(r["fh"][i], 4)]
     sem_rosto, limitados = [], {}
     pe = prev_plano = prev_fonte = None
     for k, (t, a, b, pos) in enumerate(TR):
@@ -350,6 +358,7 @@ def planejar(edl, mapa, palavras, rostos, cfg=None):
         avisos.append("%d quadro(s) de '%s' com o enquadramento ideal limitado pela margem da escala (rosto perto da borda)" % (n, tp))
     return {"versao": 1, "fps": fps, "largura": W, "altura": H, "duracao_frames": N,
             "quadros": [[round(S[f], 4), round(CX[f], 5), round(CY[f], 5)] for f in range(N)],
+            "rosto": ROSTO if any(ROSTO) else None,
             "trechos": trechos_json, "movimentos": movs_json, "escondido": [list(e) for e in esconde],
             "eventos": sorted(eventos, key=lambda e: e["ms"]), "avisos": avisos}
 

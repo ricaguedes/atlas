@@ -52,6 +52,7 @@ Lateral que começa a menos de 0,3 s do início do trecho já parte no terço (o
   "avisos": [] }
 ```
 
+- `rosto[f] = [fx, fy, fh]` (ou `null` sem rosto naquele trecho): centro e altura do rosto no material, antes da câmera (0 a 1). O HyperFrames prende nele a legenda ao lado do rosto e os objetos da cena (`video-motion`, `tipografia-e-legenda.md`).
 - `quadros[f] = [escala, cx, cy]`, um por frame da linha do tempo final, com a curva já embutida. `escala` ≥ 1; `(cx, cy)` = ponto da imagem (0 a 1) que fica no centro da tela. Deslocamento visível = `translate(L/2, A/2) scale(e) translate(−cx·L, −cy·A)`.
 - `movimentos[]`: só a camada principal (a deriva não entra); `tipo`: `punch|trava|zoom|lateral|entrada|chegada`. Ids do mapa (`cam01`, `mo02`), com `-volta`, `-entrada`, `-chegada`.
 - `escondido`: janelas de tela-cheia (onde um salto não aparece). `eventos[]` (para a `video-audio`): `tipo` `punch|chegada|rampa|alternancia|trava`, `forca` `leve|media|forte`. A aceleração antes do corte e o zoom viram `rampa`; cada troca de plano com mudança ≥ 5% vira `alternancia` (`altNN`); lateral não gera som.

@@ -9,7 +9,7 @@
     {
       "name": "atlas",
       "source": "./",
-      "description": "31 skills in 5 families: base (9), video (9), sites and apps (4), business (3), creation (6). The skills live in skills/.",
+      "description": "32 skills in 5 families: base (9), video (10), sites and apps (4), business (3), creation (6). The skills live in skills/.",
       "homepage": "https://github.com/ricaguedes/atlas",
       "license": "MIT",
       "keywords": ["video", "hyperframes", "remotion", "design-system", "web", "migration"]

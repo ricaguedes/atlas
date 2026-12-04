@@ -29,6 +29,7 @@ As etapas `video-*` não aparecem sozinhas para o assistente: abra o `SKILL.md` 
 | personagem 3D falando | `video-3d` |
 | clipe ou imagem por IA (Google AI Studio) | `video-ia` |
 | tirar fundo do vídeo, texto atrás da pessoa, rastrear, câmera lenta, profundidade | `video-vfx` |
+| gameplay, gravação de jogo ou live: melhores momentos, rosto em cima e jogo embaixo | `video-gameplay` |
 | revisar, render final, entrega | `video-revisao` |
 
 ## 0. Estúdio (sempre primeiro)
@@ -48,6 +49,7 @@ As etapas `video-*` não aparecem sozinhas para o assistente: abra o `SKILL.md` 
 | pedido | caminho | sub-skills, em ordem |
 |---|---|---|
 | material gravado (vídeos/fotos) para editar | `editar` | video-editar (transcrever, 1º corte) → video-roteiro → **aprovação** → video-editar (fechar o corte) → (video-vfx) → video-audio (trilha, batidas, cronometrar) → video-motion (**mapa**) → video-editar (câmera, pessoa falando) → video-motion (itens e montagem) → video-audio (sfx dos eventos, mix) → video-revisao |
+| gravação de jogo (gameplay, live) | `editar` | video-gameplay (momentos → **aprovação** → corte, layout) → video-editar (voz editada, legenda) → video-audio (trilha, cronometrar) → video-motion (**mapa**) → video-editar (câmera) → video-motion (montagem) → video-audio (sfx, mix) → video-revisao |
 | animação gráfica, texto, produto, sem filmagem | `motion` | video-roteiro → **aprovação** → video-audio → video-motion (**mapa**, itens, montagem) → video-audio (sfx dos eventos, mix) → video-revisao |
 | animação 3D com personagens, narração, história | `3d` | video-roteiro → **aprovação** → video-audio → video-3d e/ou video-ia → video-motion (montagem, títulos) → video-audio (mix) → video-revisao |
 | efeito visual num vídeo existente (recortar pessoa, rastrear, objeto 3D…) | `vfx` | video-editar (transcrever, 1º corte) → video-roteiro → **aprovação** → video-editar (montar, se há fala gravada) → video-vfx → video-audio (trilha, batidas, cronometrar) → video-motion (**mapa**, itens, montagem) → video-audio (sfx dos eventos, mix) → video-revisao |

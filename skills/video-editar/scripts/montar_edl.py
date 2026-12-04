@@ -186,7 +186,8 @@ def validar(a):
         if t.get("fade_ms", 0) < 30:
             erros.append("%s: fade_ms < 30" % t["id"])
         total += t["fim_ms"] - t["inicio_ms"]
-        pals = C.palavras(C.ler_captions(os.path.join(a.projeto, f["transcricao"])))
+        tp = os.path.join(a.projeto, f["transcricao"]) if f.get("transcricao") else None
+        pals = C.palavras(C.ler_captions(tp)) if tp and os.path.exists(tp) else []
         sp = os.path.join(a.projeto, "_organizacao", "silencios", t["fonte"] + ".json")
         sils = C.silencios(C.ler_json(sp)) if os.path.exists(sp) else []
         for ponto, nome in ((t["inicio_ms"], "início"), (t["fim_ms"], "fim")):

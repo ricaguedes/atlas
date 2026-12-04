@@ -26,7 +26,7 @@ ESPERADAS = ["atlas", "professor", "conteudo", "documentos", "fotos-produto", "e
 MAX_DESC, MAX_LINHAS_PRINCIPAL, MAX_LINHAS_SUB = 500, 120, 150
 # Etapas internas: só a skill `video` as chama (lê o SKILL.md delas); fora da lista que o assistente vê (menos contexto e
 # nenhuma etapa disputando o pedido com a porta de entrada). Claude Code: `disable-model-invocation: true`.
-INTERNAS = ["video-editar", "video-motion", "video-audio", "video-roteiro", "video-3d", "video-ia", "video-vfx", "video-revisao"]
+INTERNAS = ["video-editar", "video-motion", "video-audio", "video-roteiro", "video-3d", "video-ia", "video-vfx", "video-revisao", "video-gameplay"]
 MAX_REF_LINHAS, MAX_REFS, MAX_ARMADILHAS = 200, 5, 10
 IGNORAR_DIRS = {"__pycache__", "node_modules", ".git", ".venv"}
 REPO_HANDLE = "ricaguedes"

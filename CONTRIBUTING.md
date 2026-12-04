@@ -56,6 +56,7 @@ Skill grande fica defasada e o agente pula partes. Por isso:
 | `app` | app de celular com Expo + OTA e publicação nas lojas; desktop com Electron |
 | `web-escalar` | fase 2 dos sites: backend Go, Postgres próprio, tempo real, VPS, Cloudflare, migração sem parar |
 | `video-vfx` | efeitos visuais com programas abertos (local) ou Replicate/fal: recorte de pessoas, tracking, captura 3D de objetos, profundidade, remoção, câmera lenta, upscale |
+| `video-gameplay` | gravação de jogo vira vídeo: momentos por áudio, OCR do HUD e fala; corte; rosto em cima e jogo embaixo; punch nos eventos |
 | `video-revisao` | QA autônomo + agente crítico + render final + entrega |
 | `programar` | tarefa de código em projeto: mapear o fluxo, plano, menor diff sem remendo, revisar |
 | `criar-skill` | cria, revisa e instala skills do usuário (fora do pacote), concisas e com detector de risco |
@@ -97,7 +98,7 @@ Skill-base `estudio`, usada por todas as skills. Dados **fora** da pasta das ski
 ## 5. Distribuição
 
 - Repositório público `ricaguedes/atlas`, licença MIT. Três jeitos de instalar, todos a partir dele e iguais no README, no README.pt-BR e no LEIA-ME: plugin do Claude Code (`.claude-plugin/`), `npx skills add` (qualquer agente, inclui Codex) e o zip de Releases (`dist/atlas-vX.Y.Z.zip`, do `empacotar.sh`) com `instalar.sh`/`instalar.ps1` (copia para `~/.claude/skills` e `~/.agents/skills`).
-- São 31 skills: base 9 (`atlas`, `estudio`, `identidade`, `design`, `acervo`, `migrar`, `professor`, `criar-skill`, `sabatina`), vídeo 9, sites e apps 4 (`programar`, `planejamento-projeto-web`, `web-escalar`, `app`), negócio 3 (`conteudo`, `documentos`, `fotos-produto`), criação 6 (`criatividade`, `copy`, `roteiro-viral`, `roteiro`, `artes`, `thumbnail`). O `checar_pacote.py` confere que todo "N skills" dos textos públicos e manifestos bate com a pasta `skills/` e que o README cita cada skill.
+- São 32 skills: base 9 (`atlas`, `estudio`, `identidade`, `design`, `acervo`, `migrar`, `professor`, `criar-skill`, `sabatina`), vídeo 10, sites e apps 4 (`programar`, `planejamento-projeto-web`, `web-escalar`, `app`), negócio 3 (`conteudo`, `documentos`, `fotos-produto`), criação 6 (`criatividade`, `copy`, `roteiro-viral`, `roteiro`, `artes`, `thumbnail`). O `checar_pacote.py` confere que todo "N skills" dos textos públicos e manifestos bate com a pasta `skills/` e que o README cita cada skill.
 - **O que vai e o que fica de fora do repositório:** constantes `PUBLICO` e `FORA_DO_REPO` do `scripts/checar_pacote.py` (fonte única; este arquivo vai como `CONTRIBUTING.md`). Pesquisas, diários de teste, `dist/` e a lista de termos proibidos nunca vão: trazem caminhos e nomes. Nunca publique a pasta de trabalho: publique só `dist/repo/`.
 - A lista de termos proibidos (nomes, empresa, nicho) mora **fora** do repositório: arquivo `~/.config/estudio/proibidos.txt` (Windows: `%USERPROFILE%\.config\estudio`) ou variável `ATLAS_PROIBIDOS`. Um termo por linha.
 - `scripts/exportar_repo.sh` monta `dist/repo/` exatamente com o que será publicado, roda `checar_pacote.py --repo` nela (caminhos pessoais, e-mails, IPs, segredos, termos proibidos, lixo) e falha se achar algo. `scripts/empacotar.sh` roda o export e gera `dist/atlas-vX.Y.Z.zip` a partir dele.

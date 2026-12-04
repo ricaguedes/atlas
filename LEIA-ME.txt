@@ -2,7 +2,7 @@ ATLAS - vídeo, design e sites com a ajuda do seu assistente de IA
 ==================================================================
 Versão completa, com exemplos e links: README.pt-BR.md (ou github.com/ricaguedes/atlas)
 
-O QUE VEM (31 skills)
+O QUE VEM (32 skills)
 ---------------------
  Base (9)
  Atlas      A porta de entrada: em qualquer pedido de criar ou melhorar algo para um negócio,
@@ -21,9 +21,9 @@ O QUE VEM (31 skills)
             lendo o código antes; ela passa a ser usada sozinha junto com as do Atlas.
  Sabatina   Testa um plano antes de fazer: responde sozinho o que dá, decide o óbvio mostrando
             o motivo e só pergunta o que é seu e continua em dúvida.
- Vídeo (9)  Reels, stories, shorts, anúncios. Edita seus vídeos e fotos, faz animação gráfica,
-            roteiro, narração e trilha, personagens 3D, vídeo e imagem por IA, efeitos visuais
-            e a revisão final antes de entregar. (A porta de entrada se chama "video".)
+ Vídeo (10) Reels, stories, shorts, anúncios. Edita seus vídeos e fotos e a sua gameplay, faz
+            animação gráfica, roteiro, narração e trilha, personagens 3D, vídeo e imagem por IA,
+            efeitos visuais e a revisão final antes de entregar. (A porta de entrada se chama "video".)
  Sites e apps (4)
  Sites      Planeja lojas, landing pages e sistemas com entrevista, design system, Termos de
             Uso e Política de Privacidade. Depois, leva o sistema do Supabase/Vercel para um
@@ -89,6 +89,7 @@ COMO USAR (é só conversar)
    "Tenho uma pasta com vídeos da obra, monta um vídeo para stories com legenda"
    "Anima o logo da Padaria X com o texto 'Fornada nova todo dia'"
    "Acha uma música livre para o reels"
+   "Edita minha gravação de Fortnite em shorts com o rosto em cima e o jogo embaixo"
  Identidade visual, sites e apps:
    "Cria a identidade visual da Padaria X"
    "Quero criar uma loja virtual para a Padaria X"

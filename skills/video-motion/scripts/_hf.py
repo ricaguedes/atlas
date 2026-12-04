@@ -90,14 +90,30 @@ def planos(ctx):
         ini, fim = p["inicio"], p["inicio"] + p["dur"] + p["T"]
         corpo = ""
         if p.get("edl") and tl["trechos"]:
-            vids = []
+            lay = layout_edl(ctx)
+            vids, extra = {"": [], "c": [], "f": []}, {"": "", "c": "", "f": ""}
+            if lay["tipo"] == "dividido":
+                extra = {"": recorte_css(lay["jogo"]), "c": recorte_css(lay["cam"]), "f": ""}
+            elif lay["tipo"] == "desfocado":
+                extra = {"": ' style="object-fit:contain"', "c": "", "f": ' style="filter:blur(%dpx) brightness(.55);transform:scale(1.15)"' % round(40 * ctx["W"] / 1080)}
+            camadas = {"cheio": [""], "dividido": ["", "c"], "desfocado": ["", "f"]}[lay["tipo"]]
             for t in tl["trechos"]:
                 f = ctx["edl"]["fontes"][t["fonte"]]
                 src = f.get("proxy") or f["arquivo"]
                 dur = t["dur"] + (p["T"] if t is tl["trechos"][-1] else 0)
-                vids.append('<video id="v-%s-%s" class="mat" src="%s" data-start="%s" data-duration="%s" data-media-start="%s" data-track-index="0" muted playsinline></video>'
-                            % (pid, t["id"], html.escape(src), seg(ini + t["inicio"], fps), seg(dur, fps), seg(t["fonte_inicio"], fps)))
-            corpo = '<div class="cam" id="cam-%s">%s</div>' % (pid, "".join(vids))
+                for c in camadas:  # mesma fonte, mesmo tempo: só o recorte muda (câmera do rosto, jogo, fundo desfocado)
+                    vids[c].append('<video id="v-%s-%s%s" class="mat" src="%s" data-start="%s" data-duration="%s" data-media-start="%s" data-track-index="0" muted playsinline%s></video>'
+                                   % (pid, t["id"], "-" + c if c else "", html.escape(src), seg(ini + t["inicio"], fps), seg(dur, fps), seg(t["fonte_inicio"], fps), extra[c]))
+            cena = '<div class="cena" id="cena" style="position:absolute;inset:0;z-index:5"></div>' if not ctx.get("tem_cena") else ""
+            ctx["tem_cena"] = True  # objetos "na cena" e legenda ao lado do rosto moram aqui: andam com a câmera
+            corpo = '<div class="cam" id="cam-%s">%s%s</div>' % (pid, "".join(vids[""]), cena)
+            if lay["tipo"] == "dividido":  # rosto em cima, jogo embaixo; a câmera (punch) mexe só no jogo
+                hc, fio = lay["altura_cam"], max(2, round(4 * ctx["W"] / 1080))
+                corpo = ('<div class="painel" style="top:0;height:%dpx">%s</div><div class="painel" style="top:%dpx;height:%dpx">%s</div>'
+                         '<div style="position:absolute;left:0;right:0;top:%dpx;height:%dpx;background:var(--destaque);z-index:2"></div>'
+                         % (hc, "".join(vids["c"]), hc, ctx["H"] - hc, corpo, hc - fio // 2, fio))
+            elif lay["tipo"] == "desfocado":
+                corpo = '<div class="painel" style="top:0;height:100%%">%s</div>%s' % ("".join(vids["f"]), corpo)
             if ctx["camera"]:
                 ctx["cam_plano"] = (pid, ini)
         elif sp.get("rota") in ("ia", "material") and sp.get("midia"):
@@ -168,6 +184,26 @@ def transicao(p, prox, fps, W):
     return 'tl.fromTo("%s",{opacity:0},{opacity:1,duration:%s,ease:"none",immediateRender:false},%s);' % (b, td, t0)
 
 
+def layout_edl(ctx):
+    """`layout` do edl.json (video-gameplay): cheio (padrão), dividido (câmera do rosto em cima, jogo embaixo) ou desfocado
+    (jogo inteiro no centro sobre ele mesmo desfocado). Retângulos em frações da fonte, já na proporção do painel."""
+    lay = dict((ctx["edl"] or {}).get("layout") or {})
+    lay.setdefault("tipo", "cheio")
+    if lay["tipo"] not in ("cheio", "dividido", "desfocado"):
+        sys.exit("erro: edl.json layout.tipo '%s' (use cheio, dividido ou desfocado)" % lay["tipo"])
+    if lay["tipo"] == "dividido":
+        if not (lay.get("cam") and lay.get("jogo")):
+            sys.exit("erro: layout dividido sem os retângulos cam e jogo (rode video-gameplay/scripts/layout.py)")
+        lay["altura_cam"] = round(ctx["H"] * float(lay.get("proporcao", 0.4)))
+    return lay
+
+
+def recorte_css(r):
+    """Mostra só o retângulo [x, y, w, h] (frações da fonte) da fonte inteira dentro do painel."""
+    x, y, w, h = (float(v) for v in r)
+    return ' style="left:%.4f%%;top:%.4f%%;width:%.4f%%;height:%.4f%%;object-fit:fill"' % (-x / w * 100, -y / h * 100, 100 / w, 100 / h)
+
+
 def camera(ctx):
     cam, alvo = ctx["camera"], ctx.get("cam_plano")
     if not (cam and alvo):
@@ -176,8 +212,9 @@ def camera(ctx):
     q = [[round(e, 5), round(x, 5), round(y, 5)] for e, x, y in cam["quadros"]]
     fps = ctx["fps"]
     return ["""const CAM = %s, camEl = document.getElementById("cam-%s"), CAM0 = %d;
+          const cw = camEl.offsetWidth || W, ch = camEl.offsetHeight || H;  // o painel do jogo no layout dividido; senão o quadro todo
           const aplicaCam = (f) => { const [e, cx, cy] = CAM[Math.min(Math.max(f - CAM0, 0), CAM.length - 1)];
-            camEl.style.transform = `translate(${W / 2}px, ${H / 2}px) scale(${e}) translate(${-cx * W}px, ${-cy * H}px)`; };
+            camEl.style.transform = `translate(${cw / 2}px, ${ch / 2}px) scale(${e}) translate(${-cx * cw}px, ${-cy * ch}px)`; };
           const camT = { f: 0 };
           tl.to(camT, { f: %d, duration: %s, ease: "none", onUpdate: () => aplicaCam(Math.round(camT.f)) }, 0);
           aplicaCam(0); window.__atlas.camadas.push("camera");""" % (
@@ -210,6 +247,7 @@ def mapa(ctx, out_h):
         ws = [{"texto": w["texto"].strip(), "t": t(w["inicio_ms"]), "gatilho": gat(w)} for w in fala if it["inicio_ms"] <= w["inicio_ms"] < it["fim_ms"]]
         ult = max((k for k, w in enumerate(ws) if w["gatilho"]), default=-1)
         itens.append({"id": it["id"], "formato": it["formato"], "componente": it.get("componente"), "saida": it.get("saida", "corte"),
+                      "dados": it.get("dados") or {}, "na_cena": bool(it.get("na_cena")) and bool(ctx.get("tem_cena")),
                       "ini": t(it["inicio_ms"]), "fim": t(it["fim_ms"]), "palavras": ws[:ult + 1] if ult >= 0 else ws,
                       "gatilhos": [{"palavra": x.get("palavra", ""), "t": t(x["ms"])} for x in gs]})
         c = it.get("componente") or ""
@@ -217,17 +255,74 @@ def mapa(ctx, out_h):
             itens.pop()
             out_h.append(pronto(ctx, "hf-" + it["id"], c[3:], t(it["inicio_ms"]), t(it["fim_ms"]) - t(it["inicio_ms"]), it.get("variaveis")))
             ctx["prontos"].append(it["id"])
+        elif c in DO_MOTOR:
+            if c == "Onda":
+                ctx["onda"] = True
         elif c:
             proprios.append(c)
     ctx["sem_legenda_ms"] = [(it["inicio_ms"], it["fim_ms"]) for it in m["itens"] if it["formato"] == "enfase"]
     out_h.append('<div id="mapa" style="position:absolute;inset:0;z-index:40;pointer-events:none"></div><script src="assets/mapa.js"></script>')
+    pre = ["window.NIVEIS = %s;" % json.dumps(niveis_audio(ctx))] if ctx.get("onda") else []
     for c in dict.fromkeys(proprios):
         out_h.append('<script src="mapa/%s.js"></script>' % c)
-    return ["const ITENS = %s;" % json.dumps(itens, ensure_ascii=False),
+    return pre + ["const ITENS = %s;" % json.dumps(itens, ensure_ascii=False),
             "%s ITENS.forEach((it) => { if (it.componente && !window[it.componente]) throw new Error('mapa: componente ' + it.componente + ' não carregou (hf/mapa/' + it.componente + '.js)');"
             " const C = (it.componente && window[it.componente]) || HFMapa.PADRAO[it.formato];"
             " if (!C) throw new Error('mapa: sem componente para ' + it.id); C(tl, it); window.__atlas.camadas.push(it.id); });"
             % "".join("window.__atlas.camadas.push(%s);" % json.dumps(x) for x in ctx["prontos"])]
+
+
+DO_MOTOR = ("Pauta", "Onda")  # componentes do mapa que já vêm em assets/hf/mapa.js (sem hf/mapa/<Nome>.js)
+
+
+def niveis_audio(ctx):
+    """Nível do som (0 a 1) por quadro do vídeo, para o componente Onda: mix, senão voz editada, senão narração."""
+    arq = next((ctx["proj"] / a for a in ("audio/mix.wav", "audio/voz_editada.wav", "audio/narracao.wav") if (ctx["proj"] / a).is_file()), None)
+    if not arq:
+        ctx["avisos"].append("Onda sem áudio (audio/mix.wav, voz_editada.wav ou narracao.wav): linha parada")
+        return []
+    n = max(1, round(48000 / ctx["fps"]))
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(arq), "-ac", "1", "-ar", "48000", "-af",
+                        "asetnsamples=n=%d:p=0,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-" % n,
+                        "-f", "null", "-"], capture_output=True, text=True)
+    out = []
+    for m in re.finditer(r"RMS_level=(-?[\d.]+|-inf)", r.stdout):
+        db = -100.0 if m.group(1) == "-inf" else float(m.group(1))
+        out.append(round(min(1.0, max(0.0, (db + 45) / 35)), 2))  # fala típica −20 dB ≈ 0,7; silêncio 0
+    return out
+
+
+def legenda_rosto(ctx):
+    """brief.legenda_posicao = "rosto": a legenda fica ao lado do rosto, girada para ele, presa à câmera. Precisa do
+    `rosto` do camera.json (camera.py com rosto). Devolve [x, y, lado] por quadro da câmera (preenchido) ou None."""
+    if ctx["brief"].get("legenda_posicao") != "rosto":
+        return None
+    cam = ctx["camera"]
+    ro = (cam or {}).get("rosto")
+    if not (ro and any(ro) and ctx.get("cam_plano")):
+        ctx["avisos"].append("legenda ao lado do rosto pedida, mas o camera.json não tem rosto (rode camera.py com o rosto): legenda embaixo")
+        return None
+    pede = ctx["brief"].get("legenda_lado", "auto")
+    lados = [1] * len(ro)
+    for t in cam.get("trechos", []):
+        fxs = sorted(r[0] for r in ro[t["inicio_frame"]:t["fim_frame"]] if r)
+        lado = {"dir": 1, "esq": -1}.get(pede) or (1 if not fxs or fxs[len(fxs) // 2] < 0.5 else -1)  # o lado com mais espaço
+        lados[t["inicio_frame"]:t["fim_frame"]] = [lado] * (t["fim_frame"] - t["inicio_frame"])
+    primeiro = next(r for r in ro if r)
+    out, ult = [], primeiro
+    for f, r in enumerate(ro):
+        ult = r or ult  # sem rosto no quadro: fica onde estava (determinístico: calculado aqui, não no navegador)
+        out.append([round(ult[0] * ctx["W"] + lados[f] * ult[2] * ctx["H"] * 0.7, 1), round(ult[1] * ctx["H"], 1), lados[f]])
+    return out
+
+
+def base_legenda(ctx):
+    """Distância da legenda à base do quadro: ~73% da altura; no layout dividido, sobre a emenda rosto/jogo."""
+    H = ctx["H"]
+    lay = (ctx["edl"] or {}).get("layout") or {}
+    if lay.get("tipo") == "dividido" and lay.get("legenda", "emenda") == "emenda":
+        return H - round(H * float(lay.get("proporcao", 0.4))) - round(60 * ctx["W"] / 1080)
+    return H - round(1400 / 1920 * H)
 
 
 def legenda(ctx, out_h, css):
@@ -246,9 +341,26 @@ def legenda(ctx, out_h, css):
     css.append(".leg{position:absolute;left:0;right:0;bottom:%dpx;display:flex;justify-content:center;visibility:hidden;z-index:50}"
                ".leg>div{max-width:%dpx;text-align:center;font-weight:800;font-size:%dpx;line-height:1.15;text-transform:uppercase;color:var(--texto);"
                "-webkit-text-stroke:%.1fpx var(--contorno);paint-order:stroke}.leg span{display:inline-block;margin-left:.42em}.leg span:first-child{margin-left:0}"
-               % (H - round(1400 / 1920 * H), round(880 * e), round(72 * e), 10 * e))
+               % (base_legenda(ctx), round(880 * e), round(72 * e), 10 * e))
     js = []
-    out_h.append('<div id="legenda">')
+    pos = legenda_rosto(ctx)
+    if pos:
+        css.append("#legenda.rosto{position:absolute;left:0;top:0;width:%dpx;height:0;z-index:50}"
+                   "#legenda.rosto .leg{bottom:auto;top:0;transform:translateY(-50%%);justify-content:flex-start}"
+                   "#legenda.rosto .leg>div{font-size:%dpx;text-align:left}"
+                   "#legenda.rosto.esq .leg{justify-content:flex-end}#legenda.rosto.esq .leg>div{text-align:right}"
+                   % (round(W * 0.34), round(58 * e)))
+        ang, pid0 = float(ctx["brief"].get("legenda_angulo", 14)), ctx["cam_plano"][1]
+        js.append("""const LEGP = %s, LEG0 = %d, legEl = document.getElementById("legenda");
+          document.getElementById("cena").appendChild(legEl);
+          const poeLeg = (f) => { const [x, y, lado] = LEGP[Math.min(Math.max(f - LEG0, 0), LEGP.length - 1)];
+            legEl.classList.toggle("esq", lado < 0);
+            legEl.style.transformOrigin = lado > 0 ? "0 0" : "100%% 0";
+            legEl.style.transform = `translate(${x}px, ${y}px) translateX(${lado > 0 ? 0 : -100}%%) perspective(${900 * W / 1080}px) rotateY(${-lado * %s}deg)`; };
+          const legT = { f: 0 };
+          tl.to(legT, { f: %d, duration: %s, ease: "none", onUpdate: () => poeLeg(Math.round(legT.f)) }, 0);
+          poeLeg(0);""" % (json.dumps(pos, separators=(",", ":")), pid0, ang, ctx["tl"]["duracao_frames"], seg(ctx["tl"]["duracao_frames"], ctx["fps"])))
+    out_h.append('<div id="legenda"%s>' % (' class="rosto"' if pos else ""))
     for i, p in enumerate(pags):
         out_h.append('<div class="leg" id="pg%d"><div>%s</div></div>' % (i, "".join('<span id="w%d_%d">%s</span>' % (i, k, html.escape(w["texto"].strip())) for k, w in enumerate(p))))
         ini = p[0]["inicio_ms"]

@@ -1,6 +1,6 @@
 # Atlas
 
-**31 skills para Claude Code e Codex: vídeo, identidade visual e design system, mídia com licença, conteúdo para redes, fotos de produto, documentos comerciais, sites, apps de celular e desktop, e migração sem parar.**
+**32 skills para Claude Code e Codex: vídeo, identidade visual e design system, mídia com licença, conteúdo para redes, fotos de produto, documentos comerciais, sites, apps de celular e desktop, e migração sem parar.**
 
 [Read in English](README.md) · [Changelog](CHANGELOG.md) · [Contribuir](CONTRIBUTING.md) · MIT
 
@@ -29,7 +29,7 @@ Depois abra uma conversa **nova**. Comece pela skill `atlas`: em qualquer pedido
 | Família | Skills | O que fazem |
 |---|---|---|
 | **Base** (9) | `atlas` (portal), `estudio`, `identidade`, `design`, `acervo`, `migrar`, `professor`, `criar-skill`, `sabatina` | Encaminhamento; clientes, marcas e temporadas; logo, paleta e manual de marca; design system e tokens a partir da marca; banco de fotos, vídeos, músicas, efeitos e 3D com licença registrada; migrar o que funciona sem parar; aprender um assunto passo a passo; criar ou adicionar suas próprias skills, registradas no Atlas |
-| **Vídeo** (9) | `video` (porta de entrada), `video-editar`, `video-roteiro`, `video-audio`, `video-motion`, `video-3d`, `video-ia`, `video-vfx`, `video-revisao` | Reels, stories, shorts e anúncios, a partir de material gravado ou do zero, renderizados no HyperFrames (Remotion para personagens 3D e efeitos visuais) |
+| **Vídeo** (10) | `video` (porta de entrada), `video-editar`, `video-roteiro`, `video-audio`, `video-motion`, `video-3d`, `video-ia`, `video-vfx`, `video-gameplay`, `video-revisao` | Reels, stories, shorts e anúncios, a partir de material gravado, gravação de jogo ou do zero, renderizados no HyperFrames (Remotion para personagens 3D e efeitos visuais) |
 | **Sites e apps** (4) | `planejamento-projeto-web`, `web-escalar`, `app`, `programar` | Planejar e construir sites, lojas e sistemas; depois sair do Supabase/Vercel para servidor próprio sem parar; app de celular (Expo, lojas, OTA) e desktop (Electron); toda tarefa de código resolvida na fonte, sem remendo, com o menor diff e prova |
 | **Negócio** (3) | `conteudo`, `documentos`, `fotos-produto` | Posts e carrosséis para redes; propostas, orçamentos, contratos e apresentações; fotos de produto limpas e padronizadas |
 | **Criação** (6) | `criatividade`, `copy`, `roteiro-viral`, `roteiro`, `artes`, `thumbnail` | Design gráfico profissional (folder, flyer, cartão, banner, anúncio estático) com PDF pronto para gráfica; capas de vídeo que fazem clicar; ideias e conceitos de campanha fora do óbvio; textos que vendem (anúncio, página de vendas, e-mail) dentro da lei brasileira; roteiros virais de vídeo curto com ganchos e métricas; roteiros longos e falados (YouTube, VSL, institucional, aula, podcast) escritos para o ouvido |

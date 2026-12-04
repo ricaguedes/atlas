@@ -267,6 +267,16 @@ class Rosto(unittest.TestCase):
         self.assertAlmostEqual(centro["med"][0], 0.5, delta=0.01)
 
 
+class RostoNoJson(unittest.TestCase):
+    def test_rosto_por_quadro_para_a_legenda_e_a_cena(self):
+        cam, erros, _ = plano(EDL6, None, rostos_de(EDL6, fx=0.4))
+        self.assertEqual(erros, [])
+        self.assertEqual(len(cam["rosto"]), cam["duracao_frames"])
+        fx, fy, fh = cam["rosto"][5]
+        self.assertAlmostEqual(fx, 0.4, delta=0.01)
+        self.assertAlmostEqual(fh, 0.14, delta=0.01)                     # altura do rosto, fração da altura do quadro
+        self.assertIsNone(plano(EDL6, None, {})[0]["rosto"])               # sem rosto: nada
+
 class Cli(unittest.TestCase):
     def test_cli_grava_camera_json_e_valida(self):
         with tempfile.TemporaryDirectory() as d:
