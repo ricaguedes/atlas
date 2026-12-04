@@ -5,7 +5,7 @@ Uso: camera.py <projeto> [--sem-rosto] [--fechado 1.18] [--aberto 1.0] [--latera
 Lê plano/edl.json, plano/mapa.json (opcional: itens e camera[]), audio/palavras.json (opcional: alinha punch e zoom à palavra)
 e o rosto (video-vfx/scripts/track_rosto.py, MediaPipe, cache em gerado/vfx). Sem rosto: centro do quadro, com aviso.
 Base: a cada corte alterna aberto/fechado pelo ponto onde a câmera terminou o trecho anterior (mudança >= 5%), mais uma
-aproximação lenta numa camada própria. Do mapa: punch, trava, zoom, lateral-*, aceleração antes de item que entra num corte,
+aproximação lenta numa camada própria. Do mapa: punch, trava, zoom, foco (zoom seco num ponto: HUD, contador), lateral-*, aceleração antes de item que entra num corte,
 chegada depois de item com `saida`. Nada sob tela-cheia. Formato e curvas: references/camera.md. Código 1 se a validação falhar."""
 from __future__ import annotations
 
@@ -206,7 +206,7 @@ def planejar(edl, mapa, palavras, rostos, cfg=None):
     avisos, eventos, movs_json, trechos_json = [], [], [], []
     itens = [{**i, "f0": fr(i["inicio_ms"]), "f1": fr(i["fim_ms"])} for i in (mapa or {}).get("itens", [])]
     esconde = [(i["f0"], i["f1"]) for i in itens if i["formato"] == "tela-cheia"]
-    cams = []
+    cams, saltos = [], []  # saltos: janelas em que o salto brusco é o efeito (foco)
     for c in (mapa or {}).get("camera", []):
         c = {**c, "ms": _alinhar(c, palavras, avisos)}
         c["f0"], c["f1"] = fr(c["ms"]), fr(c.get("fim_ms", c["ms"]))
@@ -284,6 +284,17 @@ def planejar(edl, mapa, palavras, rostos, cfg=None):
                     return [(f0 - rise, f0, at, pk, _c("power2.out"), "power2.out"), (f0, f0 + sett, pk, tgt, _c("power2.out"), "power2.out"),
                             (f0 + sett, fim, tgt, tgt, _c("linear"), "linear"), (fim, fim + rel, tgt, at, _c("power2.inOut"), "power2.inOut")]
                 mv(c["id"], "punch", 2, (max(a, f0 - rise), min(b, fim + rel)), build_pu, ("punch", f0, "forte" if cfg["punch_pct"] >= 0.15 else "media"))
+            elif c["tipo"] == "foco" and a <= f0 < b:
+                # zoom seco num ponto (HUD, contador, item): entra e sai em 2 quadros, segura até fim_ms; o salto é o efeito
+                fim = min(b, max(f1, f0 + sec(1.0)))
+                alvo, esc = c.get("alvo") or [0.5, 0.5], min(cfg["escala_max"] * 2, float(c.get("escala", 2.5)))
+
+                def build_fo(at, f0=f0, fim=fim, alvo=alvo, esc=esc):
+                    tgt = limitar(esc, float(alvo[0]), float(alvo[1]))
+                    saltos.extend([(f0, f0 + 3), (fim, fim + 3)])  # só quando o foco entra de fato (pode perder para outro movimento)
+                    return [(f0, f0 + 2, at, tgt, _c("power3.out"), "power3.out"), (f0 + 2, fim, tgt, tgt, _c("linear"), "linear"),
+                            (fim, fim + 2, tgt, at, _c("power3.in"), "power3.in")]
+                mv(c["id"], "foco", 2, (f0, min(b, fim + 2)), build_fo, ("punch", f0, "forte"))
             elif c["tipo"] == "zoom" and a <= f0 < b:
                 L = max(3, f1 - f0)
                 ini = max(a, int(round(f0 - cfg["zoom_pico"] * L / (1 - cfg["zoom_pico"]))))
@@ -359,7 +370,7 @@ def planejar(edl, mapa, palavras, rostos, cfg=None):
     return {"versao": 1, "fps": fps, "largura": W, "altura": H, "duracao_frames": N,
             "quadros": [[round(S[f], 4), round(CX[f], 5), round(CY[f], 5)] for f in range(N)],
             "rosto": ROSTO if any(ROSTO) else None,
-            "trechos": trechos_json, "movimentos": movs_json, "escondido": [list(e) for e in esconde],
+            "trechos": trechos_json, "movimentos": movs_json, "escondido": [list(e) for e in esconde] + [list(e) for e in saltos],
             "eventos": sorted(eventos, key=lambda e: e["ms"]), "avisos": avisos}
 
 
@@ -412,7 +423,8 @@ def checar_quadros(cam, cfg=None):
         dl = abs(q[a][0] / q[a - 1][0] - 1)
         if t["fonte"] == ant["fonte"] and dl < cfg["corte_min"]:
             avisos.append("corte em %s (frame %d) muda o plano só %.1f%%: o jump cut fica à mostra (mín. %.0f%%)" % (t["id"], a, dl * 100, cfg["corte_min"] * 100))
-    if max(x[0] for x in q) > cfg["escala_max"] + 1e-6:
+    foco = lambda f: any(m.get("tipo") == "foco" and m["inicio_frame"] <= f < m["fim_frame"] for m in cam.get("movimentos", []))  # noqa: E731
+    if any(x[0] > cfg["escala_max"] + 1e-6 and not foco(f) for f, x in enumerate(q)):  # o foco no HUD é zoom grande de propósito
         avisos.append("escala acima de %.2f: a imagem perde nitidez" % cfg["escala_max"])
     return erros, avisos
 

@@ -277,6 +277,17 @@ class RostoNoJson(unittest.TestCase):
         self.assertAlmostEqual(fh, 0.14, delta=0.01)                     # altura do rosto, fração da altura do quadro
         self.assertIsNone(plano(EDL6, None, {})[0]["rosto"])               # sem rosto: nada
 
+class Foco(unittest.TestCase):
+    def test_zoom_seco_no_ponto_sem_erro_de_salto(self):
+        mapa = {"itens": [], "camera": [{"id": "cam01", "tipo": "foco", "ms": 600, "fim_ms": 1400, "alvo": [0.85, 0.1], "escala": 2.5}]}
+        cam, erros, _ = plano(EDL6, mapa, rostos_de(EDL6))
+        self.assertEqual(erros, [])
+        f = int(0.9 * FPS)
+        s, cx, cy = cam["quadros"][f]
+        self.assertTrue(2.5 <= s < 2.6, s)                                    # 2,5 × a aproximação lenta da base
+        self.assertGreater(cx, 0.5 + K.margem(2.5) - 0.01)                    # alvo no canto: encosta na margem, sem borda
+        self.assertTrue(any(e["tipo"] == "punch" for e in cam["eventos"]))   # vira som (hit) no eventos_sfx
+
 class Cli(unittest.TestCase):
     def test_cli_grava_camera_json_e_valida(self):
         with tempfile.TemporaryDirectory() as d:

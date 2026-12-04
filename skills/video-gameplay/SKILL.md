@@ -24,7 +24,7 @@ Gravação longa → momentos com nota → o usuário escolhe → `plano/edl.jso
 
 ### 1. Brief (o que o pedido e o estúdio não respondem)
 
-Formato (Short vertical, vídeo longo horizontal ou os dois a partir da mesma gravação), jogo, se há câmera do rosto, duração alvo, referência de estilo (meça com `<skills>/video-editar/scripts/referencia.py`; copie ritmo e técnica, nunca a identidade de outro canal) e onde vai publicar. Escolha o estilo em `references/edicao.md` §Estilos e diga em 1 linha.
+Formato (Short vertical, vídeo longo horizontal ou os dois a partir da mesma gravação), jogo, se há câmera do rosto, duração alvo, referência de estilo (meça com `<skills>/video-editar/scripts/referencia.py`; copie ritmo e técnica, nunca a identidade de outro canal) e onde vai publicar. Escolha o estilo em `references/edicao.md` §Estilos e diga em 1 linha. **Vídeo longo do YouTube** (10–30 min: notícia, desafio, história com várias telas): siga também `references/youtube-longo.md` (estrutura, placar sob a câmera, capítulos, provas, tensão, piada, áudio) e use as peças de vídeo longo do motor.
 
 ### 2. Projeto e gravação
 
@@ -75,4 +75,5 @@ Perfis de jogo em `assets/perfis/` (`generico`, `fortnite`); formato em `referen
 
 - `references/edicao.md`: estilos de ritmo, os tipos de edição com números (layout, legenda, punch, insertos, cartões, CTA), som.
 - `references/deteccao.md`: sinais, OCR no Mac, perfil de jogo e calibração, limites.
+- `references/youtube-longo.md`: vídeo longo do YouTube (tipos, estrutura, quadro-base com placar, camadas de texto, provas, tensão, piada, áudio) e a peça do motor para cada técnica.
 - `references/direitos.md`: política de fã do jogo, música e efeitos, regras das plataformas, gravação de terceiros.

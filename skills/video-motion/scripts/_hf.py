@@ -246,8 +246,9 @@ def mapa(ctx, out_h):
         gat = lambda w: any(abs(x["ms"] - w["inicio_ms"]) < 120 or (norm(x.get("palavra")).split(" ")[0] == norm(w["texto"]) and abs(x["ms"] - w["inicio_ms"]) < 400) for x in gs)  # noqa: E731
         ws = [{"texto": w["texto"].strip(), "t": t(w["inicio_ms"]), "gatilho": gat(w)} for w in fala if it["inicio_ms"] <= w["inicio_ms"] < it["fim_ms"]]
         ult = max((k for k, w in enumerate(ws) if w["gatilho"]), default=-1)
+        anc = "rosto" if (it.get("ancora") == "rosto" or it.get("componente") == "Credito") and ctx.get("tem_cena") else None  # o Credito sempre segue o rosto
         itens.append({"id": it["id"], "formato": it["formato"], "componente": it.get("componente"), "saida": it.get("saida", "corte"),
-                      "dados": it.get("dados") or {}, "na_cena": bool(it.get("na_cena")) and bool(ctx.get("tem_cena")),
+                      "dados": it.get("dados") or {}, "na_cena": bool(it.get("na_cena") or anc) and bool(ctx.get("tem_cena")), "ancora": anc,
                       "ini": t(it["inicio_ms"]), "fim": t(it["fim_ms"]), "palavras": ws[:ult + 1] if ult >= 0 else ws,
                       "gatilhos": [{"palavra": x.get("palavra", ""), "t": t(x["ms"])} for x in gs]})
         c = it.get("componente") or ""
@@ -258,11 +259,19 @@ def mapa(ctx, out_h):
         elif c in DO_MOTOR:
             if c == "Onda":
                 ctx["onda"] = True
+            if c == "Encolhe" and not ctx.get("tem_cena"):
+                ctx["avisos"].append("%s: Encolhe precisa do plano gravado (EDL); não faz nada" % it["id"])
         elif c:
             proprios.append(c)
     ctx["sem_legenda_ms"] = [(it["inicio_ms"], it["fim_ms"]) for it in m["itens"] if it["formato"] == "enfase"]
-    out_h.append('<div id="mapa" style="position:absolute;inset:0;z-index:40;pointer-events:none"></div><script src="assets/mapa.js"></script>')
+    out_h.append('<div id="mapa" style="position:absolute;inset:0;z-index:40;pointer-events:none"></div><script src="assets/mapa.js"></script><script src="assets/youtube.js"></script>')
     pre = ["window.NIVEIS = %s;" % json.dumps(niveis_audio(ctx))] if ctx.get("onda") else []
+    if any(it.get("ancora") == "rosto" or it.get("componente") == "Credito" for it in m["itens"]):
+        ro = rosto_preenchido(ctx) if rosto_usavel(ctx, "item preso ao rosto / Credito") else None
+        if ro:  # rosto por quadro, em px do material (antes da câmera): itens presos ao rosto e o Credito
+            pre.append("window.ROSTO = %s; window.ROSTO0 = %d;" % (json.dumps([[round(r[0] * ctx["W"], 1), round(r[1] * ctx["H"], 1), round(r[2] * ctx["H"], 1)] for r in ro], separators=(",", ":")), ctx["cam_plano"][1]))
+        else:
+            ctx["avisos"].append("item preso ao rosto ou Credito sem rosto no camera.json (rode camera.py com o rosto): fica parado")
     for c in dict.fromkeys(proprios):
         out_h.append('<script src="mapa/%s.js"></script>' % c)
     return pre + ["const ITENS = %s;" % json.dumps(itens, ensure_ascii=False),
@@ -272,7 +281,8 @@ def mapa(ctx, out_h):
             % "".join("window.__atlas.camadas.push(%s);" % json.dumps(x) for x in ctx["prontos"])]
 
 
-DO_MOTOR = ("Pauta", "Onda")  # componentes do mapa que já vêm em assets/hf/mapa.js (sem hf/mapa/<Nome>.js)
+DO_MOTOR = ("Pauta", "Onda", "Credito",  # componentes do mapa que já vêm em assets/hf/mapa.js e youtube.js (sem hf/mapa/<Nome>.js)
+            "Contador", "Capitulo", "Conceito", "Flash", "Encolhe", "Tensao", "Tarjas", "Comentario", "Destaque")
 
 
 def niveis_audio(ctx):
@@ -292,27 +302,74 @@ def niveis_audio(ctx):
     return out
 
 
+def rosto_preenchido(ctx):
+    """`rosto` do camera.json por quadro, sem buracos (quadro sem rosto fica onde estava; antes do 1º, no 1º), ou None."""
+    ro = ((ctx["camera"] or {}).get("rosto")) if ctx.get("cam_plano") else None
+    if not (ro and any(ro)):
+        return None
+    ult, out = next(r for r in ro if r), []
+    for r in ro:
+        ult = r or ult
+        out.append(ult)
+    return out
+
+
+def rosto_usavel(ctx, motivo):
+    """O rosto do camera.json só vale para prender coisas na tela no layout cheio e sem reenquadro (focos)."""
+    edl = ctx["edl"] or {}
+    if (edl.get("layout") or {}).get("tipo", "cheio") != "cheio" or any(t.get("focos") for t in edl.get("trechos", [])):
+        ctx["avisos"].append("%s: só no layout cheio e sem reenquadro (focos); ignorado" % motivo)
+        return False
+    return True
+
+
 def legenda_rosto(ctx):
-    """brief.legenda_posicao = "rosto": a legenda fica ao lado do rosto, girada para ele, presa à câmera. Precisa do
-    `rosto` do camera.json (camera.py com rosto). Devolve [x, y, lado] por quadro da câmera (preenchido) ou None."""
+    """brief.legenda_posicao = "rosto": a legenda fica ao lado do rosto de quem fala, girada para ele, e anda com o rosto
+    e com a câmera. Por quadro da câmera: [x, y, lado, largura, escala] já na tela (câmera aplicada e dentro da margem),
+    ou None onde não há rosto (> 10 quadros) ou não cabe (a legenda volta para baixo). Precisa do `rosto` do camera.json."""
     if ctx["brief"].get("legenda_posicao") != "rosto":
         return None
-    cam = ctx["camera"]
-    ro = (cam or {}).get("rosto")
-    if not (ro and any(ro) and ctx.get("cam_plano")):
+    cam = ctx["camera"] or {}
+    ro, q = cam.get("rosto"), cam.get("quadros") or []
+    if not (ro and any(ro) and q and ctx.get("cam_plano")):
         ctx["avisos"].append("legenda ao lado do rosto pedida, mas o camera.json não tem rosto (rode camera.py com o rosto): legenda embaixo")
         return None
+    if not rosto_usavel(ctx, "legenda ao lado do rosto"):
+        return None
+    W, H, m = ctx["W"], ctx["H"], 0.03 * ctx["W"]
+    cheio, ult, buraco = [], None, 0
+    for r in ro:  # buraco curto (piscada do detector) fica no lugar; longo = sem rosto
+        buraco = 0 if r else buraco + 1
+        ult = r or (ult if buraco <= 10 else None)
+        cheio.append(r or ult)
     pede = ctx["brief"].get("legenda_lado", "auto")
-    lados = [1] * len(ro)
+    fps, base = ctx["fps"], ctx["cam_plano"][1]
+    credito = [(tempo.ms2f(i["inicio_ms"], fps) - base, tempo.ms2f(i["fim_ms"], fps) - base)  # o crédito usa o lado livre: a legenda vai para o outro
+               for i in (ctx["mapa"] or {}).get("itens", []) if i.get("componente") == "Credito"]
+    out = [None] * len(ro)
     for t in cam.get("trechos", []):
-        fxs = sorted(r[0] for r in ro[t["inicio_frame"]:t["fim_frame"]] if r)
-        lado = {"dir": 1, "esq": -1}.get(pede) or (1 if not fxs or fxs[len(fxs) // 2] < 0.5 else -1)  # o lado com mais espaço
-        lados[t["inicio_frame"]:t["fim_frame"]] = [lado] * (t["fim_frame"] - t["inicio_frame"])
-    primeiro = next(r for r in ro if r)
-    out, ult = [], primeiro
-    for f, r in enumerate(ro):
-        ult = r or ult  # sem rosto no quadro: fica onde estava (determinístico: calculado aqui, não no navegador)
-        out.append([round(ult[0] * ctx["W"] + lados[f] * ult[2] * ctx["H"] * 0.7, 1), round(ult[1] * ctx["H"], 1), lados[f]])
+        fr = [f for f in range(t["inicio_frame"], min(t["fim_frame"], len(ro))) if cheio[f]]
+        if not fr:
+            continue
+        fxs = sorted(cheio[f][0] for f in fr)
+        livre = {"dir": 1, "esq": -1}.get(pede) or (1 if fxs[len(fxs) // 2] < 0.5 else -1)  # o lado com mais espaço
+        grupos = {}
+        for f in fr:
+            lado = -livre if any(a <= f < b for a, b in credito) else livre
+            fx, fy, fh = cheio[f]
+            e, cx, cy = q[min(f, len(q) - 1)]
+            sx = (fx * W + lado * fh * H * 0.7 - cx * W) * e + W / 2
+            sy = (fy * H - cy * H) * e + H / 2
+            grupos.setdefault(lado, []).append((f, sx, sy, e, ((W - m - sx) if lado > 0 else (sx - m)) / e))
+        for lado, tela in grupos.items():
+            larg = min(W * 0.34, min(x[4] for x in tela))
+            if larg < W * 0.16:  # não cabe ao lado do rosto: legenda de baixo nesses quadros
+                continue
+            for f, sx, sy, e, _ in tela:
+                out[f] = [round(sx, 1), round(sy, 1), lado, round(larg), round(e, 4)]
+    if not any(out):
+        ctx["avisos"].append("legenda ao lado do rosto não coube em nenhum trecho: legenda embaixo")
+        return None
     return out
 
 
@@ -345,22 +402,27 @@ def legenda(ctx, out_h, css):
     js = []
     pos = legenda_rosto(ctx)
     if pos:
-        css.append("#legenda.rosto{position:absolute;left:0;top:0;width:%dpx;height:0;z-index:50}"
+        css.append("#legenda.rosto{position:absolute;left:0;top:0;right:auto;width:%dpx;height:0;z-index:50}"
                    "#legenda.rosto .leg{bottom:auto;top:0;transform:translateY(-50%%);justify-content:flex-start}"
                    "#legenda.rosto .leg>div{font-size:%dpx;text-align:left}"
                    "#legenda.rosto.esq .leg{justify-content:flex-end}#legenda.rosto.esq .leg>div{text-align:right}"
                    % (round(W * 0.34), round(58 * e)))
-        ang, pid0 = float(ctx["brief"].get("legenda_angulo", 14)), ctx["cam_plano"][1]
+        try:
+            ang = float(ctx["brief"].get("legenda_angulo", 14))
+        except (TypeError, ValueError):
+            ang = 14.0
+            ctx["avisos"].append("legenda_angulo inválido: usei 14")
         js.append("""const LEGP = %s, LEG0 = %d, legEl = document.getElementById("legenda");
-          document.getElementById("cena").appendChild(legEl);
-          const poeLeg = (f) => { const [x, y, lado] = LEGP[Math.min(Math.max(f - LEG0, 0), LEGP.length - 1)];
-            legEl.classList.toggle("esq", lado < 0);
+          const poeLeg = (f) => { const p = LEGP[f - LEG0];  // fora do plano gravado ou sem rosto: legenda de baixo
+            if (!p) { legEl.classList.remove("rosto", "esq"); legEl.style.transform = ""; legEl.style.width = ""; return; }
+            const [x, y, lado, w, e] = p;
+            legEl.classList.add("rosto"); legEl.classList.toggle("esq", lado < 0); legEl.style.width = w + "px";
             legEl.style.transformOrigin = lado > 0 ? "0 0" : "100%% 0";
-            legEl.style.transform = `translate(${x}px, ${y}px) translateX(${lado > 0 ? 0 : -100}%%) perspective(${900 * W / 1080}px) rotateY(${-lado * %s}deg)`; };
+            legEl.style.transform = `translate(${lado > 0 ? x : x - w}px, ${y}px) perspective(${900 * W / 1080}px) rotateY(${-lado * %s}deg) scale(${e})`; };
           const legT = { f: 0 };
           tl.to(legT, { f: %d, duration: %s, ease: "none", onUpdate: () => poeLeg(Math.round(legT.f)) }, 0);
-          poeLeg(0);""" % (json.dumps(pos, separators=(",", ":")), pid0, ang, ctx["tl"]["duracao_frames"], seg(ctx["tl"]["duracao_frames"], ctx["fps"])))
-    out_h.append('<div id="legenda"%s>' % (' class="rosto"' if pos else ""))
+          poeLeg(0);""" % (json.dumps(pos, separators=(",", ":")), ctx["cam_plano"][1], ang, ctx["tl"]["duracao_frames"], seg(ctx["tl"]["duracao_frames"], ctx["fps"])))
+    out_h.append('<div id="legenda">')
     for i, p in enumerate(pags):
         out_h.append('<div class="leg" id="pg%d"><div>%s</div></div>' % (i, "".join('<span id="w%d_%d">%s</span>' % (i, k, html.escape(w["texto"].strip())) for k, w in enumerate(p))))
         ini = p[0]["inicio_ms"]
@@ -389,7 +451,7 @@ def gerar(proj, com_legenda=True, escala=1.0):
     gsap = hf / "assets/gsap.min.js"
     if not gsap.is_file():
         sys.exit("erro: falta hf/assets/gsap.min.js (crie o projeto com criar_projeto.py --motor hyperframes)")
-    for nome in ("mapa.js", "receitas.js"):
+    for nome in ("mapa.js", "receitas.js", "youtube.js"):
         shutil.copy2(ASSETS / nome, hf / "assets" / nome)
     ligar_pastas(proj, hf)
     fps = tl["fps"]

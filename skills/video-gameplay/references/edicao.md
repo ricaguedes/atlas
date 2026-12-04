@@ -7,7 +7,7 @@ Medido em 2026-12 em 9 vídeos de criadores grandes de Fortnite (Shorts inteiros
 | estilo | base | ritmo | o que segura |
 |---|---|---|---|
 | **Short dividido** | rosto em cima, jogo embaixo (9:16) | corte no jogo a cada 2,4–2,8 s; 3 cortes nos 3 primeiros s | legenda palavra a palavra quase contínua, reação do rosto, payoff no fim |
-| **Notícia com rosto** (longo) | rosto em tela cheia falando, insertos por cima | corte a cada 3,3–3,9 s; plano médio ~3 s | punch no corte (1,4–1,5×), texto de 1–2 palavras em quase todo plano, prints e cartões de número |
+| **Vídeo longo do YouTube** (notícia, desafio, história com várias telas) | rosto + provas, ou gameplay com câmera no canto e placar | 11–25 cortes/min conforme o tipo | guia de vídeo longo desta skill (medido em vídeos inteiros) |
 | **Gameplay corrido** (longo) | jogo em tela cheia, rosto em PiP no canto | 6–13 s por plano; trechos de 15–50 s sem corte | a jogada em si e a narração; insertos raros (zoom num ícone, mapa) |
 | **Montagem relâmpago** | imagens e trechos curtos | 1 corte por segundo na abertura, depois 1,0–1,6 s | zoom em degrau entre cortes (1,4–3×), memes de reação a cada 20–30 s |
 

@@ -27,7 +27,7 @@ import tempo  # noqa: E402  linha do tempo única
 FORMATOS = {"tela-cheia", "sobreposicao", "lateral-esq", "lateral-dir", "enfase"}
 SAIDAS = {"corte", "cima", "baixo", "esq", "dir", "vira"}
 STATUS = {"proposto", "aprovado", "feito"}
-CAMERA = {"punch", "trava", "zoom"}
+CAMERA = {"punch", "trava", "zoom", "foco"}
 PADRAO = {"enfase": "Enfase", "sobreposicao": "Card", "lateral-esq": "Card", "lateral-dir": "Card", "tela-cheia": "TelaCheia"}
 STORY = ("camadas", "camera", "batidas", "heroi", "vida", "saida")
 PERTO_CORTE_MS = 400  # borda a menos disto de um corte deveria estar NO corte
@@ -279,6 +279,12 @@ def validar(proj, antes=None, final=False):
         cids.add(ci)
         if c.get("tipo") not in CAMERA:
             E.append("%s: tipo '%s' fora de %s" % (ci, c.get("tipo"), "|".join(sorted(CAMERA))))
+        if c.get("tipo") == "foco":
+            al, es = c.get("alvo"), c.get("escala", 2.5)
+            if not (isinstance(al, list) and len(al) == 2 and all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in al)):
+                E.append("%s: foco precisa de alvo [x, y] entre 0 e 1 (ponto do quadro)" % ci)
+            if not (isinstance(es, (int, float)) and 1 < es <= 4):
+                E.append("%s: escala do foco entre 1 e 4" % ci)
         a0 = c.get("ms")
         a1 = c.get("fim_ms") if c.get("fim_ms") is not None else a0
         if not isinstance(a0, (int, float)) or not isinstance(a1, (int, float)) or not 0 <= a0 <= a1 <= dur + meio:

@@ -120,7 +120,9 @@ class MotorHF(unittest.TestCase):
             p = projeto(d, [{"id": "p01", "rota": "material", "midia": "plano/edl.json", "inicio_frame": 0}], palavras=PAL,
                         mapa={"itens": [{"id": "mo01", "inicio_ms": 0, "fim_ms": 1800, "formato": "sobreposicao", "componente": "Pauta", "na_cena": True,
                                          "dados": {"titulo": "Hoje", "itens": ["Um", "Dois", "Três"], "feitos": 1}, "gatilhos": [{"palavra": "jeitos", "ms": 450}], "saida": "corte"},
-                                        {"id": "mo02", "inicio_ms": 0, "fim_ms": 1900, "formato": "sobreposicao", "componente": "Onda", "gatilhos": [], "saida": "corte"}]})
+                                        {"id": "mo02", "inicio_ms": 0, "fim_ms": 1900, "formato": "sobreposicao", "componente": "Onda", "gatilhos": [], "saida": "corte"},
+                                        {"id": "mo03", "inicio_ms": 500, "fim_ms": 1900, "formato": "sobreposicao", "componente": "Credito",
+                                         "dados": {"nome": "Nome", "cargo": "Cargo"}, "gatilhos": [], "saida": "corte"}]})
             (p / "brutos").mkdir()
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=640x360:r=30:d=3", "-pix_fmt", "yuv420p", str(p / "brutos/g.mp4")], check=True)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=2", str(p / "audio/voz_editada.wav")], check=True)
@@ -133,13 +135,36 @@ class MotorHF(unittest.TestCase):
             index, esp, _ = _hf.gerar(p)
             h = index.read_text()
             self.assertIn('id="cena"', h)
-            self.assertIn('<div id="legenda" class="rosto">', h)
-            self.assertIn("const LEGP = [[525.6,768.0,1]", h)          # antes do 1º rosto: já no lugar dele; à direita (rosto à esquerda)
+            self.assertIn("#legenda.rosto{", h)
+            self.assertIn("const LEGP = [null,", h)                                    # sem rosto no começo: legenda de baixo
+            self.assertIn("[525.6,768.0,1,367,1.0]", h)                                # ao lado do rosto, à direita, dentro da margem
             self.assertIn("window.NIVEIS = [", h)
             self.assertNotIn("mapa/Pauta.js", h)
+            self.assertIn("window.ROSTO = [[324.0,768.0,288.0]", h)                   # o Credito segue o rosto (px do material)
+            self.assertIn('"componente": "Credito", "saida": "corte", "dados": {"nome": "Nome", "cargo": "Cargo"}, "na_cena": true, "ancora": "rosto"', h)
             self.assertEqual(montar_hf.prova_de_montagem(index, esp), [])
             (p / "plano/camera.json").write_text(json.dumps({"quadros": [[1.0, 0.5, 0.5]] * 60}))
-            self.assertNotIn('class="rosto"', _hf.gerar(p)[0].read_text())   # sem rosto: legenda embaixo, com aviso
+            self.assertNotIn("const LEGP", _hf.gerar(p)[0].read_text())     # sem rosto: legenda embaixo, com aviso
+
+    def test_pecas_de_video_longo(self):
+        with tempfile.TemporaryDirectory() as d:
+            I = lambda i, a, b, c, f="sobreposicao", dd=None, g=None: {"id": i, "inicio_ms": a, "fim_ms": b, "formato": f, "componente": c,
+                                                                        "dados": dd or {}, "gatilhos": g or [], "saida": "corte"}
+            itens = [I("mo01", 0, 2900, "Contador", dd={"rotulo": "Kills:", "inicio": 2}, g=[{"palavra": "x", "ms": 500}]),
+                     I("mo02", 0, 900, "Destaque", "enfase", {"texto": "Sábado"}), I("mo03", 900, 1900, "Tensao"),
+                     I("mo04", 1000, 1500, "Encolhe"), I("mo05", 1500, 1700, "Flash"), I("mo06", 1700, 2500, "Comentario", dd={"texto": "Agora Vai."}),
+                     I("mo07", 2000, 2900, "Tarjas"), I("mo08", 2500, 2900, "Conceito", dd={"texto": "fim."}), I("mo09", 2600, 2900, "Capitulo", "tela-cheia", {"parte": "Parte I", "titulo": "Início"})]
+            p = projeto(d, [{"id": "p01", "rota": "material", "midia": "plano/edl.json", "inicio_frame": 0}], mapa={"itens": itens})
+            (p / "brutos").mkdir()
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=640x360:r=30:d=3", "-pix_fmt", "yuv420p", str(p / "brutos/g.mp4")], check=True)
+            (p / "plano/edl.json").write_text(json.dumps({"versao": 1, "fps": 30, "largura": 1080, "altura": 1920, "fontes": {"g": {"arquivo": "brutos/g.mp4", "proxy": None}},
+                                                          "trechos": [{"id": "t01", "fonte": "g", "inicio_ms": 0, "fim_ms": 3000}], "cortes": [], "duracao_ms": 3000}))
+            index, esp, _ = _hf.gerar(p)
+            h = index.read_text()
+            self.assertIn('<script src="assets/youtube.js"></script>', h)
+            self.assertTrue((p / "hf/assets/youtube.js").is_file())
+            self.assertNotIn("mapa/Contador.js", h)
+            self.assertEqual(montar_hf.prova_de_montagem(index, esp), [])            # todas as peças montam sem erro de JS
 
     def test_fundo_plano_proprio_e_perfil(self):
         with tempfile.TemporaryDirectory() as d:

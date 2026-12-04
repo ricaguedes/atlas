@@ -27,6 +27,7 @@ Nada de cor, texto ou efeito: só escala e posição da imagem (a timeline intei
 |---|---|---|
 | `camera[]` `punch` | entra 6% acima de um alvo de +8% e assenta; solta em `fim_ms` | subida 0,1 s `power2.out`; assenta 0,3 s `power2.out`; solta 0,4 s `power2.inOut` |
 | `camera[]` `trava` | segue o rosto: ele fica parado na tela, escala ≥ 1,2, olhos a 35% | entra 0,3 s `power2.out`; solta 0,4 s `power2.inOut` (só se termina no meio do trecho) |
+| `camera[]` `foco` | zoom seco de `escala` (2–3) no ponto `alvo` [x, y] do quadro (HUD, contador, item), de `ms` a `fim_ms` (mín. 1 s) | entra e sai em 2 quadros (`power3`); o salto é o efeito; vira `punch` forte para o som |
 | `camera[]` `zoom` | speed ramp até +25%, **pico de velocidade em `ms`** (a palavra) e chegada em `fim_ms`; fica no close até o corte | `rampa(pico)`: `power3` acelera, `power3` freia |
 | `lateral-esq` / `lateral-dir` | rosto vai ao terço oposto (escala 1,4) só enquanto o item está na tela; volta à base depois | aproximação 0,3 s antes, volta 0,7 s, `power2.inOut` |
 | item que **entra num corte** (`inicio_ms` = corte, ±2 frames) | nos últimos 0,22 s antes do corte a câmera acelera para dentro do rosto: +18% tela-cheia, +14% ênfase, +12% lateral, +10% sobreposição | `power4.in` |
@@ -54,8 +55,8 @@ Lateral que começa a menos de 0,3 s do início do trecho já parte no terço (o
 
 - `rosto[f] = [fx, fy, fh]` (ou `null` sem rosto naquele trecho): centro e altura do rosto no material, antes da câmera (0 a 1). O HyperFrames prende nele a legenda ao lado do rosto e os objetos da cena (`video-motion`, `tipografia-e-legenda.md`).
 - `quadros[f] = [escala, cx, cy]`, um por frame da linha do tempo final, com a curva já embutida. `escala` ≥ 1; `(cx, cy)` = ponto da imagem (0 a 1) que fica no centro da tela. Deslocamento visível = `translate(L/2, A/2) scale(e) translate(−cx·L, −cy·A)`.
-- `movimentos[]`: só a camada principal (a deriva não entra); `tipo`: `punch|trava|zoom|lateral|entrada|chegada`. Ids do mapa (`cam01`, `mo02`), com `-volta`, `-entrada`, `-chegada`.
-- `escondido`: janelas de tela-cheia (onde um salto não aparece). `eventos[]` (para a `video-audio`): `tipo` `punch|chegada|rampa|alternancia|trava`, `forca` `leve|media|forte`. A aceleração antes do corte e o zoom viram `rampa`; cada troca de plano com mudança ≥ 5% vira `alternancia` (`altNN`); lateral não gera som.
+- `movimentos[]`: só a camada principal (a deriva não entra); `tipo`: `punch|trava|zoom|foco|lateral|entrada|chegada`. Ids do mapa (`cam01`, `mo02`), com `-volta`, `-entrada`, `-chegada`.
+- `escondido`: janelas de tela-cheia (onde um salto não aparece) e as janelas de entrada e saída de cada `foco` (onde o salto é o efeito). `eventos[]` (para a `video-audio`): `tipo` `punch|chegada|rampa|alternancia|trava`, `forca` `leve|media|forte`. A aceleração antes do corte e o zoom viram `rampa`; cada troca de plano com mudança ≥ 5% vira `alternancia` (`altNN`); lateral não gera som.
 
 ## No motor
 

@@ -112,7 +112,22 @@ Medido num perfil de ~44 min de um canal grande de vlog-documentário. Os gráfi
 - **Abertura fria (0–20 s):** 4–6 falas fortes do personagem e de quem fala dele, cada uma num plano curto, com a frase escrita grande palavra a palavra e a palavra-chave em acento (`tipografia-e-legenda.md`). Uma pergunta e a resposta seca fecham a abertura; a trilha para no corte da resposta.
 - **Apresentação (20–60 s), a parte mais densa:** a narração conta quem é e cada fato vira prova na tela: foto do passado em cartões sobre `fundo: "chao"`, o logo citado como herói com fundo desfocado, print de notícia com `marcador` na frase e `contorno` no número, frase central sobre o vídeo escurecido e desfocado. Cortes a cada 2–5 s.
 - **Corpo (vlog):** legenda pequena embaixo ou ao lado do rosto, presa à cena (`tipografia-e-legenda.md`), cortes a cada 7–10 s, gráfico só para: `nome` de cada pessoa nova (na 1ª aparição), `rotulo` para dizer quem é quem num plano aberto, cartão do perfil social ao lado da pessoa citada, uma frase-chave em acento por cena. A **pauta do dia** volta a cada bloco e dá o mapa do vídeo: componente `Pauta` (HyperFrames) com `na_cena: true` (cartão em perspectiva no canto, como objeto do lugar; item atual nítido, os próximos desfocados para não entregar o que vem, os feitos com check e riscados; cada gatilho conclui o próximo). `dados`: `titulo`, `itens`, `feitos` (já concluídos quando ela entra), `lado`, `angulo`, `topo`, `largura`. Na cena, o punch e o zoom da câmera levam o cartão junto (e podem tirá-lo do quadro: confira nos stills).
+- **Preso ao rosto** (medido: o crédito anda com a cabeça com desvio de ~1% da tela e no máximo 1 quadro de atraso): `"ancora": "rosto"` no item faz a camada andar o quanto o rosto andou desde a entrada (desenhe para o 1º quadro; o `rosto` vem do `camera.json`). Crédito de quem fala: componente `Credito` (`dados`: `nome`, `cargo`, `lado`, `fio`), já preso ao rosto: nome em caixa-alta grossa e cargo em serifa itálica na cor de destaque, ao lado da cabeça na altura dos olhos, ~1,9 largura de rosto do centro, do lado livre, com fio curvo até o ombro; entra no corte (nome por máscara em 10 f). Foto ou cartão do que a pessoa cita ao lado da cabeça: o item com `ancora: "rosto"`.
 - **A coisa citada aparece no lugar:** quando a fala cita um objeto, app, número ou pessoa, ele entra **na cena** (`na_cena: true`), em perspectiva e ao lado de quem fala, em vez de um card chapado por cima; sai quando o assunto muda.
 - **Onda do som** (conversa longa, podcast): componente `Onda`, linha branca na base que corre com o nível da fala (o `montar_hf.py` mede o áudio). Só em trechos de conversa, nunca junto da legenda de baixo.
 - **Ritmo medido:** 13 cortes/min nos primeiros 10 min, 6–9/min depois; picos de troca de imagem nas montagens de transição (b-roll sem fala, cortes no tempo da trilha).
 - **Montagem de transição entre blocos:** 8–15 s de detalhes (mãos, objetos, ambiente) com desfoque de movimento, uma frase curta em acento, e a trilha sobe enquanto não há fala.
+
+## 16. Peças de vídeo longo (YouTube, gameplay, notícia)
+
+Componentes do motor (`assets/hf/youtube.js`, só HyperFrames), usados como `componente` de um item; parâmetros em `dados`; números e quando usar: `<skills>/video-gameplay/references/youtube-longo.md`.
+- `Contador`: selo/placar sob a câmera do rosto; cada gatilho soma 1 (ou `valores[i]`) com piscada e pulo de escala. `dados`: `rotulo`, `inicio`, `icone`, `cor`, `x`, `y`, `w` (frações), `curto`.
+- `Capitulo` (formato `tela-cheia`): "PARTE N" + título em fundo escuro com grão, acende do cinza ao branco. `dados`: `parte`, `titulo`.
+- `Conceito`: uma palavra em serifa itálica sobre preto (ou `fundo: "escurecer"`). `dados`: `texto`.
+- `Destaque` (formato `enfase`, a legenda some): caixa-alta com contorno na linha da legenda. `dados`: `texto`, `y`.
+- `Comentario`: a voz do editor em minúsculas no canto de cima. `dados`: `texto`.
+- `Flash`: clarão branco curto no início do item; ponha uma `storyboard.batidas` forte no mesmo ms (impacto). `dados`: `pico`, `quadros`.
+- `Encolhe`: o vídeo encolhe, inclina e fica em P&B sobre preto durante o item. `dados`: `escala`, `giro`, `pb`.
+- `Tensao`: brilho nas bordas pulsando e trocando de cor. `dados`: `cores`.
+- `Tarjas`: barras de cinema em cima e embaixo. `dados`: `altura`.
+- Zoom seco num ponto (HUD, contador, item): `camera[]` com `tipo: "foco"`, `alvo: [x, y]` e `escala` (2–3), de `ms` a `fim_ms`; entra e sai em 2 quadros e vira som (punch).

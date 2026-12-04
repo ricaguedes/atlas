@@ -9,7 +9,18 @@
   const el = (tag, css, pai, txt) => { const e = document.createElement(tag); e.style.cssText = css; if (txt != null) e.textContent = txt; if (pai) pai.appendChild(e); return e; };
   // item com na_cena: a camada mora dentro da câmera do material (anda com punch e zoom, como um objeto do lugar)
   const camada = (item, z) => el("div", `position:absolute;inset:0;visibility:hidden;z-index:${z};`, (item.na_cena && document.getElementById("cena")) || document.getElementById("mapa"));
-  const vida = (tl, c, item) => { tl.set(c, { visibility: "visible" }, item.ini); tl.set(c, { visibility: "hidden" }, item.fim); };
+  // rosto no quadro f do vídeo, em px do material: [x, y, altura] (window.ROSTO vem do camera.json pelo montar_hf.py)
+  const rostoEm = (f) => window.ROSTO && window.ROSTO[Math.min(Math.max(f - (window.ROSTO0 || 0), 0), window.ROSTO.length - 1)];
+  // ancora "rosto": a camada anda o quanto o rosto andou desde a entrada do item (desenhe o item no lugar certo para o 1º quadro)
+  const segue = (tl, c, item) => {
+    const f0 = Math.round(item.ini * FPS), r0 = rostoEm(f0);
+    if (!r0) return;
+    const p = { f: f0 };
+    const poe = (f) => { const r = rostoEm(f); c.style.transform = `translate(${r[0] - r0[0]}px, ${r[1] - r0[1]}px)`; };
+    tl.to(p, { f: Math.round(item.fim * FPS), duration: item.fim - item.ini, ease: "none", immediateRender: false, onUpdate: () => poe(Math.round(p.f)) }, item.ini);
+    poe(f0);
+  };
+  const vida = (tl, c, item) => { tl.set(c, { visibility: "visible" }, item.ini); tl.set(c, { visibility: "hidden" }, item.fim); if (item.ancora === "rosto") segue(tl, c, item); };
   // chegada(): opacidade/foco em 8 f, posição e escala em 16 f (expo.out)
   const chegada = (tl, alvo, t, desloc, escalaDe) => {
     tl.fromTo(alvo, { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: F(8), ease: "expo.out", immediateRender: false }, t);
@@ -170,6 +181,36 @@
     desenha(f0);
   }
 
-  window.Pauta = Pauta; window.Onda = Onda;
-  window.HFMapa = { Enfase, Card, TelaCheia, Pauta, Onda, PADRAO: { enfase: Enfase, sobreposicao: Card, "lateral-esq": Card, "lateral-dir": Card, "tela-cheia": TelaCheia } };
+  // CRÉDITO PRESO AO ROSTO: nome (caixa-alta, grosso) e cargo (serifa itálica na cor de destaque) ao lado da cabeça,
+  // na altura dos olhos, do lado livre, com um fio curvo que desce até o ombro; anda com o rosto (ancora automática).
+  // dados: {nome, cargo, lado: "auto"|"esq"|"dir", fio: true}. Medido: ~1,9 largura de rosto do centro, 0,2 altura de rosto acima.
+  function Credito(tl, item) {
+    const d = item.dados || {}, c = camada(item, 32); vida(tl, c, item);
+    const r = rostoEm(Math.round(item.ini * FPS)) || [W * 0.5, H * 0.4, H * 0.25];
+    const [fx, fy, fh] = r, lado = d.lado === "dir" ? 1 : d.lado === "esq" ? -1 : (fx > W / 2 ? -1 : 1);
+    const px = Math.min(90 * k, Math.max(30 * k, fh * 0.24)), borda = fx + lado * fh * 0.75;
+    const bloco = el("div", `position:absolute;top:${fy - fh * 0.18}px;${lado < 0 ? `right:${W - borda}px` : `left:${borda}px`};` +
+      `transform:translateY(-50%);text-align:${lado < 0 ? "right" : "left"};line-height:1.02;white-space:nowrap;`, c);  // bloco centrado na altura dos olhos
+    const m1 = el("div", "overflow:hidden;", bloco), n1 = el("div", `font-weight:800;font-size:${px}px;text-transform:uppercase;color:var(--texto);letter-spacing:-0.01em;`, m1, d.nome || "");
+    const n2 = d.cargo ? el("div", `font-family:var(--fonte-acento, Georgia, serif);font-style:italic;font-weight:800;font-size:${px * 0.72}px;text-transform:uppercase;color:var(--destaque);`, bloco, d.cargo) : null;
+    const cabe = (lado < 0 ? borda - W * 0.03 : W * 0.97 - borda) / 1.2;  // margem da tela, com folga para o zoom da câmera
+    if (bloco.offsetWidth > cabe) { const f = cabe / bloco.offsetWidth; n1.style.fontSize = px * f + "px"; if (n2) n2.style.fontSize = px * 0.72 * f + "px"; }
+    tl.set(n1, { yPercent: 110 }, 0); tl.to(n1, { yPercent: 0, duration: F(10), ease: "expo.out" }, item.ini);
+    if (n2) { tl.set(n2, { opacity: 0, y: px * 0.2 }, 0); tl.to(n2, { opacity: 1, y: 0, duration: F(9), ease: "power3.out" }, item.ini + F(3)); }
+    if (d.fio !== false) {
+      const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+      svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible;";
+      const x0 = borda + lado * fh * 0.25, y0 = fy - fh * 0.05, x1 = fx + lado * fh * 0.45, y1 = fy + fh * 1.0;  // sob o texto → ombro
+      path.setAttribute("d", `M${x0},${y0} C${x0 + lado * fh * 0.35},${y0 + fh * 0.3} ${x0 - lado * fh * 0.3},${y1 - fh * 0.35} ${x1},${y1}`);
+      path.setAttribute("fill", "none"); path.setAttribute("stroke", "var(--destaque)"); path.setAttribute("stroke-width", Math.max(2, px * 0.06)); path.setAttribute("stroke-linecap", "round");
+      svg.appendChild(path); c.appendChild(svg);
+      const L = fh * 3; path.style.strokeDasharray = L; tl.set(path, { strokeDashoffset: L }, 0);
+      tl.to(path, { strokeDashoffset: 0, duration: F(10), ease: "power2.out" }, item.ini + F(2));
+    }
+    if (item.saida !== "corte") tl.to(bloco, { opacity: 0, duration: F(8), ease: "power3.in" }, item.fim - F(8));
+  }
+
+  window.Pauta = Pauta; window.Onda = Onda; window.Credito = Credito;
+  window.HFMapaUtil = { el, camada, vida, F, k, rostoEm };  // peças de outros arquivos (youtube.js) usam os mesmos blocos
+  window.HFMapa = { Enfase, Card, TelaCheia, Pauta, Onda, Credito, PADRAO: { enfase: Enfase, sobreposicao: Card, "lateral-esq": Card, "lateral-dir": Card, "tela-cheia": TelaCheia } };
 })();
